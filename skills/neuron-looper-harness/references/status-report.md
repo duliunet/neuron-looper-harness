@@ -1,0 +1,77 @@
+# Milestone Status Flow (single source for every "where are we" report in the looper family)
+
+> **Read when**: closing any design / build / test stage, or the user asks "where are we".
+> Lean form; full rules (⑤ counting detail, back-compat, Git block), the reason, and §4 where it sits among other reports: `references/status-report-detail.md`.
+
+
+Applies to: the exit of every design / build / test milestone — a discussion lane ending in a spec, an engineering loop returning green, a smoke or soak run finishing, a deployment step — and any time the user asks "where are we".
+All user-facing text is written in the user's language; this file is English only so it stays shareable.
+That language is `user_language` from the milestone's `references/project.md` looper-project block (e.g. `zh-CN`, `en`); when it is absent, use the language of the user's most recent message.
+
+
+## 1. Five blocks, fixed order
+
+```
+① State line      one sentence: what is finished, what is not started, whether anything live was affected
+② Status table    `item | state` — the things the user cares about staying safe (running services,
+                  branches, deployed versions, open decisions); heading says whether they were touched
+③ Progress list   (v33: when the spec head has `▶ 开发计划`, this list IS that plan — same numbering, ☑ rows carry their evidence)
+                  the milestone's steps as a numbered checklist inside a code block:
+                    ✓ n. step — the one number that proves it (count, size, hash, pass rate)
+                    □ n. step                        ← note
+                  notes go only on: the next step · a step that interrupts something live ·
+                  a step that needs the user's go-ahead
+④ Git sweep       (state exits per the Git block rule below; a "where are we" / progress reply: only when
+                  the user explicitly asks for it — otherwise omit block ④)
+                  every git repository within 3 nested levels of the workspace root
+                  (procedure: references/git-report.md):
+                    scan root · depth · repository count · totals (session commits / pushed / pending / no upstream)
+                    repo | branch | HEAD | committed | pushed
+                  one row per repository; all clean still reports the count
+⑤ Progress + next   (2026-10-31) the working spec's done share and ONE recommended focus:
+                    Spec progress: <done>/<total> plan rows ≈ <pct>% (<left> left, <half> ◐) · source <which table>
+                    Next focus: <one item> — why it is next (unblocks / risk / cheapest proof)
+```
+
+Worked example (all five blocks): `references/status-report-detail.md` § Example.
+
+## 2. Rules (one-line form; full text `references/status-report-detail.md` §2)
+
+- **⑤ closes every build / test exit and goes verbatim into the slice record** (`## S<n> 记录` / `施工汇报`): `已完成 x/y ≈ p%（剩 n 项，其中 ◐ m）· 下一步 <one item> — <reason>` (English: `Spec progress: x/y … ≈ p% (n left)`); engineering → testify slices write it once, at the testify exit.
+- **Count, don't feel**: sync the plan first (tick / add rows done this round) → `done = ☑ / all rows` of `▶ 开发计划` (◐ = not done; no plan → requirement table / done-criteria, name the source); legacy `剩余 x/y` records stay valid.
+- **Next focus is exactly one item**; alternatives go to `⏳ 待你决定`; nothing left → `已完成 N/N ≈ 100% — spec closable`.
+- **Every ✓ carries a number taken this turn**; steps are the milestone's own plan (stable numbering); the table is about safety, not the work; irreversible / live-interrupting steps are `← I ask first`.
+- **Gene line** (always, even when nothing changed): block ② carries one line `基因表 | +n · 改 n · 待问 n · 待复核 n` counted from `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); if nothing changed write `基因表 | 无变动 · 待问 n · 待复核 n`.
+- **Git block** is mandatory at the discussion-lane exit and the harness exit (`references/git-report.md`): scan root, depth, repository count; `no upstream` is not zero. A "where are we" / progress question (a milestone's reply tier R) never runs the sweep unless the user explicitly asks for git state; it answers from the milestone's `progress_file`.
+- **Language, words, length**: write in `user_language` from the first word, plain words, safety table ≤6 rows, progress ≤10 steps; generate from the spec on disk, never memory. Never use a term ID in any of the five blocks — write the plain name.
+
+## 3. Slice-exit checklist
+
+Once the non-unit tests (testify tier → smoke / integration) and the build + deploy are green, the next action is this close-out — no next slice, no "done". Fill it and copy it verbatim into the slice record and the construction report:
+
+```
+切片出口 S<n>
+- [ ] report✓    改动汇报 S<n> 已交并获批 @<commit>   (engineering ship.md; 提交前停下等审核)
+- [ ] testify✓   定档 <T?> · 计划卡 <位置>
+- [ ] smoke✓     <命令/用例> → <结果数字>
+- [ ] build/deploy✓ <产物/环境> @<commit>   (无部署可写 N/A + 原因)
+- [ ] review✓    <review 文件路径 | 评审子会话 ses_… | 人工评审人>   (独立 subagent/人, 不得自评; 核心后台算法: 首轮全新会话 fresh: yes + 次轮主线程 main-confirm 收口, 推送前, 不开第三轮)
+- [ ] plan✓      ▶ 开发计划 第 <行> 已勾 ☑ @<commit>
+- [ ] ⑤ 已完成 <☑数>/<总数> ≈ <p>%（剩 <□+◐数> 项，其中 ◐ <◐数>）· 下一步 <一项> — <理由>
+- [ ] receipt✓   review-receipt reviewed <base>..<head> == 最终 head (或仅差 post-review 所记的建议项, 测试已重跑绿) · 必改 n / 应修 n / 建议 n   (代码切片; 无 → 未评审 + 原因)
+- [ ] spec✓      本片 gate1/gate2/gate2-record 卡在 spec · no_power/red 已成 ⏳ 行 · 状态头已更新 · spec + .active-spec 已 commit @<commit>
+- [ ] supersede✓ `.active-spec` names the current spec · wording this slice changed (or `wording: none`): `grep -lF '<old wording>' <spec-dir>/*.md` lists only closed or replaced specs carrying a `superseded → <row / file §>` banner (active specs are rewritten, not bannered) and the current spec, whose `grep -nF '<old wording>' <current-spec>` hits only its change record
+- [ ] leftover✓  遗留项全部落成 ⏳ / 💸 行或 GitLab issue #（不许散文遗留）
+- [ ] evidence✓  本片 `docs/` / `runs/` 产出已 commit+push；超阈值/always-large 只进 `MANIFEST.md`（name·size·sha1·再生法）并 gitignore，本体不入库
+```
+
+- Each `✓` carries evidence taken **this turn**; a missing item gets `✗` plus the reason, and the only allowed status is "缺 X，正在补".
+- `supersede` is closed by whoever landed the wording change; the other side only verifies it (a reviewer never edits specs to close it).
+- `review` is an independent subagent or a person — never a self-review; for a core back-end algorithm slice round 1 is a fresh session that took no earlier review round, and round 2 is the main thread confirming each finding (`main-confirm`) — no third reviewer round.
+- Goal-loop and manual advancing follow the same checklist; on OpenCode the goal-cron plugin may also refuse `goal_complete` / `goal_pause` on a gap (bonus, not the rule).
+- Self-check before posting: every line above is ticked with a coordinate or carries `✗` + reason; p = round(x/y·100) ±1; for code, the receipt's reviewed head equals the final head (`references/gate-contracts.md` § Review receipt).
+- **【自动档】** (`references/gear-mode.md`): still fill this checklist into the slice record every exit; do **not** open a per-slice chat panel — chat gets at most a one-line progress tick; the full ①–⑤ status flow is posted once at the closing report.
+
+## 4. Where it sits relative to other reports
+
+See `references/status-report-detail.md` §4 (always a summary on top, never a replacement for the detailed report).

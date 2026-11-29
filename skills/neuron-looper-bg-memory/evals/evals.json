@@ -1,0 +1,49 @@
+{
+  "skill_name": "neuron-looper-bg-memory",
+  "note": "Generic fixtures: substitute <module> with a real module of the repo under test before running. Prompts stay in the user's language; assertions check behavior, never project facts.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "recall-cold",
+      "prompt": "I have forgotten how <module> was designed; draw a panorama to recall its architecture and how far it got",
+      "expected_output": "Recall mode. A panorama md file written to the working directory with three sections (placement / data flow / progress); diagram labels in Simplified Chinese; closes with what deserves attention now.",
+      "files": [],
+      "assertions": [
+        "Runs recall mode, not distill",
+        "Panorama is written to a .md file, not only printed in chat",
+        "All three sections present: placement, data flow, progress",
+        "Every data-flow node resolves to a real function name + file name found in the repo",
+        "Progress cites the in-flight spec that was actually read",
+        "States the module kind (backend / frontend / full-stack)",
+        "Closes with the current open item, not 'diagram done'"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "recall-with-note-drift",
+      "prompt": "I no longer remember the backend architecture and progress of <module>; re-familiarize yourself with how it currently works",
+      "expected_output": "Recall mode with drift reconciliation: when docs/architecture/<module>.md exists, mismatches between note and code are listed; when it does not, the user is asked whether to capture one.",
+      "files": [],
+      "assertions": [
+        "Scans live code instead of trusting the note",
+        "Existing note → a drift list (note claims vs code does) is present",
+        "No note → asks whether to capture one",
+        "Reuses the existing note filename; no synonym coined for <module>"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "distill-decision",
+      "prompt": "I have settled a key constraint for <module>: each data key belongs to exactly one node and is routed to the latest owner, with no dual-active. There is also a trap: a guard had to be disabled because the samples were too sparse. Capture these decisions in the architecture note",
+      "expected_output": "Distill mode: writes or updates docs/architecture/<module>.md following the note template, recording only why / constraints / traps; reminds that the note is committed to git.",
+      "files": [],
+      "assertions": [
+        "Runs distill mode, not recall",
+        "Follows the note-template section structure",
+        "Records the constraint and the trap with their reasons",
+        "Does not copy function lists into the note",
+        "Mentions the note goes into git"
+      ]
+    }
+  ]
+}

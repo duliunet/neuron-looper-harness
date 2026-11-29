@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="520" viewBox="0 0 1040 520" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, Segoe UI, sans-serif">
+  <!-- 选项对比图（option diagram）：一条泳道一个选项；泳道名 = 面板选项名（大白话，不用 A/B/C、P1-P3 代号）；推荐项绿描边 -->
+  <rect width="1040" height="520" fill="#f7f8fb"/>
+  <text x="24" y="38" font-size="20" font-weight="600" fill="#1f2937">任务出错后怎么继续 —— 三个选项各改了什么</text>
+  <text x="24" y="62" font-size="12" fill="#64748b">同一个起点：排查任务做到第 3 / 8 步出错，报告已经生成并封版</text>
+
+  <!-- 泳道 1：推荐 -->
+  <rect x="24" y="84" width="992" height="118" rx="10" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+  <text x="40" y="110" font-size="14" font-weight="600" fill="#065f46">① 续跑并改报告（推荐）</text>
+  <rect x="40" y="124" width="170" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="125" y="148" font-size="12" text-anchor="middle" fill="#334155">任务出错（3/8 步）</text>
+  <text x="125" y="166" font-size="11" text-anchor="middle" fill="#64748b">已完成步骤保留</text>
+  <rect x="258" y="124" width="200" height="56" rx="8" fill="#fff" stroke="#34d399"/>
+  <text x="358" y="148" font-size="12" text-anchor="middle" fill="#065f46">新按钮「继续未完成的任务」</text>
+  <text x="358" y="166" font-size="11" text-anchor="middle" fill="#059669">从第 4 步重试，不从头来</text>
+  <rect x="506" y="124" width="200" height="56" rx="8" fill="#fff" stroke="#34d399"/>
+  <text x="606" y="148" font-size="12" text-anchor="middle" fill="#065f46">报告写回同一个任务</text>
+  <text x="606" y="166" font-size="11" text-anchor="middle" fill="#059669">注明「接第 4 步续跑」</text>
+  <text x="726" y="146" font-size="11" fill="#475569">代价：改框架任务状态机 + 前端入口</text>
+  <text x="726" y="166" font-size="11" fill="#475569">收益：报告能直接拿去汇报</text>
+  <line x1="210" y1="152" x2="254" y2="152" stroke="#94a3b8" marker-end="url(#a)"/>
+  <line x1="458" y1="152" x2="502" y2="152" stroke="#94a3b8" marker-end="url(#a)"/>
+
+  <!-- 泳道 2 -->
+  <rect x="24" y="214" width="992" height="118" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="40" y="240" font-size="14" font-weight="600" fill="#334155">② 只修报告口径</text>
+  <rect x="40" y="254" width="170" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="125" y="278" font-size="12" text-anchor="middle" fill="#334155">任务出错（3/8 步）</text>
+  <text x="125" y="296" font-size="11" text-anchor="middle" fill="#64748b">无法续跑</text>
+  <rect x="258" y="254" width="200" height="56" rx="8" fill="#fffbeb" stroke="#fbbf24"/>
+  <text x="358" y="278" font-size="12" text-anchor="middle" fill="#92400e">报告顶部醒目标注</text>
+  <text x="358" y="296" font-size="11" text-anchor="middle" fill="#b45309">「仅完成 3/8 步，不可当结论」</text>
+  <text x="726" y="276" font-size="11" fill="#475569">代价：只改报告文案，最小</text>
+  <text x="726" y="296" font-size="11" fill="#475569">缺点：要补完仍得开新任务</text>
+  <line x1="210" y1="282" x2="254" y2="282" stroke="#94a3b8" marker-end="url(#a)"/>
+
+  <!-- 泳道 3 -->
+  <rect x="24" y="344" width="992" height="118" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="40" y="370" font-size="14" font-weight="600" fill="#334155">③ 续跑 + 改报告 + 对话里说「继续」也能续</text>
+  <rect x="40" y="384" width="170" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="125" y="408" font-size="12" text-anchor="middle" fill="#334155">用户在对话里说「继续」</text>
+  <text x="125" y="426" font-size="11" text-anchor="middle" fill="#64748b">不点按钮</text>
+  <rect x="258" y="384" width="200" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="358" y="408" font-size="12" text-anchor="middle" fill="#334155">主控识别为同一个任务</text>
+  <text x="358" y="426" font-size="11" text-anchor="middle" fill="#64748b">而不是另起新任务</text>
+  <rect x="506" y="384" width="200" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <text x="606" y="408" font-size="12" text-anchor="middle" fill="#334155">同 ①：续跑并写回报告</text>
+  <text x="726" y="406" font-size="11" fill="#475569">代价：① 的全部 + 意图识别，范围最大</text>
+  <text x="726" y="426" font-size="11" fill="#475569">风险：误把新需求当续跑</text>
+  <line x1="210" y1="412" x2="254" y2="412" stroke="#94a3b8" marker-end="url(#a)"/>
+  <line x1="458" y1="412" x2="502" y2="412" stroke="#94a3b8" marker-end="url(#a)"/>
+
+  <text x="24" y="490" font-size="12" fill="#475569">绿 = 推荐 · 黄 = 只是提醒、不解决根本 · 灰 = 不变/中性；泳道名与提问面板的选项名逐字一致</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker></defs>
+</svg>

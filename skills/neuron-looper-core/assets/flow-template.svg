@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif">
+  <!-- 链路/断点图模板：改标题、改节点文案、把断点框换成红描边即可 -->
+  <rect width="960" height="320" fill="#f7f8fb"/>
+  <text x="24" y="36" font-size="20" font-weight="600" fill="#1f2937">&lt;主题&gt; —— &lt;这张图回答的问题&gt;</text>
+
+  <rect x="24" y="70" width="170" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="109" y="98" font-size="12" text-anchor="middle" fill="#334155">&lt;起点&gt;</text>
+  <text x="109" y="118" font-size="11" text-anchor="middle" fill="#64748b">&lt;补充一行&gt;</text>
+
+  <rect x="242" y="70" width="180" height="64" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="332" y="98" font-size="12" text-anchor="middle" fill="#334155">&lt;中间节点&gt;</text>
+  <text x="332" y="118" font-size="11" text-anchor="middle" fill="#64748b">&lt;符号/参数&gt;</text>
+
+  <rect x="470" y="70" width="190" height="64" rx="8" fill="#fef2f2" stroke="#f87171"/>
+  <text x="565" y="98" font-size="12" text-anchor="middle" fill="#7f1d1d">&lt;断点&gt;</text>
+  <text x="565" y="118" font-size="11" text-anchor="middle" fill="#dc2626">&lt;错误原文&gt; ✗</text>
+
+  <rect x="708" y="70" width="228" height="64" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="822" y="98" font-size="12" text-anchor="middle" fill="#065f46">&lt;期望终点&gt;</text>
+  <text x="822" y="118" font-size="11" text-anchor="middle" fill="#059669">&lt;判据&gt;</text>
+
+  <line x1="194" y1="102" x2="238" y2="102" stroke="#94a3b8" marker-end="url(#a)"/>
+  <line x1="422" y1="102" x2="466" y2="102" stroke="#94a3b8" marker-end="url(#a)"/>
+  <line x1="660" y1="102" x2="704" y2="102" stroke="#94a3b8" marker-end="url(#a)"/>
+
+  <text x="24" y="182" font-size="12" fill="#475569">断点原因：&lt;一句话说明红在哪一步、为什么&gt;</text>
+  <text x="24" y="206" font-size="12" fill="#475569">下一步需要：&lt;缺什么证据 / 谁来做&gt;</text>
+  <text x="24" y="230" font-size="11" fill="#94a3b8">来源：&lt;日志/代码坐标/工单&gt;</text>
+
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker></defs>
+</svg>

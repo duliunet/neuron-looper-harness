@@ -1,0 +1,10 @@
+{
+  "name": "opencode-neuron-looper",
+  "version": "1.5.3",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}

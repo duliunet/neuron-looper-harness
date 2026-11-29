@@ -1,0 +1,11 @@
+# 本地化内容：填好的 workspace 实例信息不进仓
+*.local.md
+.env
+.vscode/
+
+# Python build artifacts
+__pycache__/
+*.pyc
+
+# 本地项目名 denylist（gate.test.sh 读取，永不入分发仓）
+project-denylist.txt
