@@ -175,7 +175,7 @@ def delivered(symbol, repo='.'):
 def added_lines(base, repo='.'):
     need_repo(repo)
     out, cur = [], ''
-    for line in run(repo, 'diff', '-U0', base).decode('utf-8', 'replace').splitlines():
+    for line in run(repo, '-c', 'core.quotepath=false', 'diff', '-U0', base).decode('utf-8', 'replace').splitlines():
         if line.startswith('+++ '):
             cur = line[4:][2:] if line[4:].startswith('b/') else line[4:]
         elif line.startswith('+'):

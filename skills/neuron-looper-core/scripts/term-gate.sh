@@ -43,6 +43,7 @@ done
 # ---- table parser: header-driven (Chinese or English column names); prints 0x1f-separated rows
 PARSE='
 BEGIN{US="\037"; hdr=0}
+{sub(/\r$/,"")}
 function key(s){
   if(s=="术语"||s=="名称"||s=="Term"||s=="Name")return "name"
   if(s=="类别"||s=="Category")return "cat"
@@ -71,9 +72,20 @@ function key(s){
 }'
 parse() { awk "$PARSE"; }
 section() { # section <file> <heading-regex> : lines under the heading until the next heading
-  awk -v re="$2" 'BEGIN{on=0} /^#+ /{on=($0 ~ re)?1:0; next} on{print}' "$1"
+  awk -v re="$2" '{sub(/\r$/,"")} /^#+ /{on=($0 ~ re)?1:0; next} on{print}' "$1"
 }
-cfg() { grep -E "^>? ?($2)[:：]" "$1" | head -1 | sed -E "s/^>? ?($2)[:：] *//"; }
+cfg() { tr -d '\r' < "$1" | grep -E "^>? ?($2)[:：]" | head -1 | sed -E "s/^>? ?($2)[:：][[:space:]]*//; s/[[:space:]]+$//"; }
+strip_fences() { # strip_fences <file> : same line count, CR removed, lines inside ``` / ~~~ fences blanked; exit 1 if a fence never closes
+  awk '{ sub(/\r$/, "") }
+    fence == "" {
+      if (match($0, /^( |  |   )?(```+|~~~+)/)) { s = substr($0, RSTART, RLENGTH); gsub(/ /, "", s); fence = s; print ""; next }
+      print; next
+    }
+    { t = $0; sub(/^ +/, "", t); sub(/[ \t]+$/, "", t)
+      if (substr(t, 1, 1) == substr(fence, 1, 1) && t ~ /^(`+|~+)$/ && length(t) >= length(fence)) fence = ""
+      print "" }
+    END { exit (fence != "") }' "$1"
+}
 
 declare -A NAME CAT KIND PAR STATUS SRC ALIAS TEST METHOD THR DEF
 IDS=(); HASCAT=1
@@ -90,7 +102,8 @@ fi
 MODE_RAW=$(cfg "$TABLE" "基因闸门|Genome gate"); MODE_RAW=${MODE_RAW:-hard}
 case "$MODE_RAW" in
   宽限|grace|Grace|GRACE) MODE=宽限 ;;
-  *) MODE=硬 ;;
+  硬|hard|Hard|HARD) MODE=硬 ;;
+  *) MODE=硬; MODE_ODD=$MODE_RAW ;;
 esac
 CAPROOT=$(cfg "$TABLE" "根词上限|Root cap"); CAPROOT=${CAPROOT:-12}; CAPROOT=${CAPROOT//[^0-9]/}; CAPROOT=${CAPROOT:-12}
 CAPNAME=$(cfg "$TABLE" "名称上限|Name cap"); CAPNAME=${CAPNAME:-8}; CAPNAME=${CAPNAME//[^0-9]/}; CAPNAME=${CAPNAME:-8}
@@ -143,6 +156,7 @@ warn() { WARNS+=("[WARN #$1] $2"); }
 gene() { # gene <item> <msg> : items 9–16 are warnings in the grace period
   if [ "$MODE" = "宽限" ]; then warn "$1" "(宽限) $2"; else fail "$1" "$2"; fi
 }
+[ -z "${MODE_ODD:-}" ] || warn cfg "基因闸门取值「$MODE_ODD」无法识别, 按硬模式处理"
 
 # #3 confirmed row without a source (always hard)
 for id in "${IDS[@]}"; do
@@ -265,22 +279,23 @@ done
 for s in "${SPECS[@]}"; do
   [ -f "$s" ] || continue
   bn=$(basename "$s")
+  content=$(strip_fences "$s") || warn 11 "$bn 有没闭合的代码围栏 (\`\`\` 或 ~~~), 之后的内容都没检查"
   orphan=0
   while IFS= read -r h; do
     [[ "$h" =~ $EXEMPT ]] && continue
-    body=$(awk -v hh="$h" '$0==hh{on=1;next} /^## /{if(on)exit} on{print}' "$s")
+    body=$(awk -v hh="$h" '$0==hh{on=1;next} /^## /{if(on)exit} on{print}' <<<"$content")
     bline=$(grep -E '^(\*\*)?(依据|Basis)(\*\*)?[:：]' <<<"$body" | head -1 || true)
     if [ -z "$bline" ] || ! has_term_ref "$bline"; then
       orphan=$((orphan+1)); [ $orphan -le 3 ] && gene 11 "$bn 章节「${h#\#\# }」没有「依据：」加术语名的行"
     elif basis_has_legacy_id "$bline"; then
       warn 16 "$bn 章节「${h#\#\# }」的依据行还在用编号, 请改成术语名"
     fi
-  done < <(grep -E '^## ' "$s")
+  done < <(grep -E '^## ' <<<"$content")
   [ $orphan -gt 3 ] && gene 11 "$bn 另有 $((orphan-3)) 个章节没有「依据：」加术语名的行 (共 $orphan 个)"
   # plan table
-  hl=$(grep -nE '^\|.*(功能模块|Feature module)' "$s" | head -1 | cut -d: -f1 || true)
+  hl=$(grep -nE '^\|.*(功能模块|Feature module)' <<<"$content" | head -1 | cut -d: -f1 || true)
   if [ -n "$hl" ]; then
-    hdrline=$(sed -n "${hl}p" "$s")
+    hdrline=$(sed -n "${hl}p" <<<"$content")
     if ! grep -qE '依据术语|依据|Basis terms|Terms cited|Basis' <<<"$hdrline"; then gene 11 "$bn 开发计划表没有「依据术语」/Basis terms 列"
     else
       miss=0
@@ -289,7 +304,7 @@ for s in "${SPECS[@]}"; do
         if ! has_term_ref "$cell"; then miss=$((miss+1))
         elif basis_has_legacy_id "$cell"; then warn 16 "$bn 开发计划表有一行依据还在用编号, 请改成术语名"
         fi
-      done < <(awk -v start="$hl" 'NR>start+1 && /^\|/ {print; next} NR>start+1 {exit}' "$s")
+      done < <(awk -v start="$hl" 'NR>start+1 && /^\|/ {print; next} NR>start+1 {exit}' <<<"$content")
       [ "$miss" -eq 0 ] || gene 11 "$bn 开发计划表有 $miss 行没写依据术语 (请写术语名)"
     fi
   fi
@@ -304,7 +319,7 @@ for s in "${SPECS[@]}"; do
       else gene 16 "$bn:$lineno 面向人的正文出现了编号 $id, 请改用「${NAME[$id]}」"
       fi
     done
-  done < <(grep -nE '\bT[0-9]{2,}\b' "$s" | head -80 || true)
+  done < <(grep -nE '\bT[0-9]{2,}\b' <<<"$content" | head -80 || true)
 done
 
 # #14 code pointers: every `see Txx` names a live row

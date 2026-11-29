@@ -64,7 +64,8 @@ if [ -z "${issue_ref// }" ]; then
 fi
 case "$issue_ref" in
 *"/issues/"*)
-	issue_project=$(printf '%s' "$issue_ref" | sed -E 's#^.*/([^/]+)/-/issues/([0-9]+).*$#\1#')
+	# whole path after the host (group/sub/repo); no match → empty → BLOCKED below
+	issue_project=$(printf '%s' "$issue_ref" | sed -nE 's#^https?://[^/]+/(.+)/-/issues/([0-9]+).*$#\1#p')
 	issue_iid=$(printf '%s' "$issue_ref" | sed -E 's#^.*/issues/([0-9]+).*$#\1#')
 	;;
 *"#"*)
@@ -76,8 +77,8 @@ case "$issue_ref" in
 	issue_iid=$issue_ref
 	;;
 esac
-if ! printf '%s' "$issue_iid" | grep -qE '^[0-9]+$'; then
-	echo "BLOCKED: 工单引用解析不出 iid: $issue_ref" >&2
+if [ -z "$issue_project" ] || ! printf '%s' "$issue_iid" | grep -qE '^[0-9]+$'; then
+	echo "BLOCKED: 工单引用解析不出项目或 iid: $issue_ref" >&2
 	exit 2
 fi
 issue_project_enc=$(printf '%s' "$issue_project" | sed 's#/#%2F#g')

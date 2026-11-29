@@ -295,6 +295,38 @@ done
 rc=0; out=$(bash "$GATE" "$G/repo/real/demo.genome.md" --base no-such-rev 2>&1) || rc=$?
 record "#13 unknown --base is a usage error" "$rc" 2 "$out"
 
+# --- #2 gate mode survives trailing blanks and CRLF; an unknown value warns ---
+C="$WORKDIR/cfg"; mkdir -p "$C"
+cfg_genome() { # cfg_genome <gate line>
+  printf '%s\n' "$1" '' \
+    '| ID | Term | Definition | Decision method | Thresholds | Source | Status | 类别 | 根/长 | 父词 |' \
+    '|---|---|---|---|---|---|---|---|---|---|' \
+    '| T01 | 请求时限 | 超时失败。 | 计时 | 按 RPC | user:test | confirmed | 约束 | 乱 |  |'
+}
+cfg_genome '基因闸门: 宽限 ' > "$C/space.genome.md"
+cfg_genome '基因闸门: 宽限' | sed 's/$/\r/' > "$C/crlf.genome.md"
+for f in space crlf; do
+  rc=0; out=$(bash "$GATE" "$C/$f.genome.md" 2>&1) || rc=$?
+  record "#2 grace mode with $f" "$rc" 0 "$out"
+done
+cfg_genome '基因闸门: 宽松' > "$C/odd.genome.md"
+rc=0; out=$(bash "$GATE" "$C/odd.genome.md" 2>&1) || rc=$?
+record "#2 unknown gate value falls back to hard" "$rc" 1 "$out"
+if grep -q '无法识别' <<<"$out"; then echo "  [OK]   #2 unknown gate value warns"; else echo "  [FAIL] #2 unknown gate value did not warn"; FAIL=$((FAIL + 1)); fi
+
+# --- #3 headings and plan tables inside code fences are not spec structure ---
+cp "$WORKDIR/zh/demo.genome.md" "$C/demo.genome.md"
+sed -i 's/spec-zh.md @/spec-fence.md @/' "$C/demo.genome.md"
+cp "$WORKDIR/zh/spec-zh.md" "$C/spec-fence.md"
+printf '%s\n' '' '```bash' '## not a heading, a shell comment' '| 功能模块 | 别的列 |' '```' '' '````md' '```' '## still inside the outer fence' '````' >> "$C/spec-fence.md"
+rc=0; out=$(bash "$GATE" "$C/demo.genome.md" --spec "$C/spec-fence.md" 2>&1) || rc=$?
+record "#3 fenced heading / table ignored" "$rc" 0 "$out"
+if grep -qE 'not a heading|still inside' <<<"$out"; then echo "  [FAIL] #3 a fenced line was read as a heading"; FAIL=$((FAIL + 1)); else echo "  [OK]   #3 no fenced line read as a heading"; fi
+printf '%s\n' '' '```' '## swallowed' >> "$C/spec-fence.md"
+rc=0; out=$(bash "$GATE" "$C/demo.genome.md" --spec "$C/spec-fence.md" 2>&1) || rc=$?
+record "#3 unclosed fence still PASS" "$rc" 0 "$out"
+if grep -q '没闭合的代码围栏' <<<"$out"; then echo "  [OK]   #3 unclosed fence warns"; else echo "  [FAIL] #3 unclosed fence did not warn"; FAIL=$((FAIL + 1)); fi
+
 if [ "$FAIL" -gt 0 ]; then
   echo "term-gate.test: FAIL ($FAIL case(s))"
   exit 1

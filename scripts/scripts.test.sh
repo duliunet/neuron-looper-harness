@@ -40,6 +40,34 @@ rc=0; out=$(bash "$SK/neuron-looper-initialize/scripts/lint-family.sh" "$SK" 2>&
 ok=1; has "$out" "[FAIL] aaa-looper-milestone" && has "$out" "[OK]   bbb-looper-milestone" && has "$out" "Summary: FAIL=1" && ok=0
 record "lint-family reports a failing genome and keeps going" "$ok" "rc=$rc"$'\n'"$out"
 
+# --- open-mr: an issue URL keeps its whole project path (group/sub/repo) ---
+# The GitLab API is a file:// tree, so no network and no token are used.
+M="$WORKDIR/mr"
+mkdir -p "$M/api/projects/group/sub/repo/issues"
+echo '{"web_url":"https://gl.example/group/sub/repo/-/issues/5"}' > "$M/api/projects/group/sub/repo/issues/5"
+echo "desc" > "$M/desc.md"
+rc=0; out=$(cd "$M" && GL_API="file://$M/api" GITLAB_TOKEN=x \
+  bash "$ROOT/skills/neuron-looper-gitlab/scripts/open-mr.sh" 22 feat main https://gl.example/group/sub/repo/-/issues/5 desc.md --dry-run 2>&1) || rc=$?
+ok=1; [ "$rc" -eq 0 ] && has "$out" "issue=https://gl.example/group/sub/repo/-/issues/5" && ok=0
+record "open-mr resolves a subgroup issue URL" "$ok" "rc=$rc"$'\n'"$out"
+rc=0; out=$(cd "$M" && GL_API="file://$M/api" GITLAB_TOKEN=x \
+  bash "$ROOT/skills/neuron-looper-gitlab/scripts/open-mr.sh" 22 feat main ftp://odd/issues/5 desc.md --dry-run 2>&1) || rc=$?
+ok=1; [ "$rc" -eq 2 ] && has "$out" "BLOCKED" && ok=0
+record "open-mr blocks an issue URL it cannot parse" "$ok" "rc=$rc"$'\n'"$out"
+
+# --- gitfacts added-lines: non-ASCII file names stay readable ---
+R="$WORKDIR/repo"
+mkdir -p "$R"
+git -C "$R" init -q
+printf 'a\n' > "$R/中文.md"
+git -C "$R" add -A
+git -C "$R" -c user.email=t@t -c user.name=t commit -qm base
+printf 'a\nnew\n' > "$R/中文.md"
+out=$(env -u GIT_CONFIG_PARAMETERS -u GIT_CONFIG_COUNT GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+  python3 "$ROOT/skills/neuron-looper-harness/scripts/gitfacts.py" added-lines HEAD "$R" 2>&1)
+ok=1; [ "$out" = $'中文.md\t+new' ] && ok=0
+record "gitfacts added-lines keeps a Chinese file name" "$ok" "$out"
+
 if [ "$FAIL" -gt 0 ]; then
   echo "scripts.test: FAIL ($FAIL case(s))"
   exit 1
