@@ -156,7 +156,7 @@ run acquire .vscode/docs/demo/absent.md --owner ses_x >/dev/null 2>&1
 pass "--force release works; a missing spec is a hard error"
 
 # 13. a bad --ttl aborts (N2), the cap is 7 days, and a huge number cannot wrap around.
-for bad in abc 0 060 604801 9223372036854775807; do
+for bad in abc 0 060 604801 9223372036854775807 99999999999999999999; do
 	run acquire .vscode/docs/demo/spec-a.md --owner ses_t --ttl "$bad" >/dev/null 2>&1
 	[ "$?" -eq 1 ] || fail "--ttl $bad must exit 1"
 	[ -f "$LOCKA" ] && fail "--ttl $bad still wrote a lock"
@@ -184,6 +184,22 @@ run acquire .vscode/docs/demo/sub/spec-n.md --owner ses_n --ttl 1 >/dev/null || 
 run status | grep -q 'spec-n.md' || fail "status misses the nested lock"
 sleep 2
 run gc | grep -q 'REMOVED' || fail "gc misses the expired nested lock"
+[ ! -f "$DOCS/demo/sub/.spec-locks/spec-n.json" ] || fail "gc left the expired nested lock file"
 pass "nested spec locks are listed and collected"
+
+# 16. a spec path with a control character is refused.
+printf '# tab\n' >"$DOCS/demo/spec-$(printf '\t')t.md"
+run acquire ".vscode/docs/demo/spec-$(printf '\t')t.md" --owner ses_cc >/dev/null 2>&1
+[ "$?" -eq 1 ] || fail "a spec path with a tab must exit 1"
+pass "spec path with a control character is refused"
+
+# 17. gc never deletes JSON it did not write (outside a .spec-locks/ dir, or with no owner).
+mkdir -p "$DOCS/demo/notes" "$DOCS/demo/.spec-locks"
+printf '{"expiresAt": 1}\n' >"$DOCS/demo/notes/my.spec-locks.json"
+printf '{"expiresAt": 1}\n' >"$DOCS/demo/.spec-locks/hand-made.json"
+run gc >/dev/null || fail "gc with foreign json"
+[ -f "$DOCS/demo/notes/my.spec-locks.json" ] || fail "gc deleted a json outside .spec-locks/"
+[ -f "$DOCS/demo/.spec-locks/hand-made.json" ] || fail "gc deleted an ownerless json"
+pass "gc keeps json that is not a lock"
 
 echo "PASS: $checks checks"

@@ -15,7 +15,7 @@ When the calling harness / Gate 2 spec carries `change_tier:`:
 ```
 1. SPEC        ≤1000 chars, Simplified Chinese: goal · observable done-condition · layer (substrate vs business) · non-goals.
                Neutral vocabulary from the first line (wording check, before).
-               Terms by name or ID (the spec is agent-to-agent; words to the user use names), from the spec's Terms & Definitions section (aligned with <prefix>-looper-milestone/references/<prefix>.genome.md, fallback terms.md). Re-read the genome seed before writing this slice spec and before any code;
+               Terms by name or ID (the spec is agent-to-agent; words to the user use the name plus a short explanation), from the spec's Terms & Definitions section (aligned with <prefix>-looper-milestone/references/<prefix>.genome.md, fallback terms.md). Re-read the genome seed before writing this slice spec and before any code;
                the term-pointer gate items that neuron-looper-core/references/term-pointers.md §7 assigns to engineering Stage 1 — plan rows carry a `依据术语` column — FAIL → back to the milestone and ask the user, no code.
                Do not pause for approval. ONE slice only: >~3 items / >1 module / not provable by one smoke recipe → split, spec the first.
 2. REFERENCE   pick governing skills — the project's framework skills (substrate, always when touched) + <prefix>-* (discovered by name);

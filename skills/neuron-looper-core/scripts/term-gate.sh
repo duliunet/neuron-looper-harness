@@ -14,7 +14,7 @@
 # Exit: 0 PASS (warnings allowed) · 1 FAIL · 2 usage error. Old-format tables (no 类别 column) → SKIP, exit 0.
 [ "${BASH_VERSINFO[0]:-0}" -ge 4 ] || { echo "term-gate.sh needs bash 4+ (macOS: see README Prerequisites)" >&2; exit 2; }
 if [ -z "${TERM_GATE_INNER:-}" ]; then
-  TERM_GATE_INNER=1 exec timeout 60 bash "$0" "$@"
+  TERM_GATE_INNER=1 exec timeout 60 "$BASH" "$0" "$@"
 fi
 set -uo pipefail
 export LC_ALL=C.UTF-8
@@ -80,10 +80,14 @@ cfg() { tr -d '\r' < "$1" | grep -E "^>? ?($2)[:：]" | head -1 | sed -E "s/^>? 
 strip_fences() { # strip_fences <file> : same line count, CR removed, lines inside ``` / ~~~ fences blanked; exit 1 if a fence never closes
   awk '{ sub(/\r$/, "") }
     fence == "" {
-      if (match($0, /^( |  |   )?(```+|~~~+)/)) { s = substr($0, RSTART, RLENGTH); gsub(/ /, "", s); fence = s; print ""; next }
+      if (match($0, /^( |  |   )?(```+|~~~+)/)) {
+        s = substr($0, RSTART, RLENGTH); gsub(/ /, "", s)
+        if (substr(s, 1, 1) == "`" && index(substr($0, RSTART + RLENGTH), "`")) { print; next }  # inline code, not a fence
+        fence = s; print ""; next
+      }
       print; next
     }
-    { t = $0; sub(/^ +/, "", t); sub(/[ \t]+$/, "", t)
+    { t = $0; sub(/^( |  |   )?/, "", t); sub(/[ \t]+$/, "", t)
       if (substr(t, 1, 1) == substr(fence, 1, 1) && t ~ /^(`+|~+)$/ && length(t) >= length(fence)) fence = ""
       print "" }
     END { exit (fence != "") }' "$1"
@@ -101,7 +105,7 @@ if [ "$HASCAT" != "1" ]; then
   echo "term-gate: SKIP (${#IDS[@]} rows; 表头无「类别」列 = 旧格式, 未做基因组升级)"; exit 0
 fi
 
-MODE_RAW=$(cfg "$TABLE" "基因闸门|Genome gate"); MODE_RAW=${MODE_RAW:-hard}
+MODE_RAW=$(cfg "$TABLE" "基因闸门|Genome gate"); MODE_RAW=${MODE_RAW:-hard}; MODE_ODD=""
 case "$MODE_RAW" in
   宽限|grace|Grace|GRACE) MODE=宽限 ;;
   硬|hard|Hard|HARD) MODE=硬 ;;
@@ -227,6 +231,7 @@ done
 # Resolve symlinks first: a linked table or directory must compare the real file, not the link.
 ABS=$(realpath -- "$TABLE")
 TOP=$(git -C "$(dirname "$ABS")" rev-parse --show-toplevel 2>/dev/null || true)
+[ -n "$TOP" ] || [ "$BASE_SET" = 0 ] || warn 13 "这张表不在 git 仓库里, --base $BASE 没有生效"
 if [ -n "$TOP" ]; then
   REL=${ABS#"$(realpath -- "$TOP")"/}
   if ! git -C "$TOP" rev-parse -q --verify "$BASE^{commit}" >/dev/null 2>&1; then
@@ -257,13 +262,15 @@ for id in "${IDS[@]}"; do
 done
 
 
-has_term_ref() { # 0 if text cites a live term by plain name or by a Txx id
+has_term_ref() { # 0 if text cites a live term by plain name or by the Txx id of a live row
   local t="$1" id
   for id in "${IDS[@]}"; do
     is_retired "$id" && continue
     [ -n "${NAME[$id]:-}" ] && grep -qF -- "${NAME[$id]}" <<<"$t" && return 0
   done
-  grep -qE '\bT[0-9]{2,}\b' <<<"$t" && return 0
+  for id in $(grep -oE '\bT[0-9]{2,}\b' <<<"$t"); do
+    [ -n "${NAME[$id]:-}" ] && ! is_retired "$id" && return 0
+  done
   return 1
 }
 
@@ -278,17 +285,17 @@ done
 for s in "${SPECS[@]}"; do
   [ -f "$s" ] || continue
   bn=$(basename "$s")
-  content=$(strip_fences "$s") || warn 11 "$bn 有没闭合的代码围栏 (\`\`\` 或 ~~~), 之后的内容都没检查"
+  content=$(strip_fences "$s") || gene 11 "$bn 有没闭合的代码围栏 (\`\`\` 或 ~~~), 之后的内容都没检查"
   orphan=0
   while IFS= read -r h; do
     [[ "$h" =~ $EXEMPT ]] && continue
     body=$(awk -v hh="$h" '$0==hh{on=1;next} /^## /{if(on)exit} on{print}' <<<"$content")
     bline=$(grep -E '^(\*\*)?(依据|Basis)(\*\*)?[:：]' <<<"$body" | head -1 || true)
     if [ -z "$bline" ] || ! has_term_ref "$bline"; then
-      orphan=$((orphan+1)); [ $orphan -le 3 ] && gene 11 "$bn 章节「${h#\#\# }」没有「依据：」加术语名的行"
+      orphan=$((orphan+1)); [ $orphan -le 3 ] && gene 11 "$bn 章节「${h#\#\# }」没有「依据：」加术语名或编号的行"
     fi
   done < <(grep -E '^## ' <<<"$content")
-  [ $orphan -gt 3 ] && gene 11 "$bn 另有 $((orphan-3)) 个章节没有「依据：」加术语名的行 (共 $orphan 个)"
+  [ $orphan -gt 3 ] && gene 11 "$bn 另有 $((orphan-3)) 个章节没有「依据：」加术语名或编号的行 (共 $orphan 个)"
   # plan table
   hl=$(grep -nE '^\|.*(功能模块|Feature module)' <<<"$content" | head -1 | cut -d: -f1 || true)
   if [ -n "$hl" ]; then
@@ -300,7 +307,7 @@ for s in "${SPECS[@]}"; do
         cell=$(awk -F'|' -v h="$hdrline" 'BEGIN{n=split(h,hs,"|");ix=0;for(i=1;i<=n;i++)if(hs[i] ~ /依据|Basis|Terms cited/)ix=i} {print $ix}' <<<"$prow")
         has_term_ref "$cell" || miss=$((miss+1))
       done < <(awk -v start="$hl" 'NR>start+1 && /^\|/ {print; next} NR>start+1 {exit}' <<<"$content")
-      [ "$miss" -eq 0 ] || gene 11 "$bn 开发计划表有 $miss 行没写依据术语 (请写术语名)"
+      [ "$miss" -eq 0 ] || gene 11 "$bn 开发计划表有 $miss 行没写依据术语 (请写术语名或编号)"
     fi
   fi
   # IDs in the spec must point at live rows (IDs themselves are fine: the spec is agent-to-agent)
@@ -313,7 +320,7 @@ for s in "${SPECS[@]}"; do
       elif is_retired "$id"; then gene 14 "$bn:$lineno 引用了已作废的 $id「${NAME[$id]}」"
       fi
     done
-  done < <(grep -nE '\bT[0-9]{2,}\b' <<<"$content" | head -80 || true)
+  done < <(grep -nE '\bT[0-9]{2,}\b' <<<"$content" || true)
 done
 
 # #14 code pointers: every `see Txx` names a live row

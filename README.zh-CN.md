@@ -203,7 +203,7 @@
 | **工作区目录约定** | spec → `docs/<前缀>/`；归档 → `docs/<前缀>/archive/`；难再生证据 → `runs/<前缀>/`；可再生物 → `$HOME/tmp/<purpose>`；架构笔记 → 代码仓 `docs/architecture/`。总表见 `skills/neuron-looper-harness/references/workspace-layout.md` | 阶段 0 找不到在办 spec，或证据写错位置 |
 | **一个 git 代码仓** | Stage 2 先 `git pull` 再钉基线；SHIP 要全量 push | 基线是伪造坐标，判决没有对照物 |
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
-| **Linux 命令行工具** | bash 4+、GNU coreutils（`timeout`、`realpath`）、util-linux 的 `findmnt`、Python 3；跑插件测试要 Node 18+。macOS 不能直接用：要把 Homebrew 的 `bash` 和 coreutils 的 `gnubin` 目录放到 `PATH` 最前面；`machine-probe.sh` 只支持 Linux | 脚本报「needs bash 4+」或「command not found」 |
+| **Linux 命令行工具** | bash 4+、GNU coreutils（`timeout`、`realpath`）、util-linux 的 `findmnt`、Python 3；跑插件测试要 Node 18+。macOS 不能直接用：要把 Homebrew 的 `bash`、`gnu-sed` 和 coreutils 的 `gnubin` 目录放到 `PATH` 最前面，并确认脚本用到的 `C.UTF-8` 语言环境存在；`machine-probe.sh` 只支持 Linux | 脚本报「needs bash 4+」或「command not found」 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
 另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。

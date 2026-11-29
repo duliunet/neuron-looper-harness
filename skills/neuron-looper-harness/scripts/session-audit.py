@@ -68,11 +68,14 @@ def tool_text(state):
 
 def audit(db, since_ms, cutoff_ms, skill_re):
     parent = dict(db.execute('select id, parent_id from session_v2'))
+    warned = set()
     def root(s):
         seen = set()
         while parent.get(s):
-            if s in seen:  # a parent_id loop: stop here instead of spinning forever
-                print(f'WARN session-audit: parent_id loop at {s}', file=sys.stderr)
+            if s in seen:  # a parent_id loop: stop here instead of spinning forever (warn once per node)
+                if s not in warned:
+                    warned.add(s)
+                    print(f'WARN session-audit: parent_id loop at {s}', file=sys.stderr)
                 break
             seen.add(s)
             s = parent[s]

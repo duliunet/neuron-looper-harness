@@ -206,7 +206,7 @@ find_docs() {
 list_lock_files() {
 	local root=$1
 	[ -d "$root" ] || return 0
-	find "$root" -mindepth 3 -type f -name '*.json' -path "*$LOCK_DIR_NAME*" 2>/dev/null | sort
+	find "$root" -mindepth 3 -type f -name '*.json' -path "*/$LOCK_DIR_NAME/*" 2>/dev/null | sort
 }
 
 case "$command" in
@@ -359,6 +359,7 @@ gc | prune)
 		if [ -n "$prefix" ] && [ "$prefix" != "$lock_prefix" ]; then
 			continue
 		fi
+		[ -n "$(lock_field "$file" owner)" ] || continue # not a lock this script wrote: never delete it
 		lock_expires=$(lock_number "$file" expiresAt)
 		[ -n "$lock_expires" ] || lock_expires=0
 		[ "$lock_expires" -le "$now" ] || continue

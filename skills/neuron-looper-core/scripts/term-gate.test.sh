@@ -2,7 +2,7 @@
 # term-gate.test.sh — bilingual heading / status / config aliases.
 # Exit: 0 all cases pass · 1 a case failed
 if [ -z "${TERM_GATE_TEST_INNER:-}" ]; then
-  TERM_GATE_TEST_INNER=1 exec timeout 60 bash "$0" "$@"
+  TERM_GATE_TEST_INNER=1 exec timeout 60 "$BASH" "$0" "$@"
 fi
 set -euo pipefail
 
@@ -25,6 +25,10 @@ record() {
     printf '%s\n' "$out" | sed 's/^/    /' | tail -20
     FAIL=$((FAIL + 1))
   fi
+}
+
+has_item() { # has_item <name> <fixed text> <output> : the output must contain the text
+  if grep -qF -- "$2" <<<"$3"; then echo "  [OK]   $1"; else echo "  [FAIL] $1 (missing: $2)"; printf '%s\n' "$3" | sed 's/^/    /' | tail -10; FAIL=$((FAIL + 1)); fi
 }
 
 # --- Chinese genome + Chinese spec ---
@@ -291,6 +295,7 @@ sed -i 's/超时失败。/超时即失败。/' "$G/repo/real/demo.genome.md"
 for p in "$G/repo/real/demo.genome.md" "$G/repo/inst/demo.genome.md" "$G/outside/linked/demo.genome.md"; do
   rc=0; out=$(bash "$GATE" "$p" 2>&1) || rc=$?
   record "#13 propagation via ${p#"$G"/}" "$rc" 1 "$out"
+  has_item "#13 reported via ${p#"$G"/}" '[FAIL #13]' "$out"
 done
 rc=0; out=$(bash "$GATE" "$G/repo/real/demo.genome.md" --base no-such-rev 2>&1) || rc=$?
 record "#13 unknown --base is a usage error" "$rc" 2 "$out"
@@ -341,9 +346,51 @@ printf '%s\n' '' 'Implements T01 at the caller.' >> "$WORKDIR/en/spec-ids.md"
 sed -i 's/^Basis: Deadline$/Basis: T01/' "$WORKDIR/en/spec-ids.md"
 rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "$WORKDIR/en/spec-ids.md" 2>&1) || rc=$?
 record "IDs in spec prose and basis lines PASS" "$rc" 0 "$out"
-sed -i 's/| confirmed | constraint | root |/| retired | constraint | root |/' "$WORKDIR/en/demo.genome.md"
-rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "$WORKDIR/en/spec-ids.md" 2>&1) || rc=$?
+sed 's/| confirmed | constraint | root |/| retired | constraint | root |/' "$WORKDIR/en/demo.genome.md" > "$WORKDIR/en/retired.genome.md"
+rc=0; out=$(bash "$GATE" "$WORKDIR/en/retired.genome.md" --spec "$WORKDIR/en/spec-ids.md" 2>&1) || rc=$?
 record "a retired ID in a spec still FAILs #14" "$rc" 1 "$out"
+has_item "retired ID reported as #14" '[FAIL #14]' "$out"
+
+# --- round 2: basis lines must cite a live row (M1) ---
+E="$WORKDIR/r2"; mkdir -p "$E"
+cp "$WORKDIR/en/demo.genome.md" "$E/demo.genome.md"
+sed -i 's/^- spec-bad.md @/- spec-r2.md @/' "$E/demo.genome.md"
+sed 's/^Basis: Deadline$/Basis: T99/' "$WORKDIR/en/spec-en.md" > "$E/spec-r2.md"
+rc=0; out=$(bash "$GATE" "$E/demo.genome.md" --spec "$E/spec-r2.md" 2>&1) || rc=$?
+record "M1 basis citing a missing ID FAILs" "$rc" 1 "$out"
+has_item "M1 missing ID reported as #11" '[FAIL #11]' "$out"
+
+# --- round 2: fence edges (M2) and an unclosed fence fails in hard mode (S4) ---
+{ cat "$WORKDIR/en/spec-en.md"; printf '%s\n' '' '```inline``` code at the start of a line' '' '## Later' 'no basis line here'; } > "$E/spec-r2.md"
+rc=0; out=$(bash "$GATE" "$E/demo.genome.md" --spec "$E/spec-r2.md" 2>&1) || rc=$?
+record "M2 inline triple backticks do not open a fence" "$rc" 1 "$out"
+has_item "M2 section after inline code still checked" 'Later' "$out"
+{ cat "$WORKDIR/en/spec-en.md"; printf '%s\n' '' '```md' '    ```' '## inside the fence' '```'; } > "$E/spec-r2.md"
+rc=0; out=$(bash "$GATE" "$E/demo.genome.md" --spec "$E/spec-r2.md" 2>&1) || rc=$?
+record "M2 a 4-space-indented fence line does not close the fence" "$rc" 0 "$out"
+{ cat "$WORKDIR/en/spec-en.md"; printf '%s\n' '' '```' '## swallowed'; } > "$E/spec-r2.md"
+rc=0; out=$(bash "$GATE" "$E/demo.genome.md" --spec "$E/spec-r2.md" 2>&1) || rc=$?
+record "S4 unclosed fence FAILs in hard mode" "$rc" 1 "$out"
+has_item "S4 unclosed fence reported as #11" '没闭合的代码围栏' "$out"
+
+# --- round 2: every ID line is scanned, not only the first 80 (S1) ---
+{ sed 's/^- spec-r2.md @/- spec-long.md @/' "$E/demo.genome.md"
+  echo '| T02 | Old cap | An earlier limit. Example: none. | n/a | n/a | user:test | none | n/a | retired | constraint | root |  |  |'; } > "$E/long.genome.md"
+{ cat "$WORKDIR/en/spec-en.md"; echo; for i in $(seq 1 90); do echo "line $i follows T01"; done; echo 'still uses T02'; } > "$E/spec-long.md"
+rc=0; out=$(bash "$GATE" "$E/long.genome.md" --spec "$E/spec-long.md" 2>&1) || rc=$?
+record "S1 a retired ID after 90 ID lines FAILs #14" "$rc" 1 "$out"
+has_item "S1 retired ID reported as #14" '[FAIL #14]' "$out"
+
+# --- round 2: nits ---
+rc=0; out=$(MODE_ODD=leaked bash "$GATE" "$E/demo.genome.md" 2>&1) || rc=$?
+if grep -q '无法识别' <<<"$out"; then echo "  [FAIL] MODE_ODD from the environment leaks into the gate"; FAIL=$((FAIL + 1)); else echo "  [OK]   MODE_ODD from the environment is ignored"; fi
+rc=0; out=$(bash "$GATE" "$E/demo.genome.md" --base HEAD 2>&1) || rc=$?
+has_item "--base on a table outside git warns" '不在 git 仓库里' "$out"
+NB="$WORKDIR/nobash"; mkdir -p "$NB"
+for c in timeout grep awk sed realpath git tr find sort head cut paste dirname basename cat; do ln -s "$(command -v "$c")" "$NB/$c"; done
+rc=0; out=$(PATH="$NB" "$BASH" "$GATE" "$E/demo.genome.md" 2>&1) || rc=$?
+record "the gate re-runs itself with the same bash (\$BASH), not PATH bash" "$rc" 0 "$out"
+
 
 if [ "$FAIL" -gt 0 ]; then
   echo "term-gate.test: FAIL ($FAIL case(s))"
