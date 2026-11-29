@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">From a thin spec to a landed commit</title>
+  <desc id="desc">Development pipeline: spec, test, implement, review, commit, distill.</desc>
+  <rect width="1280" height="320" rx="28" fill="#0B1220"/>
+  <rect x="1.5" y="1.5" width="1277" height="317" rx="26.5" fill="none" stroke="#2A3448" stroke-width="3"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <text x="36" y="42" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3B5BDB">THE DEVELOPMENT PIPELINE</text>
+    <text x="36" y="78" font-size="26" font-weight="700" fill="#E8EEF8">From a thin spec to a landed commit</text>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="36" y="108" width="178" height="150" rx="18" fill="#1A2347" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="64" cy="136" r="14" fill="#3B5BDB"/>
+    <text x="64" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">1</text>
+    <text x="52" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Spec</text>
+    <text x="52" y="204" font-size="13" fill="#9AA6BB">slice + glossary rows</text>
+  </g>
+  <polygon points="218,182 230,182 230,175 240,183 230,191 230,184 218,184" fill="#3B5BDB"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="242" y="108" width="178" height="150" rx="18" fill="#12332F" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="270" cy="136" r="14" fill="#0B8F86"/>
+    <text x="270" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">2</text>
+    <text x="258" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Test</text>
+    <text x="258" y="204" font-size="13" fill="#9AA6BB">write or run first</text>
+  </g>
+  <polygon points="424,182 436,182 436,175 446,183 436,191 436,184 424,184" fill="#0B8F86"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="448" y="108" width="178" height="150" rx="18" fill="#102A44" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="476" cy="136" r="14" fill="#1C7ED6"/>
+    <text x="476" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">3</text>
+    <text x="464" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Implement</text>
+    <text x="464" y="204" font-size="13" fill="#9AA6BB">surgical edits</text>
+  </g>
+  <polygon points="630,182 642,182 642,175 652,183 642,191 642,184 630,184" fill="#1C7ED6"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="654" y="108" width="178" height="150" rx="18" fill="#241A44" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="682" cy="136" r="14" fill="#7048E8"/>
+    <text x="682" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">4</text>
+    <text x="670" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Review</text>
+    <text x="670" y="204" font-size="13" fill="#9AA6BB">independent, after code</text>
+  </g>
+  <polygon points="836,182 848,182 848,175 858,183 848,191 848,184 836,184" fill="#7048E8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="860" y="108" width="178" height="150" rx="18" fill="#3A1D0C" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="888" cy="136" r="14" fill="#E8590C"/>
+    <text x="888" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">5</text>
+    <text x="876" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Commit</text>
+    <text x="876" y="204" font-size="13" fill="#9AA6BB">SHIP, then explicit push</text>
+  </g>
+  <polygon points="1042,182 1054,182 1054,175 1064,183 1054,191 1054,184 1042,184" fill="#E8590C"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+    <rect x="1066" y="108" width="178" height="150" rx="18" fill="#123226" stroke="#2A3448" stroke-width="2"/>
+    <circle cx="1094" cy="136" r="14" fill="#0B8A55"/>
+    <text x="1094" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">6</text>
+    <text x="1082" y="178" font-size="20" font-weight="700" fill="#E8EEF8">Distill</text>
+    <text x="1082" y="204" font-size="13" fill="#9AA6BB">rules back, cases stay</text>
+  </g>
+  <text x="36" y="292" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="14" fill="#9AA6BB">Wording stays bound to the genome at every step. Push is a later, explicit action.</text>
+</svg>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 930" role="img" aria-labelledby="title desc">
+  <title id="title">One family, a thin project instance</title>
+  <desc id="desc">Skill family map: gitlab can feed the project entry; harness routes in parallel to bg-memory, crew, and engineering; engineering is followed by testify and debug; core is loaded first by the instance; pm, brainstorm, initialize, and manager sit alongside.</desc>
+  <rect width="1280" height="930" rx="28" fill="#0B1220"/>
+  <rect x="1.5" y="1.5" width="1277" height="927" rx="26.5" fill="none" stroke="#2A3448" stroke-width="3"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif">
+    <text x="64" y="48" font-size="13" font-weight="700" letter-spacing="1.5" fill="#8B9CFF">THE TWELVE SKILLS</text>
+    <text x="64" y="84" font-size="28" font-weight="700" fill="#E8EEF8">One family, a thin project instance</text>
+    <text x="64" y="110" font-size="14" fill="#9AA6BB">Solid cards ship in this repository. Dashed cards are generated in your project by initialize, and are not part of this repo.</text>
+  <rect x="64" y="118" width="240" height="70" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2.2"/>
+  <text x="82" y="154" font-size="16" font-weight="700" fill="#E8EEF8">A request</text>
+  <text x="82" y="176" font-size="12" fill="#9AA6BB">natural language</text>
+  <rect x="328" y="118" width="240" height="70" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2.2"/>
+  <text x="346" y="154" font-size="16" font-weight="700" fill="#E8EEF8">gitlab</text>
+  <text x="346" y="176" font-size="12" fill="#9AA6BB">optional issue source</text>
+  <rect x="592" y="118" width="240" height="70" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2.2"/>
+  <text x="610" y="154" font-size="16" font-weight="700" fill="#E8EEF8">manager tick</text>
+  <text x="610" y="176" font-size="12" fill="#9AA6BB">triage only, no code</text>
+  <rect x="48" y="230" width="1184" height="200" rx="22" fill="#121826" stroke="#2A3448" stroke-width="2"/>
+  <text x="68" y="258" font-size="13" font-weight="700" letter-spacing="1.2" fill="#8B9CFF">Orchestration</text>
+  <path d="M184.0 188 V220" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="184.0,230 178.0,220 190.0,220" fill="#3B5BDB"/>
+  <path d="M448.0 188 V220" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="448.0,230 442.0,220 454.0,220" fill="#3B5BDB"/>
+  <path d="M712.0 188 V220" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="712.0,230 706.0,220 718.0,220" fill="#3B5BDB"/>
+  <rect x="72" y="278" width="360" height="120" rx="14" fill="#1A2347" stroke="#9AA6BB" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="90" y="314" font-size="16" font-weight="700" fill="#E8EEF8">&lt;prefix&gt;-looper-milestone</text>
+  <text x="90" y="336" font-size="12" fill="#9AA6BB">project entry · three lanes</text>
+  <text x="90" y="354" font-size="12" fill="#9AA6BB">generated instance</text>
+  <path d="M432 338.0 H446" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="456,338.0 446,332.0 446,344.0" fill="#3B5BDB"/>
+  <rect x="456" y="278" width="360" height="120" rx="14" fill="#1A2347" stroke="#3B5BDB" stroke-width="2.2"/>
+  <text x="474" y="314" font-size="16" font-weight="700" fill="#E8EEF8">neuron-looper-harness</text>
+  <text x="474" y="336" font-size="12" fill="#9AA6BB">orchestrator · goal card</text>
+  <text x="474" y="354" font-size="12" fill="#9AA6BB">route · accept · write-back</text>
+  <rect x="840" y="278" width="360" height="120" rx="14" fill="#1A2347" stroke="#3B5BDB" stroke-width="2.2"/>
+  <text x="858" y="314" font-size="16" font-weight="700" fill="#E8EEF8">neuron-looper-core</text>
+  <text x="858" y="336" font-size="12" fill="#9AA6BB">shared milestone core</text>
+  <text x="858" y="354" font-size="12" fill="#9AA6BB">loaded first by the instance</text>
+  <rect x="48" y="458" width="1184" height="268" rx="22" fill="#121826" stroke="#2A3448" stroke-width="2"/>
+  <text x="68" y="486" font-size="13" font-weight="700" letter-spacing="1.2" fill="#8B9CFF">Build and ground  ·  parallel from harness, not a single queue</text>
+  <path d="M636.0 398 V448" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="636.0,458 630.0,448 642.0,448" fill="#3B5BDB"/>
+  <rect x="72" y="506" width="300" height="96" rx="14" fill="#123226" stroke="#0B8A55" stroke-width="2.2"/>
+  <text x="90" y="542" font-size="16" font-weight="700" fill="#E8EEF8">bg-memory</text>
+  <text x="90" y="564" font-size="12" fill="#9AA6BB">Stage 1 grounding</text>
+  <text x="90" y="582" font-size="12" fill="#9AA6BB">rebuild the panorama</text>
+  <rect x="72" y="618" width="300" height="96" rx="14" fill="#241A44" stroke="#9AA6BB" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="90" y="654" font-size="16" font-weight="700" fill="#E8EEF8">crew</text>
+  <text x="90" y="676" font-size="12" fill="#9AA6BB">dispatch / crosscheck / debate</text>
+  <text x="90" y="694" font-size="12" fill="#9AA6BB">only when you ask this turn</text>
+  <rect x="430" y="506" width="300" height="96" rx="14" fill="#12332F" stroke="#0B8F86" stroke-width="2.2"/>
+  <text x="448" y="542" font-size="16" font-weight="700" fill="#E8EEF8">engineering</text>
+  <text x="448" y="564" font-size="12" fill="#9AA6BB">test → edit → review → SHIP</text>
+  <text x="448" y="582" font-size="12" fill="#9AA6BB">every repository change</text>
+  <path d="M730 554.0 H756" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="766,554.0 756,548.0 756,560.0" fill="#E8590C"/>
+  <rect x="766" y="506" width="300" height="96" rx="14" fill="#3A1D0C" stroke="#E8590C" stroke-width="2.2"/>
+  <text x="784" y="542" font-size="16" font-weight="700" fill="#E8EEF8">testify</text>
+  <text x="784" y="564" font-size="12" fill="#9AA6BB">Gate 2 test economy</text>
+  <text x="784" y="582" font-size="12" fill="#9AA6BB">then the project&#x27;s smoke skill</text>
+  <path d="M916.0 602 V618" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="916.0,628 910.0,618 922.0,618" fill="#E8590C"/>
+  <rect x="766" y="628" width="300" height="86" rx="14" fill="#3A1D0C" stroke="#E8590C" stroke-width="2.2"/>
+  <text x="784" y="664" font-size="16" font-weight="700" fill="#E8EEF8">debug</text>
+  <text x="784" y="686" font-size="12" fill="#9AA6BB">testify, extended</text>
+  <text x="784" y="704" font-size="12" fill="#9AA6BB">across machines or desktops</text>
+  <path d="M222.0 494 V504" fill="none" stroke="#0B8A55" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M222.0 494 H60 V610 H222.0 V618" fill="none" stroke="#7048E8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M636.0 458 V494 H580.0 V504" fill="none" stroke="#0B8F86" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M636.0 494 H222.0" fill="none" stroke="#0B8A55" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="64" y="756" font-size="13" font-weight="700" letter-spacing="1.2" fill="#8B9CFF">Discuss, generate, and keep running</text>
+  <rect x="64" y="772" width="276" height="88" rx="14" fill="#241A44" stroke="#7048E8" stroke-width="2.2"/>
+  <text x="82" y="808" font-size="16" font-weight="700" fill="#E8EEF8">pm</text>
+  <text x="82" y="830" font-size="12" fill="#9AA6BB">fuzzy ideas · 2–3 directions · stills</text>
+  <text x="82" y="848" font-size="12" fill="#9AA6BB">no veto, no code</text>
+  <rect x="360" y="772" width="276" height="88" rx="14" fill="#241A44" stroke="#7048E8" stroke-width="2.2"/>
+  <text x="378" y="808" font-size="16" font-weight="700" fill="#E8EEF8">brainstorm</text>
+  <text x="378" y="830" font-size="12" fill="#9AA6BB">discussion Gate 0</text>
+  <text x="378" y="848" font-size="12" fill="#9AA6BB">should we change this, and what?</text>
+  <rect x="656" y="772" width="276" height="88" rx="14" fill="#1A2347" stroke="#3B5BDB" stroke-width="2.2"/>
+  <text x="674" y="808" font-size="16" font-weight="700" fill="#E8EEF8">initialize</text>
+  <text x="674" y="830" font-size="12" fill="#9AA6BB">generate or upgrade</text>
+  <text x="674" y="848" font-size="12" fill="#9AA6BB">the thin project instances</text>
+  <rect x="952" y="772" width="276" height="88" rx="14" fill="#1E293B" stroke="#9AA6BB" stroke-width="2.2"/>
+  <text x="970" y="808" font-size="16" font-weight="700" fill="#E8EEF8">manager</text>
+  <text x="970" y="830" font-size="12" fill="#9AA6BB">arm / list / stop loops</text>
+  <text x="970" y="848" font-size="12" fill="#9AA6BB">user-triggered only</text>
+    <text x="64" y="886" font-size="13" fill="#9AA6BB">Sharing a milestone means SKILL.md + references/project.md, plus the same or a newer neuron-looper-core. Project files stay in the project.</text>
+  </g>
+</svg>

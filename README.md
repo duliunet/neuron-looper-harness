@@ -1,3 +1,26 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-en-dark.svg">
+    <img src="docs/assets/banner-en-light.svg" alt="neuron-looper-harness — a self-driving dev loop, constrained by a shared glossary" width="900">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.0-informational.svg" alt="Version v1.0"></a>
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome">
+</p>
+
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a>
+  ·
+  <a href="CHANGELOG.md">Changelog</a>
+  ·
+  <a href="LICENSE">License</a>
+  ·
+  <a href="https://github.com/duliunet/neuron-looper-harness">GitHub</a>
+</p>
+
 # neuron-looper-harness
 
 A family of agent skills for a self-driving development loop: turn one request into a landed commit, with grounding, judgment, implementation, tests, review, and write-back all written down, and people confirming only at the gates.
@@ -6,18 +29,62 @@ The hook is the **Term Awakening System**. Development is constrained by glossar
 
 This repository ships **12 generic skills**. They are not tied to any one product or company. From v71 on, shared rules live in `neuron-looper-core` (the milestone core) and `neuron-looper-brainstorm` (the generic decision method). Each project's `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase` are thin instances that hold only project routing and project facts. `neuron-looper-initialize` generates those instances in the project itself; they are not part of this repo.
 
-[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [License](LICENSE) · <https://github.com/duliunet/neuron-looper-harness>
-
 The version stamp is the `(vNN)` in the `neuron-looper-core` title. An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
+
+## Contents
+
+- [Why a shared glossary](#why-a-shared-glossary)
+- [Term Awakening System](#term-awakening-system)
+- [The development pipeline](#the-development-pipeline)
+- [The twelve skills](#the-twelve-skills)
+- [What you get](#what-you-get)
+- [Three standing rules](#three-standing-rules)
+- [Prerequisites](#prerequisites)
+- [Install](#install)
+- [First generate](#first-generate-initialize)
+- [How to use](#how-to-use)
+- [Artifact drawers](#artifact-drawers)
+- [Language](#language)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why a shared glossary
+
+Without a genome, the same idea often picks up a new wording in every file. A short, made-up example:
+
+**Before** — three files, three wordings, no shared decision:
+
+> Spec: "the request is retried after a short wait."<br>
+> Code: `sleep(30)` with no comment about what 30 is.<br>
+> Review: "the SLA window looks tight."
+
+The user is then asked, and chooses **accept** (`收`) for a term the model proposed.
+
+**After** — one frozen row, everything else points at it:
+
+> Genome row T12: **request deadline** — the wall-clock limit after which a request fails and is not retried. Decision method: measured at the caller. Thresholds: set per RPC. Source: the user's answer at the start-work panel.<br>
+> The spec copies that row **verbatim** into `Terms & definitions` (`术语与口径`). The body says only "request deadline" and `Basis: request deadline`.<br>
+> Code: `const deadline = 30_000 // see T12`<br>
+> Commit trailer: `Terms: T12`
+
+That is all "awakening" means: a candidate is listed, you decide, and the row becomes the only source of truth.
 
 ## Term Awakening System
 
-**"Awakening" is a metaphor.** Terms do not enter the table by themselves, and the model cannot add a row. A concept that turns up in discussion or construction is first written into the candidate table (`候选与不收`) as `待问`. At session entry the same table also receives concepts that older specs already use but the genome does not yet list. The user then chooses one of four answers:
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/term-awakening-en-dark.svg">
+    <img src="docs/assets/term-awakening-en-light.svg" alt="Term awakening lifecycle: a candidate is listed, the user chooses accept, edit, reject, or later, an accepted term becomes a genome row, the spec copies those rows, code and commits reference them, and slice exit checks that old wording is gone." width="900">
+  </picture>
+</p>
+
+**"Awakening" is a metaphor.** Terms do not enter the table by themselves, and the model cannot add a row. A concept that turns up in discussion or construction is first written into the candidate table (`Candidates & rejected` / `候选与不收`) as `pending` (`待问`). At session entry the same table also receives concepts that older specs already use but the genome does not yet list. The user then chooses one of four answers (English and Chinese forms are the same answer; see [Language](#language)):
 
 - **Accept** (`收`) — take the recommended name, definition, parent, and category
-- **Change** (`改`) — edit one or more of those fields
+- **Edit** (`改`; `change` is also accepted) — edit one or more of those fields
 - **Reject** (`不收`) — record the rejection and do not ask again unless the user raises it
-- **Ask later** (`以后再问`) — leave it as a candidate
+- **Later** (`以后再问`) — leave it as a candidate
 
 Only a user answer creates, edits, or retires a row. The row's `Source` is the coordinate of that answer. Independent review is not part of term admission; it happens only after code is written.
 
@@ -27,58 +94,45 @@ The table is the project's **genome**. It outlives every spec.
 |---|---|
 | Source of truth | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback for instances not yet renamed: `terms.md`) |
 | Rules | `skills/neuron-looper-core/references/term-pointers.md` |
+| Language and aliases | `skills/neuron-looper-core/references/language.md` |
 | Gate script | `skills/neuron-looper-core/scripts/term-gate.sh` |
 | Empty table | `neuron-looper-initialize` copies `references/skeleton/genome.md` when it generates an instance. Root terms are asked one at a time; the first row appears only after a yes. |
 
 Once a term is accepted, it is frozen. Everything else points at it instead of writing a second definition:
 
-- A spec copies the rows it uses, **verbatim**, into its `Terms & Definitions` section (`术语与口径`) for the columns `ID · Term · Definition · Decision method · Thresholds · Source · Status`. The body of the spec refers to those terms by **plain name only**, with an `依据：` line on a section and an `依据术语` column on the plan table.
+- A spec copies the rows it uses, **verbatim**, into its `Terms & definitions` section (`术语与口径`) for the columns `ID · Term · Definition · Decision method · Thresholds · Source · Status`. The body of the spec refers to those terms by **plain name only**, with a `Basis:` (`依据：`) line on a section and a `Basis terms` (`依据术语`) column on the plan table.
 - People-facing text (chat, status reports, questions, summaries, review reports) uses the plain name only — never a bare ID, and never a name followed by an ID in parentheses.
 - IDs stay as an internal index: the genome (and the copied spec table), code comments `see Txx` at the definition site and at any inline re-implementation, and a commit trailer `Terms: T03,T05` for tooling.
 
-A wording change is cleaned up in a **single pass**: the genome row, every spec in the spec directory that still states the old wording (rewrite an active spec; rewrite a closed or wholly replaced spec, or give it a one-line `superseded → …` banner), the project's locked-rules file when one is named, and the README section. Whoever lands the change does the cleanup; the other side only verifies (a reviewer never edits specs to close this item). At slice exit, `supersede✓` means the count of leftover old wording is 0. After a row changes, every descendant is marked `待复核` until the user reconfirms it.
+A wording change is cleaned up in a **single pass**: the genome row, every spec in the spec directory that still states the old wording (rewrite an active spec; rewrite a closed or wholly replaced spec, or give it a one-line `superseded → …` banner), the project's locked-rules file when one is named, and the README section. Whoever lands the change does the cleanup; the other side only verifies (a reviewer never edits specs to close this item). At slice exit, `supersede✓` means the count of leftover old wording is 0. After a row changes, every descendant is marked `reconfirm` (`待复核`) until the user reconfirms it.
 
 `term-gate.sh` runs at the discussion panel, at the start of construction, and at review gates. Redefining a term in a spec, instead of citing its name, fails the gate. A recorded `term-gate: PASS` is checked again at later gates, not trusted from last time. Headless timer ticks never scan and never ask about terms. Term changes are cleaned up in the same slice; they do not wait for the documentation cadence used for experience notes, architecture notes, and README history.
-
-```
-a concept turns up in discussion or construction
-        │
-        ▼
-   候选与不收  (status: 待问)
-        │
-        ▼
-   user chooses: accept / change / reject / ask later
-   (the model may propose; it may not add a row)
-        │  accept
-        ▼
-   genome = the only source of truth
-   <prefix>.genome.md  (fallback: terms.md)
-        │
-        ├─ spec copies used rows into 术语与口径
-        ├─ prose and reports use the plain name + 依据：
-        ├─ the plan table has an 依据术语 column
-        └─ code comments say see Txx; commits may end with Terms:
-        │
-        ▼
-   a wording change: one pass over the table, live specs,
-   locked-rules file (when named), and README
-   the lander cleans up; the other side only verifies
-   slice exit supersede✓: leftover old-wording hits → 0
-   descendants of the changed row are 待复核 until reconfirmed
-```
 
 ## The development pipeline
 
 The genome constrains wording throughout. The loop itself, once a project instance exists, is:
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-en-dark.svg">
+    <img src="docs/assets/pipeline-en-light.svg" alt="Development pipeline: spec, test, implement, review, commit, distill." width="900">
+  </picture>
+</p>
+
 1. **Goal card** — every invoke starts here. Write `目标 · 完成标准 · 类型 · 不做` in the working spec before any construction gate.
 2. **Brainstorm** — Gate 0 of the discussion lane: should we change this, and what? Six questions, a veto trial, and an output contract. No code.
-3. **Spec** — the thin slice spec, including a verbatim `术语与口径` table for the terms it uses.
+3. **Spec** — the thin slice spec, including a verbatim `Terms & definitions` table for the terms it uses.
 4. **Test** — engineering writes or runs tests first; at milestone Gate 2, `testify` sizes verification to risk and writes a test-plan card, then the project's smoke skill runs.
 5. **Implement** — surgical edits, reuse before inventing. Every repository change goes through `neuron-looper-engineering`.
 6. **Independent review** — after the code is written, never during term admission. A separate session reviews the diff; the main thread asks the user before acting on findings.
 7. **Commit / SHIP** — green tests, the slice-exit checklist, and a `Terms:` trailer when the change cites genome rows. Push is a later, explicit step.
 8. **Distill** — write back lessons that can be restated as rules; case law that still names an incident stays in the project instance.
+
+On a live project the entry point is the generated `<prefix>-looper-milestone`. It routes each turn onto the manage, discuss, or build lane and runs the four gates. Typical construction: harness writes the goal card and scans earlier conclusion records → `bg-memory` rebuilds the panorama → you confirm the restatement and whether a review court is needed → `engineering` (test → change → independent review → SHIP) reaches green (milestone Gate 1) → Gate 2 `testify` + smoke → Gate 3 → write-back.
+
+People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
+
+**Detailed maps** (who calls whom, and one round from a request to a recallable conclusion). These two frames are rendered from `docs/diagrams/src/LooperFlow.tsx` and are labelled in Chinese; the SVG diagrams above are the bilingual versions. Change the TypeScript and re-render (see `docs/diagrams/README.md`); do not edit the PNGs by hand.
 
 **Who calls whom**
 
@@ -88,45 +142,14 @@ The genome constrains wording throughout. The loop itself, once a project instan
 
 ![One-round lifecycle](docs/looper-flow-B.png)
 
-Both frames are rendered from `docs/diagrams/src/LooperFlow.tsx`. Change the TypeScript and re-render (see `docs/diagrams/README.md`); do not edit the PNGs by hand.
-
-On a live project the entry point is the generated `<prefix>-looper-milestone`. It routes each turn onto the manage, discuss, or build lane and runs the four gates. Typical construction: harness writes the goal card and scans earlier conclusion records → `bg-memory` rebuilds the panorama → you confirm the restatement and whether a review court is needed → `engineering` (test → change → independent review → SHIP) reaches green (milestone Gate 1) → Gate 2 `testify` + smoke → Gate 3 → write-back.
-
-People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
-
 ## The twelve skills
 
-```
-                    ┌──────────────────────┐
-   task source ────►│  neuron-looper-gitlab │  GitLab issues → a task queue
-   (optional)       └──────────┬───────────┘
-                               │ ★ explicit invoke
-                               ▼
-   one request ────►┌──────────────────────┐
-                    │ neuron-looper-harness │  orchestrator
-                    └──────────┬───────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              ▼                ▼                ▼
-      ┌───────────────┐  ┌──────────┐   ┌──────────────┐
-      │ bg-memory     │  │  crew    │   │ engineering  │
-      │ Stage 1 ground│  │  debate  │   │ test → edit  │
-      │ rebuild view  │  │  court   │   │ → review → SHIP
-      └───────────────┘  └──────────┘   └──────┬───────┘
-                                               │ after review is green
-                                               ▼
-                                        ┌──────────────┐
-                                        │   testify    │
-                                        │ Gate 2 + smoke
-                                        └──────────────┘
-
-   neuron-looper-pm          fuzzy ideas: a real need, 2–3 directions, stills; no veto, no code
-   neuron-looper-crew        multi-agent dispatch / crosscheck / debate, only when the user asks
-   neuron-looper-testify     Gate 2: size the tests and write the plan card
-   neuron-looper-debug       evidence across machines, processes, or desktop sessions
-   neuron-looper-manager     user-triggered only: session loops and local schedules
-   neuron-looper-initialize  generate or upgrade the project's thin instances
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/skill-family-en-dark.svg">
+    <img src="docs/assets/skill-family-en-light.svg" alt="Skill family map: the twelve generic skills, with generated project instances shown dashed." width="900">
+  </picture>
+</p>
 
 | Skill | Role | In one line |
 |---|---|---|
@@ -142,6 +165,17 @@ People are asked to decide in four places: the start-work panel, the long-run ig
 | **debug** | Testify, extended | When diagnosis or verification must cross machines, processes, or desktop sessions. Project recipes stay in the project. |
 | **crew** | Multi-agent dispatch | Only when the user asks this turn. Non-overlapping claims, then concurrent subagents. Adds no skipped gates. Modes: dispatch, crosscheck, debate. |
 | **manager** | Timers and dispatch | User-triggered only. Arms, lists, or stops session loops and local schedules. A tick triages and writes back; it does not write product code or run harness. |
+
+## What you get
+
+| | | |
+|---|---|---|
+| **A shared vocabulary** | **Gates you can read back** | **Thin project instances** |
+| Terms enter only when you say yes. Specs copy rows verbatim; code points with `see Txx`. | Goal card, review, tests and write-back are written down. People confirm at the gates, not on every step. | Generic rules live here. `initialize` generates a short router in *your* repo, with no product facts copied the other way. |
+| **Independent review after code** | **Test economy** | **Optional OpenCode hook** |
+| Term admission has no review court. After the diff exists, a separate session reviews it. | `testify` sizes verification to risk, then your project's smoke skill runs. | A per-turn reminder and a self-check every 30 tool calls, only in sessions that actually run a milestone. |
+| **Crew when you ask** | **Project-agnostic** | **Apache-2.0** |
+| Dispatch, crosscheck or debate, this turn, with no skipped gates. | No product, host or company identity in the generic skills. | Use, modify and share under the [Apache License 2.0](LICENSE). |
 
 ## Three standing rules
 
@@ -161,7 +195,7 @@ This family does not run from a copy-paste alone:
 | Optional per-turn plugin | An adapter or the goal/cron bundle in OpenCode's global plugin directory | Work still runs; resume and construction self-checks lose one safety net |
 | A Gate 2 smoke base | Each project's own smoke skill on a real path; comment- or docs-only changes may rely on a compile green | Construction cannot pass Gate 2 |
 
-It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's "write to the user in Simplified Chinese" follows that file; if you do not set it, the model uses its default language.
+It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's "write to the user in Simplified Chinese" follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).
 
 ## Install
 
@@ -203,7 +237,7 @@ skills/neuron-looper-initialize/scripts/install-goal-cron.sh --yes
 - Restart OpenCode after install. `--verify-only` can be run at any time.
 - The installer refuses if another per-turn injection plugin is already present.
 
-`scripts/test-all.sh` in this repo runs the JavaScript suites, the spec-lock test, family lint, and a shell syntax check.
+`scripts/test-all.sh` in this repo runs the JavaScript suites, the spec-lock test, the term-gate alias tests, family lint, and a shell syntax check.
 
 ## First generate (`initialize`)
 
@@ -274,7 +308,35 @@ Generic skills contain no deployment facts. Project facts live under that projec
 
 ## Language
 
-Skill bodies, trigger words, and cited rulings are English (more stable for the model, and easier to share). Chinese appears only in **product templates** that are later grepped back from a spec, a note, a README, or a ticket (status words, record lines such as `🏗 奠基记录`). Runtime output to the user defaults to Simplified Chinese, following `AGENTS.md` when that file sets the language.
+Skill bodies, trigger words, and cited rulings are English (more stable for the model, and easier to share). Chinese appears only in **product templates** that are later grepped back from a spec, a note, a README, or a ticket (status words, record lines such as `🏗 奠基记录`).
+
+Questions, option lists, new specs, new docs and replies follow the **user's current language**. Existing project files keep the language they were written in; they are not rewritten to match a later turn. Fixed headings (`Terms & definitions` / `术语与口径`, `Candidates & rejected` / `候选与不收`, and the other genome headings) and the picks you type (`accept` / `收`, `edit` / `改`, `reject` / `不收`, `later` / `以后再问`, `[auto]` / `【自动档】`, `[manual]` / `【手动档】`) are aliases of each other. `term-gate.sh` accepts both forms. The full table is `skills/neuron-looper-core/references/language.md`.
+
+Runtime output still follows `AGENTS.md` when that file sets a language, unless the current turn is clearly in another language.
+
+## FAQ
+
+**Does the model add terms by itself?** No. It may propose a name, a definition, a parent and a category. Only your answer writes, edits or retires a row.
+
+**Do I have to use OpenCode?** The skills are documents any agent can read. Skill *invocation*, the optional hook installer, and the per-turn entry pack are built for OpenCode. Other agents get an explicit `SKIP` from the installer, not a fake success.
+
+**Is this tied to one product?** No. This repository is a generic family. Project routing and project facts live in the thin instance `initialize` generates inside your repo.
+
+**How is the version stamped?** The `(vNN)` in the `neuron-looper-core` title. An instance records the minimum it needs as `core_min`. If the core is missing or older than that, the instance stops.
+
+**Are `/goal` and `/loop` part of this family?** No. Those slash commands belong to the optional workspace plugin. Skills are invoked in natural language, or by naming the skill with `@…`.
+
+**What if I already have Chinese headings in a genome?** Leave them. Chinese aliases stay valid; do not rename a heading just to match the English canonical form.
+
+## Contributing
+
+PRs are welcome. Please:
+
+- Keep generic skills **project-agnostic**: no product names, hosts, IPs or chat ids.
+- Run `scripts/test-all.sh` before you send a change (JavaScript suites, spec-lock, term-gate aliases, family lint, shell syntax).
+- Treat `neuron-looper-core` as the place for shared rules, and keep the resident `SKILL.md` budgets small.
+- When a wording or a heading has a Chinese and an English form, accept both; do not invent a third.
+- Do not add CI badges or usage statistics that this repository does not actually have.
 
 ## License
 

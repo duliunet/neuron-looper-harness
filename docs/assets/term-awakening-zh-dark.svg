@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" role="img" aria-labelledby="title desc">
+  <title id="title">一个词条是怎么醒过来的</title>
+  <desc id="desc">词条觉醒流程：概念进入候选，由你四选一（收 / 改 / 不收 / 以后再问）；收下后写入基因表；spec 整行照抄；代码和提交引用；切片出口检查旧说法是否清零。</desc>
+  <rect width="1280" height="900" rx="28" fill="#0B1220"/>
+  <rect x="1.5" y="1.5" width="1277" height="897" rx="26.5" fill="none" stroke="#2A3448" stroke-width="3"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif">
+    <text x="64" y="48" font-size="13" font-weight="700" letter-spacing="1.5" fill="#8B9CFF">词条觉醒系统</text>
+    <text x="64" y="84" font-size="28" font-weight="700" fill="#E8EEF8">一个词条是怎么醒过来的</text>
+    <text x="64" y="112" font-size="15" fill="#9AA6BB">「觉醒」是比喻：词条不会自己进表。模型可以建议，只有你能写入、修改或退役一行。</text>
+  <rect x="72" y="126" width="360" height="88" rx="16" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+  <circle cx="100" cy="170" r="16" fill="#8B9CFF"/>
+  <text x="100" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="126" y="164" font-size="17" font-weight="700" fill="#E8EEF8">冒出一个概念</text>
+  <text x="126" y="188" font-size="13" fill="#9AA6BB">讨论或施工里出现</text>
+  <path d="M432.0 170.0 H450.0" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="460.0,170.0 448.0,163.0 448.0,177.0" fill="#8B9CFF"/>
+  <rect x="460" y="126" width="360" height="88" rx="16" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+  <circle cx="488" cy="170" r="16" fill="#8B9CFF"/>
+  <text x="488" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="514" y="164" font-size="17" font-weight="700" fill="#E8EEF8">写入候选表</text>
+  <text x="514" y="188" font-size="13" fill="#9AA6BB">候选与不收  ·  状态：待问</text>
+  <path d="M820.0 170.0 H838.0" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="848.0,170.0 836.0,163.0 836.0,177.0" fill="#8B9CFF"/>
+  <rect x="848" y="126" width="360" height="88" rx="16" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+  <circle cx="876" cy="170" r="16" fill="#8B9CFF"/>
+  <text x="876" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="902" y="164" font-size="17" font-weight="700" fill="#E8EEF8">入场时也会扫旧 spec</text>
+  <text x="902" y="188" font-size="13" fill="#9AA6BB">已经在用、表上还没有的，一并列入</text>
+  <text x="64" y="266" font-size="15" font-weight="700" fill="#E8EEF8">由你四选一（中英说法等效）</text>
+  <rect x="58" y="280" width="276" height="148" rx="18" fill="#123226" stroke="#3DD68C" stroke-width="2"/>
+  <text x="76" y="316" font-size="22" font-weight="700" fill="#3DD68C">收</text>
+  <text x="76" y="340" font-size="14" font-weight="600" fill="#9AA6BB">accept</text>
+  <text x="76" y="372" font-size="13" fill="#9AA6BB">按建议的名称、定义、父词和类别收下</text>
+  <rect x="354" y="280" width="276" height="148" rx="18" fill="#3A2A0C" stroke="#F0B429" stroke-width="2"/>
+  <text x="372" y="316" font-size="22" font-weight="700" fill="#F0B429">改</text>
+  <text x="372" y="340" font-size="14" font-weight="600" fill="#9AA6BB">edit</text>
+  <text x="372" y="372" font-size="13" fill="#9AA6BB">你改其中某个字段，再收下</text>
+  <rect x="650" y="280" width="276" height="148" rx="18" fill="#3A121C" stroke="#FF6B8A" stroke-width="2"/>
+  <text x="668" y="316" font-size="22" font-weight="700" fill="#FF6B8A">不收</text>
+  <text x="668" y="340" font-size="14" font-weight="600" fill="#9AA6BB">reject</text>
+  <text x="668" y="372" font-size="13" fill="#9AA6BB">记下这次拒绝；除非你再提起，否则不再</text>
+  <text x="668" y="390" font-size="13" fill="#9AA6BB">问</text>
+  <rect x="946" y="280" width="276" height="148" rx="18" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="964" y="316" font-size="22" font-weight="700" fill="#CBD5E1">以后再问</text>
+  <text x="964" y="340" font-size="14" font-weight="600" fill="#9AA6BB">later</text>
+  <text x="964" y="372" font-size="13" fill="#9AA6BB">留在候选里，先往下走</text>
+    <text x="1216" y="440" text-anchor="end" font-size="13" fill="#9AA6BB">「不收」和「以后再问」停在这里。</text>
+    <text x="1216" y="458" text-anchor="end" font-size="13" fill="#9AA6BB">只有「收」或「改」才会写入基因表。</text>
+  <path d="M196 428 V462 H640" fill="none" stroke="#3DD68C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 428 V462 H640" fill="none" stroke="#F0B429" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M640 462 V488" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="640,500 633,488 647,488" fill="#8B9CFF"/>
+  <rect x="260" y="500" width="760" height="92" rx="18" fill="#1A2347" stroke="#8B9CFF" stroke-width="2.5"/>
+  <text x="640" y="528" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1.2" fill="#8B9CFF">进表之后冻结，别处只引用</text>
+  <text x="640" y="554" text-anchor="middle" font-size="22" font-weight="700" fill="#E8EEF8">基因表 — 唯一源头</text>
+  <text x="640" y="576" text-anchor="middle" font-size="13" fill="#9AA6BB">&lt;prefix&gt;.genome.md   ·   尚未改名的实例仍可能叫 terms.md</text>
+  <path d="M640 592 V612" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640 612 H252 V628" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="252,640 245,628 259,628" fill="#8B9CFF"/>
+  <rect x="72" y="640" width="360" height="100" rx="16" fill="#12332F" stroke="#2A3448" stroke-width="2"/>
+  <text x="92" y="680" font-size="17" font-weight="700" fill="#E8EEF8">Spec 整行照抄</text>
+  <text x="92" y="708" font-size="14" fill="#9AA6BB">写进开头的「术语与口径」</text>
+  <path d="M640 612 H640 V628" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="640,640 633,628 647,628" fill="#8B9CFF"/>
+  <rect x="460" y="640" width="360" height="100" rx="16" fill="#241A44" stroke="#2A3448" stroke-width="2"/>
+  <text x="480" y="680" font-size="17" font-weight="700" fill="#E8EEF8">正文只用普通名字</text>
+  <text x="480" y="708" font-size="14" fill="#9AA6BB">依据：  ·  依据术语  ·  不写裸编号</text>
+  <path d="M640 612 H1028 V628" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="1028,640 1021,628 1035,628" fill="#8B9CFF"/>
+  <rect x="848" y="640" width="360" height="100" rx="16" fill="#1A2347" stroke="#2A3448" stroke-width="2"/>
+  <text x="868" y="680" font-size="17" font-weight="700" fill="#E8EEF8">代码和提交指回来</text>
+  <text x="868" y="708" font-size="14" fill="#9AA6BB">see Txx   ·   Terms: T03,T05</text>
+  <path d="M252 740 V760" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M252 760 H640" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640 740 V760" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640 760 H640" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1028 740 V760" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M1028 760 H640" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M640 760 V768" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="640,780 633,768 647,768" fill="#8B9CFF"/>
+  <rect x="64" y="780" width="1152" height="96" rx="18" fill="#123226" stroke="#3DD68C" stroke-width="2.5"/>
+  <text x="640" y="812" text-anchor="middle" font-size="20" font-weight="700" fill="#E8EEF8">切片出口检查  ·  supersede✓</text>
+  <text x="640" y="838" text-anchor="middle" font-size="14" fill="#9AA6BB">旧说法未收口的命中数 → 0。落地的人收干净，对面只核对。</text>
+  <text x="640" y="860" text-anchor="middle" font-size="14" fill="#9AA6BB">被改词条的下游先标「待复核」，直到你再确认。</text>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">neuron-looper-harness</title>
+  <desc id="desc">自驱开发循环，用同一套词条把人和模型对齐。词条觉醒系统让人和大模型始终讲同一套话。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#151B2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" rx="28" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="1277" height="357" rx="26.5" fill="none" stroke="#2A3448" stroke-width="3"/>
+
+  <rect x="64" y="108" width="96" height="96" rx="22" fill="#3B5BDB"/>
+  <rect x="84" y="128" width="56" height="10" rx="3" fill="#FFFFFF" fill-opacity="0.35"/>
+  <rect x="84" y="151" width="56" height="14" rx="3" fill="#FFFFFF"/>
+  <circle cx="148" cy="158" r="5" fill="#FFD43B"/>
+  <rect x="84" y="174" width="56" height="10" rx="3" fill="#FFFFFF" fill-opacity="0.35"/>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif">
+    <text x="188" y="148" font-size="40" font-weight="700" fill="#E8EEF8">neuron-looper-harness</text>
+    <text x="188" y="186" font-size="20" fill="#9AA6BB">自驱开发循环，用同一套词条把人和模型对齐。</text>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif" font-size="14" font-weight="600">
+    <rect x="188" y="214" width="150" height="32" rx="16" fill="#1A2347"/>
+    <text x="263" y="235" text-anchor="middle" fill="#C5D0FF">词条觉醒系统</text>
+    <rect x="350" y="214" width="130" height="32" rx="16" fill="#163530"/>
+    <text x="415" y="235" text-anchor="middle" fill="#5EEAD4">12 个通用件</text>
+    <rect x="492" y="214" width="118" height="32" rx="16" fill="#1E293B"/>
+    <text x="551" y="235" text-anchor="middle" fill="#CBD5E1">Apache-2.0</text>
+  </g>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif">
+    <rect x="860" y="106" width="136" height="64" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+    <text x="928" y="132" text-anchor="middle" font-size="12" fill="#9AA6BB">1  候选 · 待问</text>
+    <text x="928" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#E8EEF8">等你拍板</text>
+    <polygon points="1002,131 1018,131 1018,124 1036,138 1018,152 1018,145 1002,145" fill="#3B5BDB"/>
+    <rect x="1046" y="106" width="136" height="64" rx="14" fill="#3B5BDB"/>
+    <text x="1114" y="132" text-anchor="middle" font-size="12" fill="#EDF0FF">2  你选：收</text>
+    <text x="1114" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#FFFFFF">基因表一行</text>
+    <path d="M1114 170 v18" fill="none" stroke="#3B5BDB" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="1114,200 1107,188 1121,188" fill="#3B5BDB"/>
+    <rect x="1046" y="200" width="136" height="64" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+    <text x="1114" y="226" text-anchor="middle" font-size="12" fill="#9AA6BB">3  spec 整行照抄</text>
+    <text x="1114" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#E8EEF8">术语与口径</text>
+    <polygon points="1036,225 1020,225 1020,218 1002,232 1020,246 1020,239 1036,239" fill="#3B5BDB"/>
+    <rect x="860" y="200" width="136" height="64" rx="14" fill="#151B2B" stroke="#2A3448" stroke-width="2"/>
+    <text x="928" y="226" text-anchor="middle" font-size="12" fill="#9AA6BB">4  切片出口</text>
+    <text x="928" y="246" text-anchor="middle" font-size="15" font-weight="700" fill="#E8EEF8">supersede✓</text>
+  </g>
+</svg>

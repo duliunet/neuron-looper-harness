@@ -1,3 +1,26 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-zh-dark.svg">
+    <img src="docs/assets/banner-zh-light.svg" alt="neuron-looper-harness — 自驱开发循环，用同一套词条把人和模型对齐" width="900">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="许可证：Apache 2.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.0-informational.svg" alt="版本 v1.0"></a>
+  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="欢迎拉取请求">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a>
+  ·
+  <a href="CHANGELOG.md">变更记录</a>
+  ·
+  <a href="LICENSE">许可证</a>
+  ·
+  <a href="https://github.com/duliunet/neuron-looper-harness">GitHub</a>
+</p>
+
 # neuron-looper-harness
 
 一套自驱开发循环的 agent skill 家族：把「一句需求」变成「一次落地的提交」，中间的接地、判断、实现、测试、评审、回写全部有章可循，人只在闸口上确认。
@@ -6,18 +29,62 @@
 
 这里收录的是 **12 个通用件**——不绑定任何具体业务仓库。v71 起通用规则集中在 `neuron-looper-core`（milestone 共享核心）与 `neuron-looper-brainstorm`（通用决策法）。各项目自己的 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase` 是只放项目路由与项目事实的薄实例，由 `neuron-looper-initialize` 在项目里现场生成，不在本仓。
 
-[English](README.md) · [变更记录](CHANGELOG.md) · [许可证](LICENSE) · <https://github.com/duliunet/neuron-looper-harness>
-
 版本以 `neuron-looper-core` 标题里的 `(vNN)` 为准。实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
+
+## 目录
+
+- [为什么要有共同词表](#为什么要有共同词表)
+- [词条觉醒系统](#词条觉醒系统)
+- [一轮完整流程](#一轮完整流程)
+- [十二个件各自干什么](#十二个件各自干什么)
+- [这套东西给你什么](#这套东西给你什么)
+- [三条铁律](#三条铁律贯穿全家族)
+- [上手前提](#上手前提)
+- [安装](#安装)
+- [首次生成](#首次生成initialize)
+- [怎么用](#怎么用)
+- [生成物的抽屉](#生成物的抽屉)
+- [语言约定](#语言约定)
+- [常见问题](#常见问题)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
+
+## 为什么要有共同词表
+
+没有基因表时，同一个意思常常在每个文件里换成另一种说法。下面是一个虚构的小例子：
+
+**之前**——三个文件，三种说法，没有共同判法：
+
+> Spec：「请求过一会儿再重试。」<br>
+> 代码：`sleep(30)`，没人写 30 是什么。<br>
+> 评审：「SLA 窗口有点紧。」
+
+然后问你，你对模型建议的词条选了**收**（`accept`）。
+
+**之后**——一行冻结，别处都指向它：
+
+> 基因表 T12：**请求时限** — 墙钟到期后请求失败且不重试。判法：在调用方计时。阈值：按 RPC 设定。来源：开工面板上你的回答。<br>
+> Spec 把这一行**整行照抄**进「术语与口径」（`Terms & definitions`）。正文只写「请求时限」，并写「依据：请求时限」。<br>
+> 代码：`const deadline = 30_000 // see T12`<br>
+> 提交尾注：`Terms: T12`
+
+「觉醒」的全部意思就是：先列入候选，由你拍板，这一行成为唯一源头。
 
 ## 词条觉醒系统
 
-**「觉醒」是比喻。** 词条不会自己进表，模型也不能自行加行。讨论或施工里冒出来的概念，先写入候选表（`候选与不收`），状态是 `待问`。入场时还会扫描尚未登记的旧 spec，把已经在用、表上没有的概念放进同一张候选表。然后由你四选一：
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/term-awakening-zh-dark.svg">
+    <img src="docs/assets/term-awakening-zh-light.svg" alt="词条觉醒流程：概念进入候选，由你四选一（收 / 改 / 不收 / 以后再问）；收下后写入基因表；spec 整行照抄；代码和提交引用；切片出口检查旧说法是否清零。" width="900">
+  </picture>
+</p>
 
-- **收** — 按建议的名称、定义、父词和类别收下
-- **改** — 你改其中某个字段
-- **不收** — 记下这次拒绝，除非你再提起，否则不再问
-- **以后再问** — 留在候选里
+**「觉醒」是比喻。** 词条不会自己进表，模型也不能自行加行。讨论或施工里冒出来的概念，先写入候选表（`候选与不收` / `Candidates & rejected`），状态是 `待问`（`pending`）。入场时还会扫描尚未登记的旧 spec，把已经在用、表上没有的概念放进同一张候选表。然后由你四选一（中英文是同一选项，见[语言约定](#语言约定)）：
+
+- **收**（`accept`）— 按建议的名称、定义、父词和类别收下
+- **改**（`edit`；`change` 也可以）— 你改其中某个字段
+- **不收**（`reject`）— 记下这次拒绝，除非你再提起，否则不再问
+- **以后再问**（`later`）— 留在候选里
 
 只有你的回答才能把一行写入、修改或退役。来源栏记的就是这次回答的坐标。独立评审不参与词条入表，只发生在代码写完之后。
 
@@ -27,49 +94,30 @@
 |---|---|
 | 唯一源头 | `<prefix>-looper-milestone/references/<prefix>.genome.md`（尚未改名的实例仍可能叫 `terms.md`） |
 | 规则全文 | `skills/neuron-looper-core/references/term-pointers.md` |
+| 语言与别名 | `skills/neuron-looper-core/references/language.md` |
 | 闸门脚本 | `skills/neuron-looper-core/scripts/term-gate.sh` |
 | 空表从哪来 | `initialize` 生成实例时拷入 `references/skeleton/genome.md`。根词一条条问你，点头才有第一行 |
 
 进表之后冻结，别处只引用、不许另写一套：
 
-- Spec 把自己用到的行**整行照抄**进开头的「术语与口径」一节（列是 `ID · Term · Definition · Decision method · Thresholds · Source · Status`）。正文只用**普通名字**，章节写「依据：」，开发计划有「依据术语」列。
+- Spec 把自己用到的行**整行照抄**进开头的「术语与口径」一节（`Terms & definitions`；列是 `ID · Term · Definition · Decision method · Thresholds · Source · Status`）。正文只用**普通名字**，章节写「依据：」（`Basis:`），开发计划有「依据术语」（`Basis terms`）列。
 - 面向人的文字（对话、状态汇报、问询、摘要、评审报告）只用普通名字，不写编号，也不写「名字 + 括号里的编号」。
 - 编号只作内部索引：基因表（以及 spec 照抄的那张表）、代码里定义处和复写处的 `see Txx`，以及给工具看的提交尾注 `Terms: T03,T05`。
 
-改口径要在**同一趟**里收干净：改基因表、改 spec 目录里所有还在用旧说法的文件（在办的重写；已收口或整份被取代的，重写或打一行 `superseded → …` 标）、改项目指定的钉死规则文件（如果有）、改 README 里讲它的那一节。落地的人负责收干净，对面只核对（评审不得代改 spec 来勾这项）。切片出口的 `supersede✓` 表示旧说法未收口的命中数是 0。被改词条的下游先标 `待复核`，直到你再确认。
+改口径要在**同一趟**里收干净：改基因表、改 spec 目录里所有还在用旧说法的文件（在办的重写；已收口或整份被取代的，重写或打一行 `superseded → …` 标）、改项目指定的钉死规则文件（如果有）、改 README 里讲它的那一节。落地的人负责收干净，对面只核对（评审不得代改 spec 来勾这项）。切片出口的 `supersede✓` 表示旧说法未收口的命中数是 0。被改词条的下游先标 `待复核`（`reconfirm`），直到你再确认。
 
 `term-gate.sh` 在讨论面板、开干和评审闸门时运行。Spec 里再写一遍定义而不引用名字，闸门就失败。记录里的 `term-gate: PASS` 到后面的闸门要再核一遍，不能沿用上次的结果。无头定时巡检不扫描、也不问词条。词条改动当场收干净，不走经验、架构笔记和 README 历史那种「每片先记一行、里程碑再合并」的文档节奏。
-
-```
-讨论 / 施工里冒出概念
-        │
-        ▼
-   候选与不收（待问）
-        │
-        ▼
-   问你四选一：收 / 改 / 不收 / 以后再问
-   （模型可以建议，不许自己加行）
-        │ 收
-        ▼
-   基因表 = 唯一源头
-   <prefix>.genome.md  （尚未升级的实例仍可能叫 terms.md）
-        │
-        ├─ spec 开头「术语与口径」整行照抄
-        ├─ 正文、汇报只用普通名字，并写「依据：」
-        ├─ 开发计划有「依据术语」列
-        └─ 代码写 see Txx；提交可带 Terms: 尾注
-        │
-        ▼
-   改口径：一趟改表 + 所有还在用旧说法的 spec
-           + 钉死的规则文件（如果项目指定了）+ README
-   落地的人收干净，对面只核对
-   切片出口 supersede✓：旧说法未收口命中数 → 0
-   被改词条的下游先标「待复核」，直到你再确认
-```
 
 ## 一轮完整流程
 
 词条管住说法。项目实例就位之后，循环本身是：
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline-zh-dark.svg">
+    <img src="docs/assets/pipeline-zh-light.svg" alt="开发流程：spec、测试、实现、评审、提交、蒸馏。" width="900">
+  </picture>
+</p>
 
 1. **目标卡** — 每次调用先写「目标 · 完成标准 · 类型 · 不做」，再进施工闸门。
 2. **Brainstorm** — 讨论道 Gate 0：该不该改、改成什么。六问、否决庭、输出契约。不写代码。
@@ -80,6 +128,12 @@
 7. **提交 / SHIP** — 测试绿、切片出口清单，以及用到基因表时的 `Terms:` 尾注。推送是之后单独确认的一步。
 8. **蒸馏** — 能改写成规则的教训写回通用件；还点名事故的，留在项目实例的判例里。
 
+落到项目里，入口是生成出来的 `<prefix>-looper-milestone`。它把每轮分到管理、讨论或施工道，并串起四道闸。典型的施工：harness 先写目标卡、扫一遍以前同主题的结论记录 → `bg-memory` 重建全景 → 你确认需求重述和「开不开庭」→ `engineering`（测 → 改 → 独立评审 → SHIP）跑到全绿（里程碑 Gate 1）→ Gate 2 `testify` + 冒烟 → Gate 3 → 回写。
+
+一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
+
+**更细的图**（谁调用谁，以及从一句话到可回忆结论的一轮）。这两张是 Remotion 渲染的静态帧，图源在 `docs/diagrams/src/LooperFlow.tsx`，图上的标注是中文；上面的 SVG 是中英对照版。改图改 TSX 再重渲染（命令见 `docs/diagrams/README.md`），不要手改 PNG。
+
 **谁调用谁**
 
 ![谁调用谁](docs/looper-flow-A.png)
@@ -88,45 +142,14 @@
 
 ![一轮生命周期](docs/looper-flow-B.png)
 
-两张图都是 Remotion 渲染的静态帧，图源在 `docs/diagrams/src/LooperFlow.tsx`。改图改 TSX 再重渲染（命令见 `docs/diagrams/README.md`），不要手改 PNG。
-
-落到项目里，入口是生成出来的 `<prefix>-looper-milestone`。它把每轮分到管理、讨论或施工道，并串起四道闸。典型的施工：harness 先写目标卡、扫一遍以前同主题的结论记录 → `bg-memory` 重建全景 → 你确认需求重述和「开不开庭」→ `engineering`（测 → 改 → 独立评审 → SHIP）跑到全绿（里程碑 Gate 1）→ Gate 2 `testify` + 冒烟 → Gate 3 → 回写。
-
-一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
-
 ## 十二个件各自干什么
 
-```
-                    ┌──────────────────────┐
-   任务来源  ───────►│  neuron-looper-gitlab │  从 GitLab issue 拉任务
-   (可选)           └──────────┬───────────┘  变成任务队列
-                               │ ★显式调用
-                               ▼
-   一句需求 ────────►┌──────────────────────┐
-                    │ neuron-looper-harness │  核心入口：编排管线
-                    └──────────┬───────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              ▼                ▼                ▼
-      ┌───────────────┐  ┌──────────┐   ┌──────────────┐
-      │ bg-memory     │  │  crew    │   │ engineering  │
-      │ 阶段1：接地    │  │ debate 模式│   │ 测→改→独立审  │
-      │ 重建模块全景   │  │ 验证法庭  │   │ →SHIP 交绿    │
-      └───────────────┘  └──────────┘   └──────┬───────┘
-                                               │ 交绿后（评审已过）
-                                               ▼
-                                        ┌──────────────┐
-                                        │   testify    │
-                                        │ Gate2 定档+冒烟│
-                                        └──────────────┘
-
-   neuron-looper-pm          想法模糊时先进场：真实需求、2–3 个方向和原型图；不否决、不写代码
-   neuron-looper-crew        仅当本轮你开口时才编队：派工 / 交叉验证 / 对辩
-   neuron-looper-testify     每片 Gate 2：定档并写测试计划卡
-   neuron-looper-debug       跨机器、进程或桌面会话取证
-   neuron-looper-manager     只能由你手动开、列、停会话循环和本机定时
-   neuron-looper-initialize  生成或升级项目的薄实例
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/skill-family-zh-dark.svg">
+    <img src="docs/assets/skill-family-zh-light.svg" alt="技能家族关系：十二个通用件，虚线是项目里生成的薄实例。" width="900">
+  </picture>
+</p>
 
 | Skill | 定位 | 一句话 |
 |---|---|---|
@@ -142,6 +165,17 @@
 | **debug** | testify 执行延伸 | 诊断或验证要跨机器、进程或桌面会话时进场。项目配方留在项目里。 |
 | **crew** | 编队派工 | 仅当本轮你开口时才进。先写互不重叠的认领，再并发拉起分身。不减任何一道闸。三种模式：派工、交叉验证、对辩。 |
 | **manager** | 定时与派单 | 只能由你手动触发。开 / 列 / 停本会话循环或本机定时。每轮只做分诊和回写，不写产品代码，也不跑 harness。 |
+
+## 这套东西给你什么
+
+| | | |
+|---|---|---|
+| **同一套词** | **能回看的闸口** | **薄的项目实例** |
+| 只有你点头，词条才进表。Spec 整行照抄，代码用 `see Txx` 指回来。 | 目标卡、评审、测试和回写都写在纸面上。人只在闸口确认，不必每步都问。 | 通用规则留在本仓。`initialize` 在*你的*仓库里生成短路由，不会把业务事实拷回来。 |
+| **代码写完再独立审** | **测试经济学** | **可选的 OpenCode hook** |
+| 词条入表不开评审庭。diff 出来之后，另开一个会话审。 | `testify` 按风险定档，再交给项目自己的冒烟 skill。 | 每轮提醒一次；只在真正跑 milestone 的会话里，每 30 次工具调用自检一次。 |
+| **你开口才编队** | **不绑具体业务** | **Apache-2.0** |
+| 派工、交叉验证或对辩，仅限本轮，不减闸。 | 通用件里没有产品名、主机或公司身份。 | 按 [Apache License 2.0](LICENSE) 使用、修改和再分发。 |
 
 ## 三条铁律（贯穿全家族）
 
@@ -161,7 +195,7 @@
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
-另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。
+另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
 
 ## 安装
 
@@ -203,7 +237,7 @@ skills/neuron-looper-initialize/scripts/install-goal-cron.sh --yes
 - 装完重启 OpenCode 才生效，`--verify-only` 随时体检。
 - 已有别的每轮注入插件时安装器直接拒绝（避免注入两份）。
 
-本仓的 `scripts/test-all.sh` 会跑 JavaScript 单测、spec-lock 测试、家族检查和 shell 语法检查。
+本仓的 `scripts/test-all.sh` 会跑 JavaScript 单测、spec-lock 测试、词条闸门的中英别名测试、家族检查和 shell 语法检查。
 
 ## 首次生成（initialize）
 
@@ -276,7 +310,35 @@ skills/neuron-looper-initialize/scripts/machine-probe.sh -w <工作区> --prefix
 
 ## 语言约定
 
-skill 文件正文、触发词、引用裁决一律英文（对模型更稳，也便于外传）；中文只出现在写进 spec / 笔记 / README / 工单再被 grep 回来的**产物模板**里（如 `🏗 奠基记录` 行、spec 状态词）。运行时对用户的输出默认简体中文，以 `AGENTS.md` 里的约定为准。
+skill 文件正文、触发词、引用裁决一律英文（对模型更稳，也便于外传）；中文只出现在写进 spec / 笔记 / README / 工单再被 grep 回来的**产物模板**里（如 `🏗 奠基记录` 行、spec 状态词）。
+
+问句、选项、新写的 spec 和文档、以及回复，跟**你当前使用的语言**走。已经存在的项目文件保持原来的语言，不会为了迁就后一轮对话而去改写。固定标题（「术语与口径」/ `Terms & definitions`，「候选与不收」/ `Candidates & rejected`，以及基因表里其他标题）和你随手打的选项（`收` / `accept`，`改` / `edit`，`不收` / `reject`，`以后再问` / `later`，`【自动档】` / `[auto]`，`【手动档】` / `[manual]`）彼此等效。`term-gate.sh` 两种写法都认。完整对照表在 `skills/neuron-looper-core/references/language.md`。
+
+运行时对用户的输出默认仍跟 `AGENTS.md` 走；若本轮对话明显是另一种语言，就跟本轮走。
+
+## 常见问题
+
+**模型会自己加词条吗？** 不会。它可以建议名称、定义、父词和类别。只有你的回答才能写入、修改或退役一行。
+
+**必须用 OpenCode 吗？** skill 文件任何 agent 都可以当文档读。真正的 skill 调用、可选的 hook 安装器，以及每轮入场包，是按 OpenCode 做的。安装器对其他 agent 会明确 `SKIP`，不假装成功。
+
+**这是绑死某一个产品的吗？** 不是。本仓是通用家族。项目路由和项目事实放在 `initialize` 在你仓库里生成的薄实例里。
+
+**版本号看哪里？** 看 `neuron-looper-core` 标题里的 `(vNN)`。实例用 `core_min` 记录它要求的最低版本，core 缺失或过旧即停。
+
+**`/goal`、`/loop` 是这套 skill 吗？** 不是。它们属于可选的工作区插件。skill 靠自然语言调用，或用 `@…` 点名。
+
+**我的基因表已经是中文标题了，要改成英文吗？** 不用。中文别名仍然有效，不必只为了对齐英文规范名去改已经写好的标题。
+
+## 参与贡献
+
+欢迎拉取请求。请：
+
+- 通用件保持**不绑定具体业务**：不写产品名、主机、IP 或聊天编号。
+- 提交前跑 `scripts/test-all.sh`（JavaScript 单测、spec-lock、词条闸门别名、家族检查、shell 语法）。
+- 共享规则放到 `neuron-looper-core`，并守住 `SKILL.md` 的体积预算。
+- 同一说法已有中英两种形式时，两种都要认，不要再造第三种。
+- 不要添加本仓实际上没有的 CI 徽章或用量数字。
 
 ## 许可证
 
