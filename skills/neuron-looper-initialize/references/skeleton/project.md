@@ -22,4 +22,4 @@
 | `batch_regression` | Optional path of the project batch-regression ledger (default `docs/<prefix>/👀-batch-regression.md`). Human/device-only checks append here; unified pass after package delivery. See `neuron-looper-harness/references/batch-regression.md`. |
 | `evidence_max_mb` | Optional per-file size cap (megabytes) for committing hard-to-regenerate evidence under `runs/` (default `5`). Files over the cap, and always-large types (dumps / cores / pcaps / archives / installers·binaries), stay local with a `MANIFEST.md` row instead of entering git. See `neuron-looper-harness/references/workspace-layout.md` § Evidence binning. |
 
-Before pushing, check branch / upstream with `neuron-looper-harness/scripts/gitfacts.sh state <repo>`; no upstream or no remote → skip the push, not a failure.
+Before pushing, check branch / upstream with `git -C <repo> status -sb`; no upstream or no remote → skip the push, not a failure.

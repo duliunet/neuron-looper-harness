@@ -11,6 +11,18 @@
 - [ ] Every file under `references/` and `scripts/` is named by a read-table row; every row names an existing file
 - [ ] No generic rule text copied into the instance; no other project's vocabulary; no absolute paths or personal hosts in shareable files (`*.local.md` for those)
 - [ ] `<prefix>-brainstorm` points at `neuron-looper-brainstorm` and holds only `references/project-lens.md` (+ case files); `<prefix>-testcase` audited against `references/skeleton/testcase.md`
-- [ ] this prefix's entry paths measured (`neuron-looper-harness/references/read-budget-detail.md` §6): bare ≤ 3.5k · disc ≤ 8k · build ≤ 12k (warn-only); run `scripts/lint-family.sh` (FAIL = 0)
+- [ ] this prefix's entry paths measured (`neuron-looper-harness/references/read-budget-detail.md` §6): bare ≤ 3.5k · disc ≤ 8k · build ≤ 12k (warn-only); walk § Family hygiene below (FAIL = 0)
 - [ ] Toolchain re-probed (`references/toolchain-probes.md`); hook mode recorded in `references/repo-map.md`
 - [ ] Migration only: move list + verification report kept next to the spec, "missing" = 0
+
+## Family hygiene (by hand, read-only)
+
+Walk every row before declaring a generation or upgrade done. List each finding as `FAIL` or `WARN` with file:line; `FAIL = 0` is the gate.
+
+- [ ] **Budgets** (WARN): every `SKILL.md` within the line / token budget of `neuron-looper-harness/references/read-budget-detail.md` §6 (approx tokens = bytes / 4).
+- [ ] **Retired names** (FAIL): a search for `neuron-looper-(diagram|crosscheck|debate|readme|lintcollect|testcase)` and for `diff-svg` finds nothing outside CHANGELOG, history notes, case law, `versions.md`, `checklist-legacy.md` and this row.
+- [ ] **Residue** (WARN): no `*.bak*` file and no directory of a retired family skill under the skills root.
+- [ ] **Term tables** (FAIL): `neuron-looper-core/scripts/term-gate.sh` on every `<prefix>.genome.md` (or `terms.md`) ends `PASS`; `SKIP` = not upgraded to the genome form, record it.
+- [ ] **Term-stage review** (FAIL): no live family file asks for a cross-vendor review of terms (independent review is code-stage only).
+- [ ] **Bare IDs** (WARN): the human-facing templates (harness `status-report.md`, `discussion-protocol.md`; brainstorm `veto-cost-output.md`; engineering `review-brief.md`, `review-report.md`; testify `developer-side.md`; pm `SKILL.md`) show no bare term ID outside rule or tooling lines.
+- [ ] **Option cards** (FAIL): harness `discussion-protocol.md` carries `（推荐）` and `本次不做推荐，因为`; brainstorm `SKILL.md`, `grill-protocol.md` and `veto-cost-output.md` carry `本次不做推荐，因为`.

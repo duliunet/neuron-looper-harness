@@ -203,7 +203,7 @@
 | **工作区目录约定** | spec → `docs/<前缀>/`；归档 → `docs/<前缀>/archive/`；难再生证据 → `runs/<前缀>/`；可再生物 → `$HOME/tmp/<purpose>`；架构笔记 → 代码仓 `docs/architecture/`。总表见 `skills/neuron-looper-harness/references/workspace-layout.md` | 阶段 0 找不到在办 spec，或证据写错位置 |
 | **一个 git 代码仓** | Stage 2 先 `git pull` 再钉基线；SHIP 要全量 push | 基线是伪造坐标，判决没有对照物 |
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
-| **Linux 命令行工具** | bash 4+、GNU coreutils（`timeout`、`realpath`）、util-linux 的 `findmnt`、Python 3；跑插件测试要 Node 18+。macOS 不能直接用：要把 Homebrew 的 `bash`、`gnu-sed` 和 coreutils 的 `gnubin` 目录放到 `PATH` 最前面，并确认脚本用到的 `C.UTF-8` 语言环境存在；`machine-probe.sh` 只支持 Linux | 脚本报「needs bash 4+」或「command not found」 |
+| **Linux 命令行工具** | bash 4+、GNU coreutils（`timeout`、`realpath`）、util-linux 的 `findmnt`、Python 3；跑插件测试要 Node 18+。macOS 不能直接用：要把 Homebrew 的 `bash`、`gnu-sed` 和 coreutils 的 `gnubin` 目录放到 `PATH` 最前面，并确认脚本用到的 `C.UTF-8` 语言环境存在 | 脚本报「needs bash 4+」或「command not found」 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
 另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
@@ -245,7 +245,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 - 只支持 OpenCode；其他 agent 跳过这一步，技能照常可用。
 - 校验：对比装好的文件和源目录；回滚：删掉副本再重启。
 
-本仓的 `scripts/test-all.sh` 会跑 JavaScript 单测、spec-lock 测试、词条闸门的中英别名测试、家族检查和 shell 语法检查。
+本仓的 `scripts/test-all.sh` 会跑 JavaScript 单测、spec-lock 测试、词条闸门的中英别名测试和 shell 语法检查。
 
 ## 首次生成（initialize）
 
@@ -259,15 +259,9 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 生成结果 = `<前缀>-looper-milestone`（路由）+ `<前缀>-brainstorm`（讨论态否决庭）+ `<前缀>-testcase`（用例库）。判例区刻意留空，靠后面每轮的判决写回。
 
-装完先跑一次探针，确认这台机器齐了：
+装完先按 `skills/neuron-looper-initialize/references/toolchain-probes.md` §3 的清单逐项检查这台机器（解释器、工作区、凭据文件、仓库、插件、临时目录）。`FAIL` 必须修好；`WARN`（常见于「还没有 .active-spec 指针」或「插件缺件」）要记下来。
 
-```bash
-skills/neuron-looper-initialize/scripts/machine-probe.sh -w <工作区> --prefix <前缀> --repos "<仓1> <仓2>"
-# → 逐行 OK / WARN / FAIL，末行 summary: fail=<n> warn=<n>
-#   fail 必须为 0；warn 常见于「还没有 .active-spec 指针」或「插件缺件」
-```
-
-探针之后把「这台机器」也记下来：把 `Machine`、`Harness hook`、`Goals`、`Toolchain` 四行写进实例的 `repo-map.md`。换机器时按 `skills/neuron-looper-initialize/references/machine-migration.md` 的顺序重放。
+检查之后把「这台机器」也记下来：把 `Machine`、`Harness hook`、`Goals`、`Toolchain` 四行写进实例的 `repo-map.md`。换机器时按 `skills/neuron-looper-initialize/references/machine-migration.md` 的顺序重放。
 
 ## 怎么用
 
@@ -343,7 +337,7 @@ skill 文件正文、触发词、引用裁决一律英文（对模型更稳，�
 欢迎拉取请求。请：
 
 - 通用件保持**不绑定具体业务**：不写产品名、主机、IP 或聊天编号。
-- 提交前跑 `scripts/test-all.sh`（JavaScript 单测、spec-lock、词条闸门别名、家族检查、shell 语法）。
+- 提交前跑 `scripts/test-all.sh`（JavaScript 单测、spec-lock、词条闸门别名、shell 语法）。
 - 共享规则放到 `neuron-looper-core`，并守住 `SKILL.md` 的体积预算。
 - 同一说法已有中英两种形式时，两种都要认，不要再造第三种。
 - 不要添加本仓实际上没有的 CI 徽章或用量数字。

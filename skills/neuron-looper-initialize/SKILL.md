@@ -31,7 +31,7 @@ Rest: see the read table — on entering a row, the next tool call is a `Read` o
 | Generating or upgrading — toolchain prerequisites (harness hook, Remotion for PM stills) | `references/toolchain-probes.md` (hook detail: `references/harness-hooks.md`) |
 | New machine · fresh clone · reinstall · the per-turn hook is not installed | `references/machine-migration.md` (asset classes · installer · verify · record) |
 | Changing the per-turn hook plugin (entry pack · prefix resolution · checkpoint · adapter · installer) | `references/harness-hooks.md` §7 + `references/versions.md` + `references/checklist.md` |
-| Before declaring a generation / upgrade done | `references/checklist.md` + `scripts/lint-family.sh` |
+| Before declaring a generation / upgrade done | `references/checklist.md` (including § Family hygiene) |
 | Case-law split (step ③, upgrade v17) | `references/case-law-split.md` |
 
 ## Sections (one-line form; full text in references/)

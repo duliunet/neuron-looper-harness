@@ -25,12 +25,9 @@ Prefer the project's own symbol over any paraphrase: "`<Module>.Start` opens its
 
 Scan only what this round added (surgical: untouched old text is not rewritten). Print **file + hit count only**, never the matched lines, so the scan itself does not echo the words:
 
-If skills are not installed at the default location (e.g. a repo-local `.agent/skills` symlink), set `SKILLS` first.
-
 ```bash
 P='内核|kernel|syscall|系统调用|ring ?0|特权级|驱动级|内核态|用户态'
-bash "${SKILLS:-$HOME/.config/opencode/skills}"/neuron-looper-harness/scripts/gitfacts.sh added-lines <base> | grep -iE "$P" | cut -f1 | sort | uniq -c
-# equivalent without the script: git diff -U0 <base> | awk '/^\+\+\+ /{f=substr($2,3);next} /^\+/{print f"\t"$0}' | grep -iE "$P" | cut -f1 | sort | uniq -c
+git diff -U0 <base> | awk '/^\+\+\+ /{f=substr($2,3);next} /^\+/{print f"\t"$0}' | grep -iE "$P" | cut -f1 | sort | uniq -c
 grep -ciE "$P" <working spec file>
 ```
 

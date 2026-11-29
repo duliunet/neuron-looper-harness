@@ -117,8 +117,7 @@ deployment, not an optional tidy-up. Four checks, in order:
 2. **Feature line** — one table: capability → shippable/testable, each row carrying a **code
    coordinate** (commit hash or branch). "Fixed" requires a commit reachable from the shipped
    branch; "not fixed" requires a search showing no commit for that module since the last
-   release (`neuron-looper-harness/scripts/gitfacts.sh since <date> <repo> --all --list -- '*<module>*'`;
-   equivalent without the script: `git log --all --since=<date> --oneline -- '*<module>*'`). No coordinate → mark `unverified`;
+   release (`git -C <repo> log --all --since=<date> --oneline -- '*<module>*'`). No coordinate → mark `unverified`;
    never write a conclusion on memory.
 3. **Reverse-verify the status heads** — for every module in the artifact, re-check each spec's
    status line against that search. A mismatch is fixed in the status head in the same change,
@@ -156,8 +155,7 @@ on the same module use **delta grounding** instead:
 
 ```
 read the architecture note  +  the `arch:` lines captured since it was last reconciled
-+  `gitfacts.sh volume <note's reconciled commit> <repo> -- <module paths>`
-   (equivalent without the script: `git diff --stat <note's reconciled commit>..HEAD -- <module paths>`)
++  `git diff --stat <note's reconciled commit>..HEAD -- <module paths>`
 ```
 
 Fall back to the full pass when any of these holds:

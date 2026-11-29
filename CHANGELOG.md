@@ -4,6 +4,7 @@
 
 - Removed the OpenCode installer script; the goal-cron plugin (now 1.6.0) is installed by hand with the copy steps in `skills/neuron-looper-harness/assets/goal-cron/README.md`.
 - Removed the plugin's slice-exit gate hook (`slice-check.js`): the gate script it called is not part of this repository. The slice-exit checklist in the skills is the rule.
+- Replaced the family lint, git sweep, git facts, MR opener and machine probe scripts with written checklists and plain git commands (`initialize/references/checklist.md` § Family hygiene, `harness/references/git-report.md` §4, `gitlab/references/writeback-playbook.md` ⑥, `initialize/references/toolchain-probes.md` §3).
 - Moved the OpenCode session audit and the v70→v71 migration aid out of this repository (use the v1.0 release for a v70-or-older instance).
 
 ## v1.0 — first public release

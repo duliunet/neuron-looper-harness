@@ -54,18 +54,14 @@ may only appear in the list after a new session starts — say so instead of re-
 `repo-map.md` records the *domain* (repos, remotes, owners, toolchain versions), but a machine also
 needs things that file never carries: the credentials file, the agent-side plugin, the script
 interpreters, a writable worktree base. Missing any of them surfaces hours later as "the skill is
-broken". Probe them read-only before the first loop:
-
-```bash
-bash <skills>/neuron-looper-initialize/scripts/machine-probe.sh -w <workspace> [--api] [--remote]
-```
-
-The script prints one row per check (`OK` / `WARN` / `FAIL`), never installs, never writes, never
-prints secret values; exit `0` clean · `1` warnings · `2` hard failure. What it covers:
+broken". Check them read-only before the first loop, by hand, one row per check below
+(`OK` / `WARN` / `FAIL` / `unknown`). Never install, never write, never print a secret value. A check
+this OS cannot answer (e.g. the `/tmp` filesystem type outside Linux) is `unknown`, not `FAIL`.
+Probe the remote and the API only when the network path itself is in question:
 
 | Group | Checks | Typical fix |
 |---|---|---|
-| interpreters | `bash` `git` `node` `python3` `curl` | install the missing one |
+| interpreters | `git`, `python3` ≥ 3.8 (term checker), `node` ≥ 18 (plugin only) | install the missing one |
 | workspace | `.vscode/docs`, `.vscode/skills`, prefix + `.active-spec` resolves | clone the workspace repo, re-point `.active-spec` |
 | credentials | `.vscode/.env` exists with `GITLAB_TOKEN` / `GL_API` (presence only) | create the file; do not commit secrets |
 | repos | every repo path exists as a git working tree (+ branch / dirty count) | `git clone` it at the path `repo-map.md` records |

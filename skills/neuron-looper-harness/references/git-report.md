@@ -21,7 +21,7 @@ This sweep answers for the whole workspace: every git repository at or below the
 
 ## 3. Scan contract — at least three nested levels
 
-- **Scan root**: the script's first argument; otherwise the parent of the current repository's top level (`git rev-parse --show-toplevel`, the usual `workspace/<repo>` layout); otherwise `$PWD`. Pass the workspace root explicitly when the current repository is a worktree outside it.
+- **Scan root**: the workspace root the user or the task names; otherwise the parent of the current repository's top level (`git rev-parse --show-toplevel`, the usual `workspace/<repo>` layout); otherwise `$PWD`. Pass the workspace root explicitly when the current repository is a worktree outside it.
 - **Depth**: `find -maxdepth 4`. The root repository sits at level 0; a repository at nested level 3 has its `.git` at depth 4 and is included. Anything deeper is out of contract.
 - **Current repository is always included** when the scan root is its parent.
 - **Pruned**: `node_modules`, `vendor`, `.venv`, `.cache`, `__pycache__`, `dist`, `out`, `target`. A repository hidden inside one of those is not reported.
@@ -30,19 +30,21 @@ This sweep answers for the whole workspace: every git repository at or below the
 
 ## 4. Run
 
-If skills are not installed at the default location (e.g. a repo-local `.agent/skills` symlink), set `SKILLS` first.
+No script: run these read-only git commands yourself (any OS with git).
 
-```bash
-# usual case: current repo is workspace/<repo>
-bash "${SKILLS:-$HOME/.config/opencode/skills}"/neuron-looper-harness/scripts/git-report.sh
+1. Find the repositories: every `.git` at depth ≤ 4 under the scan root, skipping the pruned names in §3
+   (POSIX shell: `find <root> -maxdepth 4 -name .git -not -path '*/node_modules/*'`;
+   PowerShell: `Get-ChildItem <root> -Recurse -Depth 3 -Force -Filter .git`).
+2. For each repository `<r>`:
+   - branch: `git -C <r> rev-parse --abbrev-ref HEAD`
+   - HEAD: `git -C <r> rev-parse --short HEAD`
+   - uncommitted paths: `git -C <r> status --porcelain` (count the lines)
+   - upstream: `git -C <r> rev-parse --abbrev-ref @{u}` (fails → no upstream)
+   - unpushed: `git -C <r> rev-list --count @{u}..HEAD` (only with an upstream)
+   - this session's commits: `git -C <r> log --since=<session start> --oneline` (count the lines)
+3. A command that fails → `?` in that cell; never guess. Set `GIT_OPTIONAL_LOCKS=0` when the shell allows it.
 
-# explicit workspace root (worktree elsewhere, or unclear)
-bash "${SKILLS:-$HOME/.config/opencode/skills}"/neuron-looper-harness/scripts/git-report.sh /path/to/workspace
-```
-
-If the skills directory lives elsewhere, run `scripts/git-report.sh` next to this reference.
-
-One repository only: `scripts/gitfacts.sh state <repo>` prints the same row (branch · HEAD · dirty · unpushed · upstream; add `--remote` to probe `origin`). Both are read-only and print a `SKIP` line (exit 0) when git or the repository is missing.
+One repository only: run step 2 for it.
 
 ## 5. Report shape
 
@@ -61,7 +63,7 @@ Git（扫描根 <workspace> · 深度 3 · 8 个仓库）
 
 Rules:
 
-- `已提交` = commits **this session** produced in that repository (`scripts/gitfacts.sh since <session start> <repo>`; equivalent without the script: `git log --since=<session start> --oneline | wc -l`); append `（+N 待提交文件）` when the working tree is dirty. `已推送` = how many of those commits are already on upstream; append `（+N 待推提交）` when some are not. `-` in the script output means **no upstream** — say "无上游", never an implicit zero. No session start recorded → use the previous status flow's HEAD as the baseline; if neither exists, say "未记录起点" and report only the pending counts — never present them as "0 commits".
+- `已提交` = commits **this session** produced in that repository (`git log --since=<session start> --oneline`, count the lines); append `（+N 待提交文件）` when the working tree is dirty. `已推送` = how many of those commits are already on upstream; append `（+N 待推提交）` when some are not. A failed upstream lookup means **no upstream** — say "无上游", never an implicit zero. No session start recorded → use the previous status flow's HEAD as the baseline; if neither exists, say "未记录起点" and report only the pending counts — never present them as "0 commits".
 - `?` means the git command failed; report the repository as unreadable and do not guess.
 - More than ~12 repositories: show the dirty / unpushed rows plus `其余 N 个仓库全干净`; totals stay.
 - All clean: still show the block (the table or a one-line `Git: N 个仓库全干净 · 扫描 3 级`). The count is the proof that the sweep happened; never silently omit it.

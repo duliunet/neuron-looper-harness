@@ -66,7 +66,7 @@ The report has exactly these five parts:
    block (`<prefix>-looper-milestone/references/project.md`): `true` → push without asking;
    `false`, block absent, or no active milestone → ask the user before pushing (the commit
    stays local until they answer). The value is per person and never hardcoded here.
-   Check branch / upstream first with `neuron-looper-harness/scripts/gitfacts.sh state <repo>`
+   Check branch / upstream first with `git -C <repo> status -sb`
    (read-only); skip if there is no remote or upstream — this does not block the following steps.
 3b. **open the MR when a forge is bound** — a pushed branch nobody can find is not shipped.
    - Detect binding, never assume it: the remote points at a GitLab host **and** a token is reachable (environment, the project's env file, or the credential file the project's GitLab skill names). Host and token both come from configuration — never hardcode either.

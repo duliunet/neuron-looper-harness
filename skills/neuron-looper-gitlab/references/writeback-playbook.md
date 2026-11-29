@@ -38,8 +38,8 @@ this skill. True only for one project in this workspace → that project's miles
         │   handing over the §4.5 git contract: pull each repo first, full push when green
         ▼
 ⑥ Done (and pushed) → open the MR automatically when the forge is bound (§5.3c)
-        │    use `scripts/open-mr.sh <project> <src> <dst> <issue> <desc>` — fail-closed:
-        │    no issue reference → exit 2; after creation it re-checks the issue's related MRs
+        │    only with an issue reference (none → stop and ask); after creating it (forge
+        │    CLI or API) re-read the issue's related MRs; not linked → report "link unverified"
         │    → §5 ask before writing back → resolution comment
         │   + awaiting-verification label → §6 corpus write-back
 ```

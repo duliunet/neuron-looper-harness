@@ -11,7 +11,7 @@ Write into the working spec's item table (or a `crew claims` block) one row per 
 ```
 
 - Same repository, two units → separate worktrees.
-- **One agent, one git worktree**: each unit's worktree is `$HOME/tmp/wt/<prefix>-<slice>` on branch `<prefix>/<slice>`; never two agents in one worktree. The chairman / main thread merges into the main line; remove the worktree after merge. When a worktree sits outside the workspace, pass the workspace root to `neuron-looper-harness/scripts/git-report.sh` (see `references/git-report.md`).
+- **One agent, one git worktree**: each unit's worktree is `$HOME/tmp/wt/<prefix>-<slice>` on branch `<prefix>/<slice>`; never two agents in one worktree. The chairman / main thread merges into the main line; remove the worktree after merge. When a worktree sits outside the workspace, use the workspace root as the scan root of the git sweep (`neuron-looper-harness/references/git-report.md`).
 - Ports are split into per-unit segments; evidence directories are per unit.
 - Read-only roles (debate, diagnosis) are marked read-only and hold no ports.
 - No two units share a directory, a port segment or a file set. Overlap → serialize, do not

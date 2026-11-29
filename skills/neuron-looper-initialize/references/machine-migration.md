@@ -32,11 +32,8 @@ file live outside every repository, so a clone alone reproduces the *skills* and
 
 ### ⓪ Inventory (read-only)
 
-```bash
-bash <skills>/neuron-looper-initialize/scripts/machine-probe.sh -w <workspace> [--repos "a b"]
-```
-
-Collect the FAIL / WARN rows first, fix nothing yet. Add `--remote` / `--api` only when the
+Walk the machine checklist in `references/toolchain-probes.md` §3 by hand. Collect the FAIL /
+WARN rows first, fix nothing yet. Probe the remote / API rows only when the
 network path itself is in question (they cost time and can fail for proxy reasons that have
 nothing to do with the migration).
 
@@ -161,7 +158,7 @@ defect.
 
 | Check | Green |
 |---|---|
-| machine probe | exit 0, or warn-only with every warning recorded |
+| machine checklist | no `FAIL` row, every `WARN` recorded |
 | goal / cron bundle | OpenCode with a green probe: the installed files match `assets/goal-cron/` and its `node --test` was green, **or** `goal/cron=skipped` was the user's explicit choice *(ask first)*; any other harness: `goal/cron=not applicable`, nothing installed |
 | spec lock | `scripts/spec-lock.test.sh` passes; `status` shows this session's claim (or no lock is expected); the CLI is available on every harness |
 | construction-state spec | entry pack **and** `[checkpoint N]` appear after the threshold *(spot check)* |
