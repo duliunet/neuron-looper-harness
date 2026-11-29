@@ -48,54 +48,63 @@ when the checkout moved — Stage 0 resolves the working spec through it.
 Copy the credentials file by hand, keep it out of version control, and confirm the probe sees
 it. Never print values, never route it through chat, a skill directory, or a plugin.
 
-### ③ Hook — the goal-cron bundle (OpenCode only)
+### ③ Hook — the opencode-context bundle (OpenCode only)
 
-The per-turn hook ships inside the `goal-cron` bundle; the standalone `hook-anchor` adapter and
+The per-turn hook ships inside the `opencode-context` bundle (entry pack, compaction-recovery
+reminder, `[checkpoint N]`, spec-lock renew / release). The standalone `hook-anchor` adapter and
 `install-hook.sh` were retired on 2026-10-31. Mode A is a global plugin, so it needs the user's
 consent (`references/harness-hooks.md` §3), and the anchor must stay readable from disk with or
-without it. Install, verify and roll back as in ③b; other agents stay on mode B.
+without it. Other agents stay on mode B. OpenCode's built-in `/goal` and `/automation` cover
+goals and session scheduling; skipping this bundle does not disable them.
 
 After installing: **restart the client**, then record the mode and path
 (`references/harness-hooks.md` §5). The bundle's own `node --test` is the gate; an observed
 injection is a first-loop spot check. A plugin upgrade is a contract change: sync
 `references/harness-hooks.md` §7, the checklist and the install/probe docs in the same pass.
 
-### ③b Goal / cron (OpenCode only — probe first, ask before installing)
-
-Two session-scoped capabilities live outside the skeleton: `goal_*` (a continuing goal with a
-round budget) and `Cron*` (scheduled prompts for the management lane). Probe the tool list the
-agent actually receives: both `goal_start` and `CronCreate` present → installed, record it.
+### ③b Install the context hook (OpenCode only — probe first, ask before installing)
 
 **Probe before this step, every time.** Detect the harness first (`references/harness-hooks.md`
 §1) and probe its hook surface read-only (§2). Only an **OpenCode** machine with a `green` hook
 probe may construct or install this bundle, and only with the user's explicit consent; the same
 round runs the bundle's own `node --test`. On Codex, Gemini CLI or an unknown agent: do not install
-this bundle and do not construct a plugin — record `goal/cron=skipped` (the user declined) or
-`goal/cron=not applicable` (the harness cannot host it). A newer bundle version never justifies
+this bundle and do not construct a plugin — record `opencode-context=skipped` (the user declined) or
+`opencode-context=not applicable` (the harness cannot host it). A newer bundle version never justifies
 building a plugin for an unproven hook surface.
 
-Missing → **ask the user**; never install on your own:
+Before asking, compare the global plugin directory with the bundle:
+
+- If `~/.config/opencode/plugins/looper-context/` (Windows: `%USERPROFILE%\.config\opencode\plugins\looper-context\`) already matches `assets/opencode-context/`, the hook is installed; do not treat it as missing. Record `opencode-context=installed` and go to verify / record.
+- If `looper-goal-cron/` is still present (or a `.off` copy is about to be re-enabled), say so: that leftover will inject twice and still register the retired goal / cron tools. Removing it and restarting OpenCode also stops any timers that plugin armed.
+
+Missing (no matching `looper-context/` copy) → **ask the user**; never install on your own:
 
 | Choice | Meaning | Effect |
 |---|---|---|
-| **install now** | copy the bundle into the plugin directory (steps below) | goal / cron tools and the continuation loop become available |
-| **skip** | the user does not need them on this machine | record `goal/cron=skipped`; manager scheduling degrades to manual ticks |
+| **install now** | copy the bundle into the plugin directory (steps below) | per-turn entry pack, compaction-recovery reminder, `[checkpoint N]`, and spec-lock renew / release become available |
+| **skip** | the user does not need the hook on this machine | record `opencode-context=skipped`; the harness follows the text rules. Session loops still use the client's built-in scheduler |
 
 Install by hand (no installer script): run `node --test` in
-`<skills>/neuron-looper-harness/assets/goal-cron/` (green), check that no other plugin under the
-global plugin directory provides a per-turn context hook, copy the directory to
-`~/.config/opencode/plugins/looper-goal-cron/`, restart. Verify = the installed files match the
-source directory.
+`<skills>/neuron-looper-harness/assets/opencode-context/` (green), delete
+`~/.config/opencode/plugins/looper-goal-cron/` if it is present (Windows:
+`%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`; do not re-enable a `.off`
+copy — removing it and restarting also stops any timers that plugin armed), check that no
+other plugin under the global plugin directory provides a per-turn context hook, copy the
+directory to `~/.config/opencode/plugins/looper-context/` (Windows:
+`%USERPROFILE%\.config\opencode\plugins\looper-context\`), restart. Verify = the
+installed files match the source directory. Reinstalling under plugin id `opencode-context`
+does not carry over 1.x `looper:active:` storage; checkpoint and compaction-recovery stay
+disarmed until the milestone (or recovery) skill is invoked again. If an inbox status head
+still lists a job id from the retired plugin and that id is not in the client's scheduler
+list, warn — do not assume the job is gone.
 
 Facts the install relies on, all load-bearing:
 
 - **OpenCode only.** Other agents are out of scope by ruling; there is no Codex / Gemini branch.
-- **The bundle includes its own per-turn hook.** goal / cron and the anchor live in one plugin,
-  so this bundle *replaces* the standalone anchor adapter — installing both injects twice per
-  request, so check for another provider before copying. Choose one: bundle (hook + goal + cron)
-  or anchor only.
+- **The bundle is the per-turn hook.** It *replaces* the standalone anchor adapter — installing
+  both injects twice per request, so check for another provider before copying.
 - **One canonical copy, shared through the repo.** The bundle lives with the harness skill at
-  `<skills>/neuron-looper-harness/assets/goal-cron/`, so a clone of the skills carries it. The installed copy under the client's global plugin
+  `<skills>/neuron-looper-harness/assets/opencode-context/`, so a clone of the skills carries it. The installed copy under the client's global plugin
   directory is a deployment, not a second source: edit the canonical one and copy it again. A
   workspace copy at `<workspace>/.vscode/plugins/<plugin>/` also works as the source.
 - **The bundle carries the advisory spec lock reader (v61).** The same plugin prefers the
@@ -135,13 +144,13 @@ ASCII wireframe, it does not block the loop.
 ### ⑤ Record the machine
 
 One line per group in the instance's `references/repo-map.md` (create the file when absent).
-`Harness hook`, `Goals`, `Toolchain` and a `Machine` line naming the host class and what was
+`Harness hook`, `Context`, `Toolchain` and a `Machine` line naming the host class and what was
 carried by hand — never a secret value:
 
 ```
 Machine      | <host label> | carried: credentials, plugin, pointer | probe=<clean|warn>
 Harness hook | <agent> | <A|B|C> | <adapter path or none> | <green|red|unverified>
-Goals        | goal/cron=<installed|skipped|not applicable> | <bundle path or none> | <green|unverified>
+Context      | opencode-context=<installed|skipped|not applicable> | <bundle path or none> | <green|unverified>
 Toolchain    | harness=<A|B|C>/<green|red> | remotion=<installed|missing>/<choice> | node=<ok|missing>
 Lock         | spec-lock=<available|missing> | <claimed spec or none>
 ```
@@ -150,7 +159,12 @@ Lock         | spec-lock=<available|missing> | <claimed spec or none>
 
 Run this skill's upgrade mode for every prefix in use, auditing only the deltas newer than each
 instance's stamp (`archive/versions.md`). Skeleton in, flesh untouched; sibling brainstorm and
-testcase upgrade in the same pass.
+testcase upgrade in the same pass. When re-probing or upgrading, replace any
+`Goals | goal/cron=...` line in `references/repo-map.md` with `Context | opencode-context=...`.
+Current `references/` supersede archived `goal-cron` / `looper-goal-cron` install rules; do not
+follow `archive/` install paths. Reinstalling the hook under id `opencode-context` does not
+carry over 1.x `looper:active:` storage; checkpoint and compaction-recovery stay disarmed
+until the milestone (or recovery) skill is invoked again.
 
 ## 4. Green means
 
@@ -161,7 +175,7 @@ defect.
 | Check | Green |
 |---|---|
 | machine checklist | no `FAIL` row, every `WARN` recorded |
-| goal / cron bundle | OpenCode with a green probe: the installed files match `assets/goal-cron/` and its `node --test` was green, **or** `goal/cron=skipped` was the user's explicit choice *(ask first)*; any other harness: `goal/cron=not applicable`, nothing installed |
+| opencode-context bundle | OpenCode with a green probe: the installed files match `assets/opencode-context/` and its `node --test` was green, **or** `opencode-context=skipped` was the user's explicit choice *(ask first)*; any other harness: `opencode-context=not applicable`, nothing installed |
 | spec lock (optional) | `python3 neuron-looper-harness/scripts/spec-lock.test.py` passes; `status` shows this session's claim (or no lock is expected); skipped in a single-session workspace or without Python 3.8+ |
 | construction-state spec | entry pack **and** `[checkpoint N]` appear after the threshold *(spot check)* |
 | discussion-state spec | entry pack only, checkpoint held back by design *(spot check)* |

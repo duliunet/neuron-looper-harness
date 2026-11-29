@@ -8,19 +8,19 @@ Probe both read-only, record both, install neither without consent.
 
 ## 1. Harness hook
 
-**Runtime detection (v66), before the probe**: the model self-reports which agent it runs in (OpenCode, Codex, …); unsure → ask the user; never read environment variables for this. Record `agent_runtime: opencode | generic` in the instance `references/project.md` looper-project block (missing = `generic`). opencode 有插件兜底；generic 无插件，同一清单由模型执行；规则不变. Only `opencode` continues to the probe + consent for `goal-cron`; `generic` records `goal/cron=not applicable`.
+**Runtime detection (v66), before the probe**: the model self-reports which agent it runs in (OpenCode, Codex, …); unsure → ask the user; never read environment variables for this. Record `agent_runtime: opencode | generic` in the instance `references/project.md` looper-project block (missing = `generic`). opencode 有插件兜底；generic 无插件，同一清单由模型执行；规则不变. Only `opencode` continues to the probe + consent for `opencode-context`; `generic` records `opencode-context=not applicable`.
 
 Detect the agent and probe for a per-turn context hook; choose A/B/C. Full procedure and
 adapter contract: `references/harness-hooks.md`. Record the one-line result in the instance's
-`references/repo-map.md`. On a new machine the probe is followed by an **install**, not just a
-record: `references/machine-migration.md` §3 ③ installs the OpenCode `goal-cron` bundle by hand
-(consent → one provider only → self-tested → copy → compare; steps in `neuron-looper-harness/assets/goal-cron/README.md`).
+`references/repo-map.md` (replace any `Goals | goal/cron=...` line with `Context | opencode-context=...`). On a new machine the probe is followed by an **install**, not just a
+record: `references/machine-migration.md` §3 ③ installs the OpenCode `opencode-context` bundle by hand
+(consent → one provider only → self-tested → copy → compare; steps in `neuron-looper-harness/assets/opencode-context/README.md`).
 
 **Install is a separate, gated step (v61).** The probe decides whether an entry-pack may exist at
 all: only OpenCode with a `green` probe **and** explicit consent constructs or installs the
-`goal-cron` bundle, and that same round runs `node --test` in its directory. Codex, Gemini CLI
+`opencode-context` bundle, and that same round runs `node --test` in its directory. Codex, Gemini CLI
 and an unknown agent construct and install nothing (`references/harness-hooks.md` §7 matrix);
-record `goal/cron=skipped` when the user declines and `goal/cron=not applicable` when the
+record `opencode-context=skipped` when the user declines and `opencode-context=not applicable` when the
 harness cannot host it — never install the bundle there. The advisory spec lock is
 harness-independent and optional: `neuron-looper-harness/scripts/spec-lock.py` runs on every harness
 where Python 3.8+ is present and is recorded as `spec-lock=available` (`missing` without Python).

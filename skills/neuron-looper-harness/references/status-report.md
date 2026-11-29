@@ -68,7 +68,7 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 - Each `✓` carries evidence taken **this turn**; a missing item gets `✗` plus the reason, and the only allowed status is "缺 X，正在补".
 - `supersede` is closed by whoever landed the wording change; the other side only verifies it (a reviewer never edits specs to close it).
 - `review` is an independent subagent or a person — never a self-review; for a core back-end algorithm slice round 1 is a fresh session that took no earlier review round, and round 2 is the main thread confirming each finding (`main-confirm`) — no third reviewer round.
-- Goal-loop and manual advancing follow the same checklist; on OpenCode the goal-cron plugin may also refuse `goal_complete` / `goal_pause` on a gap (bonus, not the rule).
+- Goal-loop and manual advancing follow the same checklist. The checklist is the rule on every runtime; no plugin gate replaces it.
 - Self-check before posting: every line above is ticked with a coordinate or carries `✗` + reason; p = round(x/y·100) ±1; for code, the receipt's reviewed head equals the final head (`references/gate-contracts.md` § Review receipt).
 - **【自动档】** (`references/gear-mode.md`): still fill this checklist into the slice record every exit; do **not** open a per-slice chat panel — chat gets at most a one-line progress tick; the full ①–⑤ status flow is posted once at the closing report.
 

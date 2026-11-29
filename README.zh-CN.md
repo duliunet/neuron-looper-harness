@@ -202,7 +202,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | **支持 Skill 工具的 agent** | OpenCode；见下节安装 | 只能当文档看，skill 调不起来 |
 | **工作区目录约定** | spec → `docs/<前缀>/`；归档 → `docs/<前缀>/archive/`；难再生证据 → `runs/<前缀>/`；可再生物 → `$HOME/tmp/<purpose>`；架构笔记 → 代码仓 `docs/architecture/`。总表见 `skills/neuron-looper-harness/references/workspace-layout.md` | 阶段 0 找不到在办 spec，或证据写错位置 |
 | **一个 git 代码仓** | Stage 2 先 `git pull` 再钉基线；SHIP 要全量 push | 基线是伪造坐标，判决没有对照物 |
-| **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
+| **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有 `opencode-context` 包（见「装 hook」） | 不会阻塞，但状态头 / 压缩恢复要靠文字规则；自动的 `[checkpoint N]` 需要插件（不装时仍按文字规则做自检），且不会自动续期或释放 spec 锁 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
 另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列的输出语言就跟这条约定走——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
@@ -235,14 +235,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 ### 装 hook（可选，推荐）
 
-上面装的是「知识」，这一步装的是「每轮提醒」：全局插件在每次请求里追加入场包（状态头 + 当前切片卡 + ⏳），并只在真正跑 milestone 的会话里每 30 次工具调用提醒一次自检。
-
-1. 在 `skills/neuron-looper-harness/assets/goal-cron/` 里跑 `node --test`（Node 18+），必须全绿。
-2. 确认 `~/.config/opencode/plugins/` 下没有别的每轮注入插件（两个会注入两份）。
-3. 把这个目录复制到 `~/.config/opencode/plugins/looper-goal-cron/`（Windows：`%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`），然后重启 OpenCode。
-
-- 只支持 OpenCode；其他 agent 跳过这一步，技能照常可用。
-- 校验：对比装好的文件和源目录；回滚：删掉副本再重启。
+可选的 `opencode-context` 插件只用于 OpenCode。它每轮注入进场包（状态头、当前切片卡、待你决定），在上下文压缩后补一条一次性提醒，在 milestone 会话里发出 `[checkpoint N]` 自检，并续期或释放本会话的咨询性 spec 锁。不装它时，harness 仍按文字规则运行；目标续跑和定时调度已改用 OpenCode 自带的 `/goal` 与 `/automation`；复制步骤见 `skills/neuron-looper-harness/assets/opencode-context/README.md`。
 
 本仓的 `python3 scripts/test-all.py` 会跑 JavaScript 单测、词条闸门测试和 spec-lock 测试；机器上没有对应解释器（比如没装 `node`）的那组会跳过，并在结尾点名。
 
@@ -292,7 +285,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 | 「开编队做 #1 #2」 | 执行风格，不是新车道 | 认领不重叠 → 并发起后台分身 → 主线程逐单复核 |
 | 定时巡检 | 管理态（首行 `[manager-tick]`） | 只做分诊 / 派单 / 状态回写，不写产品代码、不调 harness |
 
-施工态里每 30 次工具调用会收到一次 `[checkpoint N]` 自检（目标是否漂 / 是否连撞 / 是否重复动作）——需要装可选的每轮插件（`goal-cron` 里的 `checkpoint.js`），且只在显式调用过 milestone 的会话里出现，普通会话不会被打断。
+施工态里每 30 次工具调用会收到一次自动的 `[checkpoint N]` 自检（目标是否漂 / 是否连撞 / 是否重复动作）——自动提示需要装可选的 `opencode-context` 插件，且只在显式调用过 milestone 的会话里出现，普通会话不会被打断。不装插件时，仍按文字规则做同样的自检。
 
 ## 生成物的抽屉
 

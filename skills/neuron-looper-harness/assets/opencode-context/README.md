@@ -1,24 +1,28 @@
-# goal-cron bundle (canonical copy)
+# opencode-context (canonical copy)
 
-The workspace plugin that provides `goal_*` tools, `Cron*` tools, the goal continuation loop
-**and** the per-turn context hook (entry pack + construction checkpoint + compaction recovery).
-`index.js` imports its own `entry-pack.js` / `checkpoint.js`, so the hook and goal / cron cannot
-be split without a refactor.
+The optional OpenCode plugin that provides the per-turn context hook: entry pack, compaction
+recovery reminder, `[checkpoint N]`, and advisory spec-lock renew / release. `index.js` imports
+`entry-pack.js` and `checkpoint.js`; `entry-pack.js` imports `spec-lock.js`. OpenCode's built-in `/goal` and `/automation`
+cover goals and scheduling; this bundle does not register those tools.
 
-- **Version**: `1.6.0` (skeleton v61; 1.4.0 adds `i18n.js`; 1.5.0 adds `slice-check.js`; 1.5.1 rewords the slice-exit prompt line; 1.5.2 switches ⑤ to the done share, skeleton v70; 1.5.3 adds the user skills root to the gate lookup and lets the real-gate tests skip in an installed copy; 1.6.0 removes `slice-check.js`, whose gate script is not part of this repository). Bump it when the bundle changes.
+- **Version**: `2.0.0` (2.0.0 drops the former `goal_*` tools, the goal continuation loop, and the
+  `Cron*` tools, and renames the bundle from `goal-cron`). Bump it when the bundle changes.
+  Reinstalling under id `opencode-context` does not carry over 1.x `looper:active:` storage;
+  checkpoint and compaction-recovery stay disarmed until the milestone (or recovery) skill is
+  invoked again.
 - **Canonical source**: this directory, shared through the same repository as the skill.
 - **Install** (OpenCode only, by hand, no installer script): 1) `node --test` here must be green.
   2) No other plugin under `~/.config/opencode/plugins/` may provide a per-turn context hook (two
-  hooks inject twice). 3) Copy this directory to `~/.config/opencode/plugins/looper-goal-cron/`
-  (Windows: `%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`). 4) Restart OpenCode. Verify = compare the
+  hooks inject twice; delete a leftover `looper-goal-cron` copy first, or it will inject twice and still register the retired goal / cron tools). 3) Copy this directory to `~/.config/opencode/plugins/looper-context/`
+  (Windows: `%USERPROFILE%\.config\opencode\plugins\looper-context\`). 4) Restart OpenCode. Verify = compare the
   installed files with this directory; roll back = delete the copy and restart. The copy under
   the client's global plugin directory is a deployment, not a second source — edit here,
-  reinstall there.
+  reinstall there. Without the plugin, the harness follows the same text rules.
 - **One provider only**: this bundle ships its own hook, and is the only mode-A provider
   (the standalone anchor adapter was retired on 2026-10-31).
 - **Install is gated (v61)**: probe the harness hook read-only first. Only a green OpenCode probe
   plus explicit consent may construct or install this bundle, and that round runs `node --test`
-  here. Codex / Gemini / unknown install nothing and record `goal/cron=skipped` or
+  here. Codex / Gemini / unknown install nothing and record `opencode-context=skipped` or
   `not applicable`; never install it there.
 - **Spec lock (v61, optional)**: `spec-lock.js` reads the advisory per-spec session lock written by
   `neuron-looper-harness/scripts/spec-lock.py` (`<spec-dir>/.spec-locks/<spec-stem>.json`). A
@@ -37,7 +41,7 @@ be split without a refactor.
   (`ambiguous-prefix`); a looper session (or any session with an ambiguous / broken pointer) gets
   one visible diagnostic per session, while a plain session in a directory without `.vscode/docs`
   stays silent.
-- **Diagnostics**: `node assets/goal-cron/entry-pack.js <session-directory>` prints selection,
+- **Diagnostics**: `node assets/opencode-context/entry-pack.js <session-directory>` prints selection,
   prefix/spec path, status, stage, candidates, sections and truncation without emitting the spec
   body. It previews this bundle, not the running server or its deployed version.
 - **Compaction recovery**: recognizes summary and native checkpoints and successful
@@ -49,17 +53,10 @@ be split without a refactor.
   `*-looper-milestone` skill; an armed checkpoint outside the loop is consumed.
   `NEURON_LOOPER_CHECKPOINT_SCOPE=always` restores the unconditional behaviour. A plugin reload
   restores that arming state from storage, but the tool counter itself restarts at 0.
-- **Language (1.4.0)**: `i18n.js` holds the user-facing strings and date formats (weekday, today / tomorrow,
-  date order) for `zh-CN` and `en`. The language comes from `user_language` in the milestone
-  `references/project.md` looper-project block (the session's own milestone first; without a prefix,
-  only when all milestones agree). The plugin cannot see the language of the latest user message when
-  a command or timer fires, so missing / invalid → `zh-CN`, the pre-1.4 output; another valid tag → `en`.
-  Never warns. Model-facing prompts (goal, checkpoint, entry pack) are not translated.
 - **Self-test**: `node --test` in this directory must stay green before an install. The repository
   root also carries `scripts/test-all.py` for the JS suites and the two Python script tests (it skips this suite when `node` is missing).
-- **Known limit**: the pack is injected per request (up to ~6 KB); there is no change-aware
-  suppression yet.
-- **Slice exit (1.6.0)**: the slice-exit checklist (harness `references/status-report.md` §3) is the
-  rule, filled by the model on every runtime. The per-round prompt and reminder repeat it in one line:
-  每片收尾：冒烟+部署绿后立即填切片出口清单（testify/smoke/deploy/review/plan/⑤ 已完成 x/y≈p%（剩 n 项）· 下一步）。
-  `goal_complete` / `goal_pause` run no gate script.
+- **Injection size**: the pack is injected per request (up to ~6 KB). An unchanged pack is
+  suppressed for the rest of the session (SHA-1 of the rendered text); a compaction resets
+  that suppression so the next turn can re-inject.
+- **Slice exit**: the slice-exit checklist (harness `references/status-report.md` §3) is the
+  rule, filled by the model on every runtime.

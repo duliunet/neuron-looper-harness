@@ -53,8 +53,8 @@ a follow-up. Do not invent an anchor to justify A.
 
 ## 4. Adapter contract (mode A)
 
-The only installable mode-A provider is the OpenCode `goal-cron` bundle
-(`neuron-looper-harness/assets/goal-cron/`, copied by hand per its `README.md`; see
+The only installable mode-A provider is the OpenCode `opencode-context` bundle
+(`neuron-looper-harness/assets/opencode-context/`, copied by hand per its `README.md`; see
 `references/machine-migration.md` §3 ③). The standalone `hook-anchor` adapter was retired on
 2026-10-31: it duplicated the bundle's entry pack and checkpoint. Other agents implement the
 contract below themselves or stay on mode B.
@@ -120,7 +120,7 @@ probing its hook surface read-only. What may be built differs per harness.
 
 | Harness | Hook probe | What this round may construct / install | Entry pack | Spec lock |
 |---|---|---|---|---|
-| OpenCode | plugin `ctx.session.hook("context", …)`; `green` only from a live read | the `goal-cron` bundle (entry pack + goal / cron + checkpoint) — **only** with a `green` probe **and** explicit user consent; the same round runs `node --test` in the bundle directory | injected per request | the bundle reads the session's lock (`spec-locked` blocks injection) |
+| OpenCode | plugin `ctx.session.hook("context", …)`; `green` only from a live read | the `opencode-context` bundle (entry pack + compaction recovery + checkpoint + spec-lock renew / release) — **only** with a `green` probe **and** explicit user consent; the same round runs `node --test` in the bundle directory | injected per request | the bundle reads the session's lock (`spec-locked` blocks injection) |
 | Codex | none — instruction file only (`red`) | nothing; no plugin is written or installed | B: instruction file + a deliberate spec read | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
 | Gemini CLI | hooks in the settings file, version-dependent (`unverified` unless proven) | nothing in this round | B / C | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
 | unknown | ask the user (`unverified`) | nothing; never guess | B / C | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
@@ -129,8 +129,8 @@ Rules:
 
 - A newer bundle version is never a reason to build a plugin for a harness whose hook surface
   was not proven. Unproven → B/C, record it, stop.
-- The `goal-cron` bundle is OpenCode-only and must not be installed on another harness. Record
-  `goal/cron=skipped` (the user declined) or `goal/cron=not applicable` (the harness cannot host
+- The `opencode-context` bundle is OpenCode-only and must not be installed on another harness. Record
+  `opencode-context=skipped` (the user declined) or `opencode-context=not applicable` (the harness cannot host
   it); never install "just to try".
 - One version round is one test round: a bundle change ships only with `node --test` green in the
   same pass, and an installed copy stays `unverified` until that suite passes on the installed

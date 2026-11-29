@@ -202,7 +202,7 @@ This family does not run from a copy-paste alone:
 | An agent that can load skills | OpenCode; see Install | The files are only documents |
 | Workspace layout | Specs in `docs/<prefix>/`; archives in `docs/<prefix>/archive/`; hard-to-reproduce evidence in `runs/<prefix>/`; regenerable artifacts under `$HOME/tmp/<purpose>`; architecture notes in the code repo's `docs/architecture/`. Full table: `skills/neuron-looper-harness/references/workspace-layout.md` | Stage 0 cannot find the working spec, or evidence lands in the wrong tree |
 | A git repository | Stage 2 pulls, then pins a baseline; SHIP pushes the whole change | The baseline is a made-up coordinate |
-| Optional per-turn plugin | An adapter or the goal/cron bundle in OpenCode's global plugin directory | Work still runs; resume and construction self-checks lose one safety net |
+| Optional per-turn plugin | The `opencode-context` bundle in OpenCode's global plugin directory (see Optional hook) | Work still runs; the model follows the text rules for status, compaction recovery and self-checks (automatic `[checkpoint N]` needs the plugin; manual self-check still applies without it), and there is no automatic spec-lock renew/release |
 | A Gate 2 smoke base | Each project's own smoke skill on a real path; comment- or docs-only changes may rely on a compile green | Construction cannot pass Gate 2 |
 
 It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's output language follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).
@@ -235,14 +235,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 ### Optional hook (recommended)
 
-The copy above is the knowledge. This step adds a per-turn reminder: the global plugin injects the entry pack (status head, current slice card, ⏳) and, only in sessions that actually run a milestone, asks for a self-check every 30 tool calls.
-
-1. In `skills/neuron-looper-harness/assets/goal-cron/`, run `node --test` (Node 18+); it must be green.
-2. Make sure no other plugin under `~/.config/opencode/plugins/` injects a per-turn context (two hooks inject twice).
-3. Copy that directory to `~/.config/opencode/plugins/looper-goal-cron/` (Windows: `%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`), then restart OpenCode.
-
-- OpenCode only. On other agents skip this step; the skills work without it.
-- To verify, compare the installed files with the source directory. To roll back, delete the copy and restart.
+The optional `opencode-context` plugin is OpenCode-only. It injects the per-turn entry pack (status head, current slice card, pending decisions), appends a one-shot reminder after context compaction, asks for a `[checkpoint N]` self-check in milestone sessions, and renews or releases this session's advisory spec lock. Without it the harness follows the same text rules; OpenCode's built-in `/goal` and `/automation` cover goals and scheduling; copy steps live in `skills/neuron-looper-harness/assets/opencode-context/README.md`.
 
 `python3 scripts/test-all.py` in this repo runs the JavaScript suites, the term-gate tests and the spec-lock test; a suite whose interpreter is missing (no `node`) is skipped and named.
 
@@ -292,7 +285,7 @@ The only project entry point is `<prefix>-looper-milestone`. It chooses the lane
 | "Crew on #1 #2" | Style, not a new lane | Non-overlapping claims → concurrent background agents → main thread reviews each result |
 | A timer tick | Manage (first line `[manager-tick]`) | Triage / dispatch / status write-back only; no product code, no harness |
 
-In the build lane, every 30 tool calls bring one `[checkpoint N]` self-check (goal drift / repeated collisions / repeated actions). It needs the optional per-turn plugin (`checkpoint.js` in `goal-cron`) and appears only in sessions that explicitly invoked a milestone; ordinary sessions are never interrupted.
+In the build lane, every 30 tool calls bring one automatic `[checkpoint N]` self-check (goal drift / repeated collisions / repeated actions). That automatic prompt needs the optional `opencode-context` plugin and appears only in sessions that explicitly invoked a milestone; ordinary sessions are never interrupted. Without the plugin, apply the same self-check by hand from the text rules.
 
 ## Artifact drawers
 

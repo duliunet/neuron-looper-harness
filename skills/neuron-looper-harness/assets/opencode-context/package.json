@@ -1,6 +1,6 @@
 {
-  "name": "opencode-neuron-looper",
-  "version": "1.6.0",
+  "name": "opencode-context",
+  "version": "2.0.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",

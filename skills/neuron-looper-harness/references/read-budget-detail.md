@@ -44,7 +44,7 @@ Fast lanes already say what not to load (`work-kinds.md` §2a / §2b). The slow 
 Milestone references (entry pack, build, spec control and the like) are large and read at nearly every stage; budget them by section, not by file.
 
 - **Heading first**: `grep -n '^#' <milestone>/references/<file>.md`, then read only the section for the current stage (offset / limit around the hit).
-- **Entry pack already injected** (the goal-cron hook or the host put the entry pack into this session) → do not read the entry-pack file again; work from the injected text.
+- **Entry pack already injected** (the opencode-context hook or the host put the entry pack into this session) → do not read the entry-pack file again; work from the injected text.
 - **Once per session**: a milestone reference read in this session is not read again; after compaction re-read only the section the current stage needs.
 - **At close** (also after a compaction): `grep -n '^#' <milestone>/references/entry-pack.md` and read only the close section; never the whole entry pack again for closing.
 - **Missing file or heading** → say `skipped: <file> absent` and continue; never a block.

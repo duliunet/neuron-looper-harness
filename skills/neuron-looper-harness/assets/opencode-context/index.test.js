@@ -4,7 +4,6 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import plugin from "./index.js"
-import { serverIdentity } from "./core.js"
 
 function createContext() {
   const commands = []
@@ -321,20 +320,12 @@ test("loop activation survives a plugin reload", async () => {
   await cleanup()
 })
 
-test("plugin registers commands, compatibility tools, and context hook", async () => {
+test("plugin registers only the context hook", async () => {
   const fixture = createContext()
   const cleanup = await plugin.setup(fixture.context)
-  assert.deepEqual(fixture.commands.map((command) => command.name), ["goal", "loop"])
-  assert.deepEqual(fixture.tools.map((tool) => tool.name), [
-    "goal_start",
-    "goal_status",
-    "goal_stop",
-    "goal_pause",
-    "goal_complete",
-    "CronCreate",
-    "CronList",
-    "CronDelete",
-  ])
+  assert.equal(plugin.id, "opencode-context")
+  assert.deepEqual(fixture.commands, [])
+  assert.deepEqual(fixture.tools, [])
   assert.ok(fixture.hooks.has("context"))
   await cleanup()
 })
@@ -442,140 +433,108 @@ test("checkpoint is detected before the completed event reaches the subscriber",
   await cleanup()
 })
 
-test("loop command creates a generic cron job without attaching a skill", async () => {
-  const fixture = createContext()
-  const cleanup = await plugin.setup(fixture.context)
-  const loop = fixture.commands.find((command) => command.name === "loop")
-  await loop.execute({ sessionID: "ses_test", prompt: { text: "10m 检查构建" }, delivery: "steer" })
-  const job = [...fixture.storage.entries()].map(([, value]) => value).find((value) => value?.cron)
-  assert.equal(job.cron, "*/10 * * * *")
-  assert.equal(job.prompt, "检查构建")
-  assert.equal(fixture.prompts.length, 0)
-  assert.match(fixture.synthetic[0].text, /loop 已创建/)
-  await cleanup()
-})
-
-test("loop command accepts a standard minute cron expression", async () => {
-  const fixture = createContext()
-  const cleanup = await plugin.setup(fixture.context)
-  const loop = fixture.commands.find((command) => command.name === "loop")
-  await loop.execute({ sessionID: "ses_test", prompt: { text: "7,37 * * * * 汇总日志" }, delivery: "steer" })
-  const job = [...fixture.storage.entries()].map(([, value]) => value).find((value) => value?.cron)
-  assert.equal(job.cron, "7,37 * * * *")
-  assert.equal(job.prompt, "汇总日志")
-  assert.equal(fixture.prompts.length, 0)
-  await cleanup()
-})
-
-test("loop command lists and stops jobs", async () => {
-  const fixture = createContext()
-  const cleanup = await plugin.setup(fixture.context)
-  const loop = fixture.commands.find((command) => command.name === "loop")
-  await loop.execute({ sessionID: "ses_test", prompt: { text: "5m 巡检" }, delivery: "steer" })
-  const job = [...fixture.storage.entries()].map(([, value]) => value).find((value) => value?.cron)
-  await loop.execute({ sessionID: "ses_test", prompt: { text: "list" }, delivery: "steer" })
-  assert.match(fixture.synthetic.at(-1).text, new RegExp(job.id))
-  await loop.execute({ sessionID: "ses_test", prompt: { text: `stop ${job.id}` }, delivery: "steer" })
-  assert.match(fixture.synthetic.at(-1).text, /已删除 job/)
-  assert.equal([...fixture.storage.entries()].some(([, value]) => value?.cron), false)
-  await cleanup()
-})
-
-test("goal help is handled without starting model execution", async () => {
-  const fixture = createContext()
-  const cleanup = await plugin.setup(fixture.context)
-  const goal = fixture.commands.find((command) => command.name === "goal")
-  await goal.execute({ sessionID: "ses_test", prompt: { text: "" }, delivery: "steer" })
-  assert.equal(fixture.prompts.length, 0)
-  assert.match(fixture.synthetic[0].text, /\/goal <目标>/)
-  await cleanup()
-})
-
-test("plugin reload pauses an active goal instead of silently resuming", async () => {
-  const fixture = createContext()
-  fixture.storage.set("runtime/server", "999999:previous-boot")
-  fixture.storage.set("goal/ses_test", {
-    sessionID: "ses_test",
-    goal: "危险的未完成目标",
-    status: "active",
-    round: 3,
-    maxRounds: 20,
-    createdAt: 1,
-    updatedAt: 1,
-  })
-  const cleanup = await plugin.setup(fixture.context)
-  const restored = fixture.storage.get("goal/ses_test")
-  assert.equal(restored.status, "paused")
-  assert.match(restored.reason, /重载/)
-  assert.equal(fixture.storage.get("runtime/server"), serverIdentity())
-  await cleanup()
-})
-
-test("loading another location in the same server keeps the goal active", async () => {
-  const fixture = createContext()
-  fixture.storage.set("runtime/server", serverIdentity())
-  fixture.storage.set("goal/ses_test", {
-    sessionID: "ses_test",
-    goal: "正在推进的目标",
-    status: "active",
-    round: 2,
-    maxRounds: 20,
-    createdAt: 1,
-    updatedAt: 1,
-  })
-  const cleanup = await plugin.setup(fixture.context)
-  assert.equal(fixture.storage.get("goal/ses_test").status, "active")
-  await cleanup()
-})
-
 test("context hook appends a trailing message instead of touching the system prompt", async () => {
   const fixture = createContext()
-  fixture.storage.set("runtime/server", serverIdentity())
-  fixture.storage.set("goal/ses_test", {
-    sessionID: "ses_test",
-    goal: "保住前缀缓存",
-    status: "active",
-    round: 1,
-    maxRounds: 20,
-    createdAt: 1,
-    updatedAt: 1,
-  })
+  let ready
+  const delivered = new Promise((resolve) => { ready = resolve })
+  fixture.context.event.subscribe = async function* ({ signal }) {
+    yield { type: "session.tool.input.started", data: { sessionID: "ses_a", name: "skill" } }
+    yield { type: "session.tool.input.ended", data: { sessionID: "ses_a", text: '{"id":"demo-looper-milestone"}' } }
+    yield { type: "session.compaction.ended", data: { sessionID: "ses_a" } }
+    ready()
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+  }
   const cleanup = await plugin.setup(fixture.context)
+  await delivered
   const hook = fixture.hooks.get("context")
-  const event = { sessionID: "ses_test", system: [{ type: "text", text: "base" }], messages: [] }
+  const event = { sessionID: "ses_a", system: [{ type: "text", text: "base" }], messages: [] }
   await hook(event)
   assert.deepEqual(event.system, [{ type: "text", text: "base" }])
   assert.equal(event.messages.length, 1)
   assert.equal(event.messages[0].role, "user")
-  assert.match(event.messages[0].content[0].text, /第 1\/20 轮/)
+  assert.match(event.messages[0].content[0].text, /上下文恢复/)
   await cleanup()
 })
 
-test("starting a goal reports a visible confirmation", async () => {
+test("plugin cleanup awaits the event loop and clears session maps", async () => {
   const fixture = createContext()
+  let ready
+  const delivered = new Promise((resolve) => { ready = resolve })
+  let loopEnded = false
+  fixture.context.event.subscribe = async function* ({ signal }) {
+    yield { type: "session.skill.activated", data: { sessionID: "ses_a", id: "demo-looper-milestone" } }
+    ready()
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    loopEnded = true
+  }
   const cleanup = await plugin.setup(fixture.context)
-  const goal = fixture.commands.find((command) => command.name === "goal")
-  await goal.execute({ sessionID: "ses_test", prompt: { text: "把登录页改成蓝色" }, delivery: "steer" })
-  assert.equal(fixture.storage.get("goal/ses_test").status, "active")
-  assert.match(fixture.synthetic[0].text, /goal 已启动（第 1\/20 轮）：把登录页改成蓝色/)
-  assert.equal(fixture.prompts.length, 1)
-  await cleanup()
+  await delivered
+  await fixture.hooks.get("context")({ sessionID: "ses_a", system: [], messages: [] })
+  const pending = cleanup()
+  assert.equal(loopEnded, false)
+  await pending
+  assert.equal(loopEnded, true)
+  const again = { sessionID: "ses_a", system: [], messages: [] }
+  await fixture.hooks.get("context")(again)
+  // packsInjected and milestone arming were cleared: a post-cleanup hook must not
+  // still treat the session as already injected / still armed from the old life.
+  assert.doesNotMatch(JSON.stringify(again.messages ?? []), /checkpoint /)
 })
 
-for (const [lang, created, empty] of [["en", /^loop created: .* · next /, "This session has no goal."], ["zh-CN", /^loop 已创建：.* · 下一次 /, "当前会话没有 goal。"]]) {
-  test(`goal / loop commands speak ${lang} from the workspace user_language`, async () => {
-    const root = mkdtempSync(join(tmpdir(), "goal-cron-lang-"))
-    mkdirSync(join(root, ".vscode", "docs"), { recursive: true })
-    const refs = join(root, ".vscode", "skills", "demo-looper-milestone", "references")
-    mkdirSync(refs, { recursive: true })
-    writeFileSync(join(refs, "project.md"), `\`\`\`json looper-project\n{"user_language":"${lang}"}\n\`\`\`\n`)
-    const fixture = createContext()
-    fixture.context.directory = root
-    const cleanup = await plugin.setup(fixture.context)
-    await fixture.commands.find((c) => c.name === "loop").execute({ sessionID: "ses_lang", prompt: { text: "10m check" }, delivery: "steer" })
-    await fixture.commands.find((c) => c.name === "goal").execute({ sessionID: "ses_lang", prompt: { text: "status" }, delivery: "steer" })
-    assert.match(fixture.synthetic[0].text, created)
-    assert.equal(fixture.synthetic[1].text, empty)
+test("context hook hydrates looper:active once and skips repeat inspect after docs-not-found", async () => {
+  const root = mkdtempSync(join(tmpdir(), "looper-plain-"))
+  const fixture = createContext()
+  fixture.context.diagnostics = { loadActive: 0, inspect: 0 }
+  let ready
+  const delivered = new Promise((resolve) => { ready = resolve })
+  fixture.context.event.subscribe = async function* ({ signal }) {
+    yield { type: "session.tool.called", data: { sessionID: "ses_a", name: "x" }, location: { directory: root } }
+    yield { type: "session.tool.called", data: { sessionID: "ses_b", name: "x" }, location: { directory: root } }
+    ready()
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+  }
+  const cleanup = await plugin.setup(fixture.context)
+  try {
+    await delivered
+    const hook = fixture.hooks.get("context")
+    await hook({ sessionID: "ses_a", system: [], messages: [] })
+    await hook({ sessionID: "ses_a", system: [], messages: [] })
+    assert.equal(fixture.context.diagnostics.loadActive, 1)
+    assert.equal(fixture.context.diagnostics.inspect, 1)
+    await hook({ sessionID: "ses_b", system: [], messages: [] })
+    assert.equal(fixture.context.diagnostics.loadActive, 2)
+    assert.equal(fixture.context.diagnostics.inspect, 2)
+  } finally {
     await cleanup()
-  })
-}
+  }
+})
+
+test("skill activation is one path, one save, and ignores a missing sessionID", async () => {
+  const fixture = createContext()
+  let sets = 0
+  const innerSet = fixture.context.storage.set
+  fixture.context.storage.set = async (key, value) => {
+    if (String(key).startsWith("looper:active:")) sets += 1
+    return innerSet(key, value)
+  }
+  let ready
+  const delivered = new Promise((resolve) => { ready = resolve })
+  fixture.context.event.subscribe = async function* ({ signal }) {
+    yield { type: "session.skill.activated", data: { id: "demo-looper-milestone" } }
+    yield { type: "session.skill.activated", data: { sessionID: "ses_both", id: "demo-looper-milestone neuron-looper-harness" } }
+    ready()
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+  }
+  const cleanup = await plugin.setup(fixture.context)
+  try {
+    await delivered
+    assert.equal(sets, 1)
+    assert.equal(fixture.storage.has("looper:active:undefined"), false)
+    const saved = fixture.storage.get("looper:active:ses_both")
+    assert.equal(saved?.milestone, true)
+    assert.equal(saved?.recovery, true)
+  } finally {
+    await cleanup()
+  }
+})

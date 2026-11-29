@@ -10,11 +10,14 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 | `<interval> <prefix>` (no task) | arm a session loop with the **default task** (§1.1) |
 | `run <iid> [<iid>…]` | dispatch selected issues: spawn **one subagent per issue** (§3). Listing issues in plain text right after a tick report means the same thing |
 | `schedule <time phrase> <prefix> <task…>` e.g. `schedule daily at 03:00 <prefix> build the full package` | install a local schedule (§2.1) — survives session exit, runs on this machine with local skills |
-| `list` | `CronList` + the local schedules (Linux / systemd: `systemctl --user list-timers 'neuron-looper-*'`; macOS: `launchctl list | grep neuron-looper`; Windows: `schtasks /Query /TN \neuron-looper\`); show id or unit / cadence / prompt head / armed time |
-| `stop [<job id or unit>]` | `CronDelete`, or remove the local schedule (Linux / systemd: `systemctl --user disable --now` + remove the unit files; macOS: `launchctl bootout gui/$(id -u)/<unit>` + remove the plist; Windows: `schtasks /Delete /TN <unit> /F`) (no id and exactly one → that one; several → one question panel) |
+| `list` | list session jobs + the local schedules (Linux / systemd: `systemctl --user list-timers 'neuron-looper-*'`; macOS: `launchctl list | grep neuron-looper`; Windows: `schtasks /Query /TN \neuron-looper\`); show id or unit / cadence / prompt head / armed time |
+| `stop [<job id or unit>]` | delete the session job, or remove the local schedule (Linux / systemd: `systemctl --user disable --now` + remove the unit files; macOS: `launchctl bootout gui/$(id -u)/<unit>` + remove the plist; Windows: `schtasks /Delete /TN <unit> /F`) (no id and exactly one → that one; several → one question panel) |
 | empty | show this table, do nothing |
 
 Cloud routines are out of scope (they cannot reach local skills, VMs or the intranet).
+Removing `~/.config/opencode/plugins/looper-goal-cron/` and restarting OpenCode stops timers
+that plugin armed; they will not appear under `tools.automation.list`. If an inbox job id is
+not in the client's session-job list, warn rather than assume it is gone.
 Interval ≥ 60m or clock-time wording without `schedule` → one question panel: local schedule
 vs this session only.
 Prefix not resolvable to an existing `<prefix>-looper-milestone` → stop and ask.
@@ -39,15 +42,23 @@ product-code edit in the main thread.
 
 ## 2. Arming a session loop
 
-1. Convert interval to cron (`Nm` → `*/N * * * *`; uneven → round and say so).
+1. Convert the interval to the client's trigger (OpenCode may use `every` or a cron expression;
+   Claude Code uses a cron expression: `Nm` → `*/N * * * *`; uneven → round and say so).
 2. Tick prompt = `[manager-tick] /<prefix>-looper-milestone <task…>`; append the scope the user gave
    (time window, "triage and write back only", "never re-dispatch a picked issue") and the cadence line
    `base interval <N>m · back off to <3N>m after 3 empty ticks, back to <N>m on new content (per §4.1)`.
-3. `CronCreate` (recurring). Record in the owning project's inbox spec status head:
-   `job <id> · <cadence> · armed <date time> · session-only, 7-day expiry`.
+3. If the client has no session scheduler (OpenCode < 2.3.1 with automations unavailable,
+   automations disabled, or a client with neither `/automation` nor `Cron*`), say so and offer
+   manual ticks or a §2.1 local schedule; do not invent tools. Otherwise create a recurring
+   session job with the client's scheduler, using a conservative contract: current session;
+   the action is the tick prompt; the trigger is `every` or a cron expression (backoff may use
+   a cron expression such as `7,37 * * * *`). Record `session-only` as session-scoped if the
+   client supports it; do not invent a TTL; if the client reports a lifetime, record that.
+   Do not invent API field names. Record in the owning project's inbox spec status head:
+   `job <id> · <cadence> · armed <date time> · session-only`.
 4. Run the first tick now via the Skill tool (the milestone, not this skill), with the first line
    `[manager-tick] /<prefix>-looper-milestone <task…>` so it lands in the management lane.
-5. Report: job id, cadence, expiry, and how to stop it (say "stop", or `CronDelete` the job).
+5. Report: job id, cadence, and how to stop it (say "stop", or delete the job).
 
 ### 2.1 Local schedule (`schedule`)
 

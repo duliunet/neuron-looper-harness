@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Loop & Schedule Manager (neuron-looper-manager)
 
-Purpose: a thin control panel to arm / list / stop session loops (`CronCreate` / `CronDelete`) and local schedules (systemd user timers), fixing the tick contract (triage + write-back) and the work contract (one subagent per user-named issue). User-triggered only.
+Purpose: a thin control panel to arm / list / stop session loops (the client's built-in scheduler) and local schedules (Linux systemd user timers, macOS launchd, Windows Task Scheduler), fixing the tick contract (triage + write-back) and the work contract (one subagent per user-named issue). User-triggered only.
 
 | Moment | Read |
 |---|---|
