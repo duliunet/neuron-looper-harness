@@ -18,13 +18,13 @@ fi
 set -uo pipefail
 export LC_ALL=C.UTF-8
 
-TABLE=""; SPECS=(); DIRSPECS=(); SPECDIR=""; CODES=(); BASE="HEAD"; IMPACT=""
+TABLE=""; SPECS=(); DIRSPECS=(); SPECDIR=""; CODES=(); BASE="HEAD"; BASE_SET=0; IMPACT=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --spec) SPECS+=("$2"); shift 2 ;;
     --spec-dir) SPECDIR="$2"; shift 2 ;;
     --code-root) CODES+=("$2"); shift 2 ;;
-    --base) BASE="$2"; shift 2 ;;
+    --base) BASE="$2"; BASE_SET=1; shift 2 ;;
     --impact) IMPACT="$2"; shift 2 ;;
     -h|--help) sed -n 2,16p "$0"; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
@@ -208,11 +208,17 @@ for id in "${IDS[@]}"; do
 done
 
 # #13 propagation: a term whose definition / method / threshold changed vs the base revision → descendants must be 待复核
-TOP=$(git -C "$(dirname "$TABLE")" rev-parse --show-toplevel 2>/dev/null || true)
+# Resolve symlinks first: a linked table or directory must compare the real file, not the link.
+ABS=$(realpath -- "$TABLE")
+TOP=$(git -C "$(dirname "$ABS")" rev-parse --show-toplevel 2>/dev/null || true)
 if [ -n "$TOP" ]; then
-  ABS=$(cd "$(dirname "$TABLE")" && pwd)/$(basename "$TABLE")
-  REL=${ABS#"$TOP"/}
-  if git -C "$TOP" cat-file -e "$BASE:$REL" 2>/dev/null; then
+  REL=${ABS#"$(realpath -- "$TOP")"/}
+  if ! git -C "$TOP" rev-parse -q --verify "$BASE^{commit}" >/dev/null 2>&1; then
+    [ "$BASE_SET" = 1 ] && { echo "unknown --base revision: $BASE" >&2; exit 2; }
+    warn 13 "仓库里还没有 $BASE 这个版本, 本次未做传播比对"
+  elif ! git -C "$TOP" cat-file -e "$BASE:$REL" 2>/dev/null; then
+    warn 13 "$BASE 里还没有这张表 ($REL), 本次未做传播比对"
+  else
     declare -A ODEF=() OMETH=() OTHR=()
     while IFS=$'\037' read -r id name cat kind par status src alias test method thr def; do
       [ "$id" = "H" ] && continue

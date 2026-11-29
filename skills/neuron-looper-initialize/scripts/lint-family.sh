@@ -111,7 +111,7 @@ if [ -f "$GATE" ]; then
       WARN=$((WARN + 1))
       continue
     fi
-    out="$(timeout 60 bash "$GATE" "$tf" 2>&1)"; rc=$?
+    rc=0; out="$(timeout 60 bash "$GATE" "$tf" 2>&1)" || rc=$?
     last="$(printf '%s\n' "$out" | tail -1)"
     if [ $rc -ne 0 ]; then
       echo "  [FAIL] $inst: $last"

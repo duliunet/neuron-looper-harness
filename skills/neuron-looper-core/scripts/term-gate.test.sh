@@ -272,6 +272,29 @@ rc=0
 out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "$WORKDIR/en/spec-bad.md" 2>&1) || rc=$?
 record "english spec missing Basis line FAIL" "$rc" 1 "$out"
 
+# --- #13 propagation sees through a symlinked table or directory ---
+G="$WORKDIR/git"; mkdir -p "$G/repo/real" "$G/repo/inst" "$G/outside"
+cat > "$G/repo/real/demo.genome.md" << 'EOF'
+基因闸门: 硬
+
+| ID | Term | Definition | Decision method | Thresholds | Source | Status | 类别 | 根/长 | 父词 |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | 请求时限 | 超时失败。 | 计时 | 按 RPC | user:test | confirmed | 约束 | 根 |  |
+| T02 | 重试次数 | 最多重试。 | 计数 | 3 | user:test | confirmed | 约束 | 长 | T01 |
+EOF
+ln -s ../real/demo.genome.md "$G/repo/inst/demo.genome.md"
+ln -s "$G/repo/real" "$G/outside/linked"
+git -C "$G/repo" init -q
+git -C "$G/repo" -c user.email=t@t -c user.name=t add -A
+git -C "$G/repo" -c user.email=t@t -c user.name=t commit -qm base
+sed -i 's/超时失败。/超时即失败。/' "$G/repo/real/demo.genome.md"
+for p in "$G/repo/real/demo.genome.md" "$G/repo/inst/demo.genome.md" "$G/outside/linked/demo.genome.md"; do
+  rc=0; out=$(bash "$GATE" "$p" 2>&1) || rc=$?
+  record "#13 propagation via ${p#"$G"/}" "$rc" 1 "$out"
+done
+rc=0; out=$(bash "$GATE" "$G/repo/real/demo.genome.md" --base no-such-rev 2>&1) || rc=$?
+record "#13 unknown --base is a usage error" "$rc" 2 "$out"
+
 if [ "$FAIL" -gt 0 ]; then
   echo "term-gate.test: FAIL ($FAIL case(s))"
   exit 1
