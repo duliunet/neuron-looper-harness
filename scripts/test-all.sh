@@ -14,7 +14,7 @@ echo "== spec-lock =="
 bash "$root/skills/neuron-looper-harness/scripts/spec-lock.test.sh"
 
 echo "== term-gate =="
-bash "$root/skills/neuron-looper-core/scripts/term-gate.test.sh"
+python3 "$root/skills/neuron-looper-core/scripts/term-gate.test.py"
 
 echo "== shell syntax =="
 for file in "$root"/skills/*/scripts/*.sh; do

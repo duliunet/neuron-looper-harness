@@ -36,7 +36,7 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 | Stage 5 → Stage 9 · deploy · wrap · close | `references/ship.md` |
 | Any package / build that leaves the machine, including via a project deploy skill | `references/ship.md` Stage 5 item 2 (version) first |
 | A question, option list, new heading, or a user pick (accept / edit / gear) | `references/language.md` |
-| Writing or aligning a spec · a term is new or changes · a diff implements a defined term | `references/term-pointers.md` (entry seed: first read, re-check at gates and before a spec/code write, ask the user to keep it current); the table is `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); checker `scripts/term-gate.sh` |
+| Writing or aligning a spec · a term is new or changes · a diff implements a defined term | `references/term-pointers.md` (entry seed: first read, re-check at gates and before a spec/code write, ask the user to keep it current); the table is `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); checker `scripts/term-gate.py` |
 | A template / procedure behind a condensed step | `references/<x>-detail.md`, that heading only |
 | Full router text (stage chain, stop list, lane rules) | `references/router-detail.md`, that heading only |
 | A discipline's scope is unclear | `references/disciplines.md` |

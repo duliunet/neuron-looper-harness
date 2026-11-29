@@ -26,7 +26,7 @@ Either form is the same answer. When asking, label options in the current langua
 
 ## Canonical headings (English) and Chinese aliases
 
-`term-gate.sh` accepts both. A genome or spec may use either form; do not translate a heading already in a file just to match the canonical name.
+`term-gate.py` accepts both. A genome or spec may use either form; do not translate a heading already in a file just to match the canonical name.
 
 | Canonical English | Chinese alias | Where |
 |---|---|---|

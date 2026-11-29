@@ -95,7 +95,7 @@
 | 唯一源头 | `<prefix>-looper-milestone/references/<prefix>.genome.md`（尚未改名的实例仍可能叫 `terms.md`） |
 | 规则全文 | `skills/neuron-looper-core/references/term-pointers.md` |
 | 语言与别名 | `skills/neuron-looper-core/references/language.md` |
-| 闸门脚本 | `skills/neuron-looper-core/scripts/term-gate.sh` |
+| 闸门脚本 | `skills/neuron-looper-core/scripts/term-gate.py` |
 | 空表从哪来 | `initialize` 生成实例时拷入 `references/skeleton/genome.md`。根词一条条问你，点头才有第一行 |
 
 进表之后冻结，别处只引用、不许另写一套：
@@ -106,7 +106,7 @@
 
 改口径要在**同一趟**里收干净：改基因表、改 spec 目录里所有还在用旧说法的文件（在办的重写；已收口或整份被取代的，重写或打一行 `superseded → …` 标）、改项目指定的钉死规则文件（如果有）、改 README 里讲它的那一节。落地的人负责收干净，对面只核对（评审不得代改 spec 来勾这项）。切片出口的 `supersede✓` 表示旧说法未收口的命中数是 0。被改词条的下游先标 `待复核`（`reconfirm`），直到你再确认。
 
-`term-gate.sh` 在讨论面板、开干和评审闸门时运行。Spec 里再写一遍定义而不引用名字，闸门就失败。记录里的 `term-gate: PASS` 到后面的闸门要再核一遍，不能沿用上次的结果。无头定时巡检不扫描、也不问词条。词条改动当场收干净，不走经验、架构笔记和 README 历史那种「每片先记一行、里程碑再合并」的文档节奏。
+`term-gate.py` 在讨论面板、开干和评审闸门时运行。Spec 里再写一遍定义而不引用名字，闸门就失败。记录里的 `term-gate: PASS` 到后面的闸门要再核一遍，不能沿用上次的结果。无头定时巡检不扫描、也不问词条。词条改动当场收干净，不走经验、架构笔记和 README 历史那种「每片先记一行、里程碑再合并」的文档节奏。
 
 ## 一轮完整流程
 
@@ -314,7 +314,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 skill 文件正文、触发词、引用裁决一律英文（对模型更稳，也便于外传）；中文只出现在写进 spec / 笔记 / README / 工单再被 grep 回来的**产物模板**里（如 `🏗 奠基记录` 行、spec 状态词）。
 
-问句、选项、新写的 spec 和文档、以及回复，跟**你当前使用的语言**走。已经存在的项目文件保持原来的语言，不会为了迁就后一轮对话而去改写。固定标题（「术语与口径」/ `Terms & definitions`，「候选与不收」/ `Candidates & rejected`，以及基因表里其他标题）和你随手打的选项（`收` / `accept`，`改` / `edit`，`不收` / `reject`，`以后再问` / `later`，`【自动档】` / `[auto]`，`【手动档】` / `[manual]`）彼此等效。`term-gate.sh` 两种写法都认。完整对照表在 `skills/neuron-looper-core/references/language.md`。
+问句、选项、新写的 spec 和文档、以及回复，跟**你当前使用的语言**走。已经存在的项目文件保持原来的语言，不会为了迁就后一轮对话而去改写。固定标题（「术语与口径」/ `Terms & definitions`，「候选与不收」/ `Candidates & rejected`，以及基因表里其他标题）和你随手打的选项（`收` / `accept`，`改` / `edit`，`不收` / `reject`，`以后再问` / `later`，`【自动档】` / `[auto]`，`【手动档】` / `[manual]`）彼此等效。`term-gate.py` 两种写法都认。完整对照表在 `skills/neuron-looper-core/references/language.md`。
 
 运行时对用户的输出默认仍跟 `AGENTS.md` 走；若本轮对话明显是另一种语言，就跟本轮走。
 

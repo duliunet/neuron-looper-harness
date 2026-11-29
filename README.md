@@ -95,7 +95,7 @@ The table is the project's **genome**. It outlives every spec.
 | Source of truth | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback for instances not yet renamed: `terms.md`) |
 | Rules | `skills/neuron-looper-core/references/term-pointers.md` |
 | Language and aliases | `skills/neuron-looper-core/references/language.md` |
-| Gate script | `skills/neuron-looper-core/scripts/term-gate.sh` |
+| Gate script | `skills/neuron-looper-core/scripts/term-gate.py` |
 | Empty table | `neuron-looper-initialize` copies `references/skeleton/genome.md` when it generates an instance. Root terms are asked one at a time; the first row appears only after a yes. |
 
 Once a term is accepted, it is frozen. Everything else points at it instead of writing a second definition:
@@ -106,7 +106,7 @@ Once a term is accepted, it is frozen. Everything else points at it instead of w
 
 A wording change is cleaned up in a **single pass**: the genome row, every spec in the spec directory that still states the old wording (rewrite an active spec; rewrite a closed or wholly replaced spec, or give it a one-line `superseded → …` banner), the project's locked-rules file when one is named, and the README section. Whoever lands the change does the cleanup; the other side only verifies (a reviewer never edits specs to close this item). At slice exit, `supersede✓` means the count of leftover old wording is 0. After a row changes, every descendant is marked `reconfirm` (`待复核`) until the user reconfirms it.
 
-`term-gate.sh` runs at the discussion panel, at the start of construction, and at review gates. Redefining a term in a spec, instead of citing its name, fails the gate. A recorded `term-gate: PASS` is checked again at later gates, not trusted from last time. Headless timer ticks never scan and never ask about terms. Term changes are cleaned up in the same slice; they do not wait for the documentation cadence used for experience notes, architecture notes, and README history.
+`term-gate.py` runs at the discussion panel, at the start of construction, and at review gates. Redefining a term in a spec, instead of citing its name, fails the gate. A recorded `term-gate: PASS` is checked again at later gates, not trusted from last time. Headless timer ticks never scan and never ask about terms. Term changes are cleaned up in the same slice; they do not wait for the documentation cadence used for experience notes, architecture notes, and README history.
 
 ## The development pipeline
 
@@ -312,7 +312,7 @@ Generic skills contain no deployment facts. Project facts live under that projec
 
 Skill bodies, trigger words, and cited rulings are English (more stable for the model, and easier to share). Chinese appears only in **product templates** that are later grepped back from a spec, a note, a README, or a ticket (status words, record lines such as `🏗 奠基记录`).
 
-Questions, option lists, new specs, new docs and replies follow the **user's current language**. Existing project files keep the language they were written in; they are not rewritten to match a later turn. Fixed headings (`Terms & definitions` / `术语与口径`, `Candidates & rejected` / `候选与不收`, and the other genome headings) and the picks you type (`accept` / `收`, `edit` / `改`, `reject` / `不收`, `later` / `以后再问`, `[auto]` / `【自动档】`, `[manual]` / `【手动档】`) are aliases of each other. `term-gate.sh` accepts both forms. The full table is `skills/neuron-looper-core/references/language.md`.
+Questions, option lists, new specs, new docs and replies follow the **user's current language**. Existing project files keep the language they were written in; they are not rewritten to match a later turn. Fixed headings (`Terms & definitions` / `术语与口径`, `Candidates & rejected` / `候选与不收`, and the other genome headings) and the picks you type (`accept` / `收`, `edit` / `改`, `reject` / `不收`, `later` / `以后再问`, `[auto]` / `【自动档】`, `[manual]` / `【手动档】`) are aliases of each other. `term-gate.py` accepts both forms. The full table is `skills/neuron-looper-core/references/language.md`.
 
 Runtime output still follows `AGENTS.md` when that file sets a language, unless the current turn is clearly in another language.
 

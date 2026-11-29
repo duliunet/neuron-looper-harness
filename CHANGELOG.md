@@ -5,6 +5,7 @@
 - Removed the OpenCode installer script; the goal-cron plugin (now 1.6.0) is installed by hand with the copy steps in `skills/neuron-looper-harness/assets/goal-cron/README.md`.
 - Removed the plugin's slice-exit gate hook (`slice-check.js`): the gate script it called is not part of this repository. The slice-exit checklist in the skills is the rule.
 - Replaced the family lint, git sweep, git facts, MR opener and machine probe scripts with written checklists and plain git commands (`initialize/references/checklist.md` § Family hygiene, `harness/references/git-report.md` §4, `gitlab/references/writeback-playbook.md` ⑥, `initialize/references/toolchain-probes.md` §3).
+- The term table checker is now `skills/neuron-looper-core/scripts/term-gate.py` (Python 3.8+ standard library, any OS), with the same checks, messages and exit codes as the old shell version. One fix: former names separated by `；` are split on that character only (the shell version could split inside other Chinese characters and miss a collision).
 - Moved the OpenCode session audit and the v70→v71 migration aid out of this repository (use the v1.0 release for a v70-or-older instance).
 
 ## v1.0 — first public release
