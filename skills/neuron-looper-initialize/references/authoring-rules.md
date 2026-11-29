@@ -24,7 +24,7 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 >    incident narratives. State the mechanism; the incident that taught it goes to the instance's case law.
 > 3. **No dates, commits or verdict figures** — no `(YYYY-MM-DD)` stamps, hashes, counts or measured
 >    numbers as evidence. A rule's **Why** is a generic one-liner; its history goes to `CHANGELOG.md` /
->    `references/versions.md`; its dated, numbered evidence goes to the instance.
+>    `archive/versions.md`; its dated, numbered evidence goes to the instance.
 > 4. **Self-check before commit**: grep the touched skill for `20\d\d-\d\d-\d\d`, 8+ hex hashes, CJK
 >    outside backticked templates, and project vocabulary; every hit is fixed or is a template token.
 > 5. **Project facts ride in `<system>.local.md`, never in a tracked file**: a reference that names a

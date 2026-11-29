@@ -193,9 +193,9 @@ rule all live in that skill. The issue is a *requirement statement*, never a fac
 about the code: everything it asserts about current behavior is re-verified under
 discipline 1 before the slice is fixed.
 
-**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result → stop at the end of round seven, write a blocker card (symptom · excluded · evidence · fork · 2–3 options with cost and recommendation) into `⏳`, and ask the user; never start round eight. A round = one hypothesis + one measurement + one conclusion; re-testing with different parameters is a new round. A root-cause pivot (the claimed mechanism or fix layer changes) counts as a round; the 3rd pivot on the same symptom forces the blocker card at once. An unreproduced root cause or a 2nd pivot makes the next slice a discriminating control-group experiment (`neuron-looper-testify/references/discriminating-experiment.md`). Full text: `references/disciplines.md` of the milestone.
+**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result, or the 3rd root-cause pivot → blocker card into `⏳`, ask the user, never round eight. Full text (rounds, pivots, card): `references/disciplines.md` § Diagnosis cap.
 
-**Status flow at every exit** (design / build / test / deployment, and whenever the user asks "where are we"): open the report with `neuron-looper-harness/references/status-report.md` — state line → table of what stayed untouched → the milestone's numbered checklist (`✓` with one number measured this turn, `□` pending, `←` on the next step and on anything that interrupts something live). The detailed report follows it. Block ④ is the 3-level workspace git sweep (`neuron-looper-harness/references/git-report.md`): scan root · depth · branch · HEAD · uncommitted · unpushed; all clean still reports the repository count.
+**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep — full paragraph in `references/gates-detail.md` (Status flow at every exit).
 
 ## Goal-anchored construction (v33)
 

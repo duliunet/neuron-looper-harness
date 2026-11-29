@@ -7,8 +7,8 @@ description: "Goal-driven orchestration: goal card, ground, court, route by work
 
 Purpose: the orchestration entry of the neuron-looper family — goal card, grounding, court ruling, routing by kind, verification against done-criteria, closing record. Every `<prefix>-looper-milestone` ★EXPLICIT INVOKE★s it as construction Stage 3. Invoke = Stage 0.
 
-**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. The one-line iron rules below bind from turn one (`references/iron-rules.md` by heading only when a scope is unclear); other files only when their read-table row fires.
-**Small-change lane.** One grep / Read answers it → answer, no stages. Clear one-file edit, no new mechanism or contract, outside the framework base → `references/work-kinds.md` §2b, `change_tier: tweak`.
+**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. The one-line iron rules below bind from turn one; other files only when their read-table row fires.
+**Small-change lane.** One grep / Read answers it → answer, no stages (courts only after Gate 1 rules one). Clear one-file edit, no new mechanism or contract, outside the framework base → `references/work-kinds.md` §2b, `change_tier: tweak`.
 **Lite entry** — any one holds: the instance marks a local model · more than ~10 diagnosis / log-reading rounds this session · entered with a handoff card · a one-file small edit → `references/checklist-lite.md` is the whole entry.
 
 | Stage | Do | Read |
@@ -19,19 +19,17 @@ Purpose: the orchestration entry of the neuron-looper family — goal card, grou
 | close | verify done-criteria → `▶ 结论记录` → status flow + git sweep | `references/work-kinds.md` §3 · `references/status-report.md` |
 
 Fatal rules: ① Slice exit — smoke + build/deploy green → next action is the slice-exit checklist (`references/status-report.md` §3) verbatim; missing item = "缺 X，正在补". ② Gates are artifacts — no advance without the stage's `json` card in the spec; "go ahead" fixes scope, never waives a record; each S<n>'s first tool call writes its `gate1`/`gate2` cards + 状态头 当前切片, `no_power` adds a `⏳` row, close = `▶ 结论记录` + 状态头 off 施工中, spec + `.active-spec` committed at every slice exit; whoever lands a wording change cleans up the old wording in the same slice; the other side only verifies. ③ Every repository edit invokes `neuron-looper-engineering` first. ④ Two sources contradicting on a checkable fact freeze the pipeline → Contradiction Interrupt. ⑤ Seven-round diagnosis cap → blocker card, ask. ⑦ No construction before core ⑦ (`plan-confirm`). ⑥ Version `A.B.C.D` per core ⑥: fix → C+1; major → B+1, C=0; A user-only; D = commit count; once per change.
-Record headings (rule; self-checked by reading): a slice record opens with `## S<n> … 记录` (token S<n> / 切片 / slice + 记录 / 汇报 / 收口 / record / report) holding real content — template `references/gate-contracts.md` § Slice record heading.
+Record headings: a slice record opens with `## S<n> … 记录` holding real content (accepted tokens: `references/gate-contracts.md` § Slice record heading).
 Rest: see the read table below — on entering a row, the next tool call is a `Read` of that file. Full text of every section: `references/orchestration.md` (heading first).
 
-## Iron rules (one-line form; full text `references/orchestration.md` § Iron rules and `references/iron-rules.md`; the fatal rules above are not repeated here)
+## Iron rules (one-line form; full text `references/orchestration.md` § Iron rules, `references/iron-rules.md`)
 
-- **Read budget** — courts only after Gate 1 ruled one.
 - **Subagents are unrestricted** — spawn them for any work (verification, implementation, research, review) whenever they help.
-- **Independent review + evolution** — code / scripts / config changes close on an independent reviewer (a review subagent or `neuron-looper-crew/references/crosscheck.md`); the review brief names **performance and elegance** by name alongside correctness and races (`neuron-looper-engineering/references/review-brief.md`); elegance covers surgical-vs-rewrite and framework-reuse-vs-reinvent; the artifact carries the five dimension lines — a bar-count-only review is `review✗` and blocks commit/SHIP; a resume or re-review call names the same agent type as the original spawn; a core back-end algorithm change gets one **fresh-session** review (new spawn, neutral brief, before push), then the main thread confirms each finding and closes — no third reviewer round (`neuron-looper-engineering/references/review-brief.md` § Fresh-session final review); the brief is `review-brief.md` filled, never narrowed; an interrupted review is re-dispatched, never skipped; after the report the model asks the user before acting on findings.
-- **Surgical edit + framework reuse** — in engineering construction, prefer the smallest edit that lands the slice and reuse framework / substrate capabilities before inventing parallels; **no new core-framework method without user review** — adding an exported or cross-file function / method, or changing a signature, in the framework base (the layers the owning milestone names) waits for the user's explicit approval; a same-file private helper goes in the new-code table and is reviewed at delivery; never hide a helper in a closure (guard rails inside existing functions — log anchors, asserts, watchdog checks — excepted) (full text in `references/iron-rules.md`).
-- **Gear mode** — 【自动档】= minimal chat ask, run harness by spec order, one closing report; 【手动档】or unset = brainstorm完善 + per-slice summary/ask (default). Full text `references/gear-mode.md`.
+- **Independent review + evolution** — code / scripts / config changes close on an independent reviewer; the brief (`neuron-looper-engineering/references/review-brief.md`, filled, never narrowed) names **performance and elegance** beside correctness and races; a bar-count-only review is `review✗` and blocks commit/SHIP; an interrupted review is re-dispatched, never skipped; a core back-end algorithm change gets one fresh-session review; ask the user before acting on findings.
+- **Surgical edit + framework reuse** — smallest edit that lands the slice; reuse framework / substrate before inventing; **no new exported or cross-file method, or signature change, in the framework base without the user's explicit approval**.
+- **Gear mode** — as in the description; unset = 【手动档】 (`references/gear-mode.md`).
 - **Batch regression ledger** — human/device-only checks dual-write to `docs/<prefix>/👀-batch-regression.md` and unify after package delivery (`references/batch-regression.md`).
-- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (oversize / always-large → `MANIFEST.md` + gitignore, default `evidence_max_mb=5`), scratch `$HOME/tmp/<purpose>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
-- **Cheap questions get no pipeline** — one grep / one Read settles a question → answer directly.
+- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (oversize → `MANIFEST.md` + gitignore), scratch `$HOME/tmp/<purpose>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
 - **External facts are researched, labeled and time-boxed** — local code stays the source of truth.
 - **Ground before you rule** — no restatement, Motion or convene ruling from impressions.
 - **Standing user decisions are ground** — read the spec's standing-decisions section first.
@@ -40,7 +38,7 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 - **Close on automated smoke** — every agent-runnable check green → `已收口`; human-only checks become a `👀 人工复看` line **and** a ledger append (`references/batch-regression.md`), never a waiting state.
 - **Verdict = dismissal** — subagents retire.
 - **No ground truth, no Verification court** — taste disputes go to the Design court.
-- **Session handoff is a handoff, not an ending** — a deployment, a "wrap up / stop here", or a decision to open a new session because the context is long: … A settled diagnosis hands off to a fresh construction session via a handoff card (`references/doc-cadence.md` §2b).
+- **Session handoff is a handoff, not an ending** — deployment, "wrap up / stop here", a new session, or a settled diagnosis → handoff card (`references/doc-cadence.md` §2b).
 - **Wrap-up ≠ close ≠ archive** — "wrap up" defaults to consolidate + handoff and leaves the spec in flight.
 - **Workspace git sweep at every exit** — a discussion-lane exit (start building / shelve) and a harness exit (Gate 2 handoff / Verdict-only stop / …
 - **Process narration — the user only sees your text** — reasoning and tool calls are invisible.
@@ -56,9 +54,9 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 |---|---|
 | `references/working-aloud.md` | first user-facing turn · entering build or test · before any recap, correction or decision panel |
 | `references/gate-contracts.md` (+ `references/error-classes.md` when a gate script fails) | writing or advancing a stage card (goal / Gate 1 / plan-confirm / Gate 2 / record) · writing a slice record |
-| `references/work-kinds.md` | Stage 0 goal card · Gate 2 routes a non-code slice · a task closes · code fast lane / clear edit (§2b; do **not** preload courts / full bg-memory / initialize / whole milestone skill) |
+| `references/work-kinds.md` | Stage 0 goal card · Gate 2 routes a non-code slice · a task closes · code fast lane / clear edit (§2b; no preload of courts / bg-memory / initialize / milestone skill) |
 | `references/gate2-handoff.md` | Gate 2 (both branches; invoked by a milestone) · fast lane (Thin path) · engineering returns green / before milestone Gate 2 testify (§ Engineering → testify handoff) |
-| `references/read-budget.md` | harness entry (first tool call) · before reading a milestone reference file (§5: heading first, that section only; skip the entry pack when already injected; once per session) · any non-fast path before reading courts / case law / initialize / a milestone skill (per-stage budget) |
+| `references/read-budget.md` | harness entry (first tool call) · before a milestone reference file (§5) · a non-fast path before courts / case law / initialize / a milestone skill |
 | `references/wording.md` | before writing or compressing any spec · before a closing record |
 | `references/discussion-protocol.md` | any discussion turn (court close, Gate questions, brainstorm) · a sign-off card |
 | `references/gear-mode.md` | user names 【自动档】/【手动档】 · harness / milestone entry before Gate 0 or the first question panel · standing-decisions lacks a `节奏` line |
@@ -73,9 +71,7 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 | `references/web-research.md` | a load-bearing fact lives outside the repo (upstream API/version, platform behaviour, known bug, standard, prior art) |
 | `references/breakthrough.md` | same blocker 2–3 rounds without a verdict · stable red while local code looks right · verdict rests on a self-written parser or validator |
 | `references/iron-rules.md` (§ Situational iron rules first) | a rule's scope is unclear · editing this skill · rotating a subagent · archiving evidence · `/tmp` scratch · same blocker 2–3 rounds · a background job or subagent is running · a `[checkpoint N]` injection · right after a compaction |
-| `references/doc-cadence.md` | slice-end capture, consolidation, delta grounding · §2b: the user initiates a deployment, says "wrap up" / "stop here", or announces a new session · a diagnosis is settled and construction is next · §2c: a package, build or release was actually delivered (includes batch-regression pass) |
+| `references/doc-cadence.md` | slice-end capture, consolidation, delta grounding · §2b: deployment, "wrap up" / "stop here", a new session, or a settled diagnosis before construction · §2c: a package, build or release actually delivered |
 | `references/orchestration.md` (that heading only) | entry contract · trigger semantics · deliverable contract · recovery · any iron rule / stage in full |
 | `neuron-looper-debug/SKILL.md` | diagnosis or verification needs an existing remote node, terminal or desktop |
-| Read `neuron-looper-core/references/diagram.md` | explaining a call chain / root cause / design fork / UI change (draw first, then two lines) |
-
-Working Aloud (ten moves + diagram): `references/working-aloud.md`. Stages in full: `references/orchestration.md` § Stages (grep its headings; that section only).
+| `neuron-looper-core/references/diagram.md` | explaining a call chain / root cause / design fork / UI change (draw first, then two lines) |

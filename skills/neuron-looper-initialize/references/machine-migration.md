@@ -149,7 +149,7 @@ Lock         | spec-lock=<available|missing> | <claimed spec or none>
 ### ⑥ Upgrade the instances
 
 Run this skill's upgrade mode for every prefix in use, auditing only the deltas newer than each
-instance's stamp (`references/versions.md`). Skeleton in, flesh untouched; sibling brainstorm and
+instance's stamp (`archive/versions.md`). Skeleton in, flesh untouched; sibling brainstorm and
 testcase upgrade in the same pass.
 
 ## 4. Green means

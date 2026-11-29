@@ -1,6 +1,6 @@
 # §3 Post-generation checklist (current: v71)
 
-> The generator's own gate for thin instances. The v27–v70 per-item list is frozen in `references/checklist-legacy.md`.
+> The generator's own gate for thin instances. The v27–v70 per-item list is frozen in `archive/checklist-legacy.md`.
 
 - [ ] `neuron-looper-core` and `neuron-looper-brainstorm` exist in the skills root (absent → install them first; never inline their rules)
 - [ ] `<prefix>-looper-milestone/SKILL.md` ≤ 60 lines / 1.2k tok; first 15 lines: purpose · routing table · core pointer · "core missing or older than `core_min` → stop" · "rest: see the read table"

@@ -10,6 +10,7 @@
 - `scripts/test-all.sh` is replaced by `scripts/test-all.py` (goal-cron `node --test`, `term-gate.test.py`, `spec-lock.test.py`). Scripts are optional helpers, not requirements: when the environment cannot run one, the agent skips it and walks the written checklist (`core/references/term-pointers.md`, `initialize/references/checklist.md`, `initialize/references/toolchain-probes.md`); `test-all.py` skips a suite whose interpreter is missing. The README lists no script prerequisites.
 - Moved the OpenCode session audit and the v70→v71 migration aid out of this repository (use the v1.0 release for a v70-or-older instance).
 - Pre-push cleanup: removed the unused Remotion frames and their source (`docs/looper-flow-*.png`, `docs/diagrams/`); the plugin resolves the home directory on Windows (`USERPROFILE` / `os.homedir()`) and declares its license; Linux-only checks (`findmnt`, systemd timers) are marked with macOS / Windows equivalents; a script error is "cannot run" (do the step by hand), never a PASS or FAIL; the Chinese template headings matched by the hook are declared machine keys (`core/references/language.md`); the wireframe template uses neutral English labels.
+- Slimmer entry paths: the harness first screen, the milestone skeleton and `core/references/term-pointers.md` (lean form + `term-pointers-detail.md`) are back within their budgets; duplicated rule paragraphs keep one home; `initialize` moves its frozen version table and legacy checklist to `archive/`; two README sections are shorter in both languages.
 
 ## v1.0 — first public release
 

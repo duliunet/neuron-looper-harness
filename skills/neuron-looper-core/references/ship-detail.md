@@ -134,4 +134,4 @@ When the optional advisory spec lock is in use, every boundary above also releas
 hides the spec from the next session's entry pack. An abnormal end is covered by the TTL and
 `gc`; never delete another session's lock by hand.
 
-**Status flow at every exit** (design / build / test / deployment, and whenever the user asks "where are we"): open the report with `neuron-looper-harness/references/status-report.md` — state line → table of what stayed untouched → the milestone's numbered checklist (`✓` with one number measured this turn, `□` pending, `←` on the next step and on anything that interrupts something live). The detailed report follows it. Block ④ is the 3-level workspace git sweep (`neuron-looper-harness/references/git-report.md`): scan root · depth · branch · HEAD · uncommitted · unpushed; all clean still reports the repository count.
+**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep — full paragraph in `references/gates-detail.md` (Status flow at every exit).

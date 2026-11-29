@@ -1,7 +1,6 @@
 # Read budget (context trimming, layer 3)
 
-> neuron-looper-harness reference. **Read when**: every harness entry (first tool call); then any path that is not a fast lane (full grounding, discussion lane, Gate 1 / Gate 2, close, entry pack / anchor recovery), or before reading anything outside this skill's own references.
-> Lean form, same § numbers as `references/read-budget-detail.md` (tables, reasons, lint and budget-mode detail). **Read the detail § when** a source is not in the tables below, a whole-file read seems needed, or you are changing the lint or a budget.
+> **Read when**: every harness entry (first tool call); any non-fast path; before reading outside this skill. Lean form of `references/read-budget-detail.md` (same §); read the detail § when a source is not listed, a whole-file read seems needed, or a lint / budget changes.
 
 Fast lanes already say what not to load (`work-kinds.md` §2a / §2b); slow paths fill context "just in case" — avoid it.
 
@@ -29,7 +28,7 @@ Heading or symbol first (`grep -n '^#'`, then offset / limit); a whole-file read
 
 ## 4. Skill loading
 
-One `Skill(...)` load per session; after compaction grep the skill's headings and read the needed section, never re-`Skill()`. Subagents load a skill at most once. Re-audit by counting Skill reloads in the session log.
+One `Skill(...)` load per session; after compaction grep the skill's headings and read the needed section, never re-`Skill()`. Subagents load a skill at most once (re-audit: detail §4).
 
 ## 5. Milestone reference files
 
@@ -37,4 +36,4 @@ Budget by section: heading first, the current stage's section only; entry pack a
 
 ## 6. Lint
 
-Self-check when editing a skill: every line telling the reader to read / load / reload a heavy source names a trigger or limit on the same line, and the close stage reads the entry pack only by heading `grep`. Budgets — resident paths (bare ≤3.5k · disc ≤8k · build ≤12k) and per-stage peaks (≤18k) — are measured by hand (`wc -c` ÷ 4 ≈ tokens). Detail → detail §6.
+Editing a skill: every read / load line names its trigger or limit; budgets (bare ≤3.5k · disc ≤8k · build ≤12k · stage peak ≤18k, `wc -c` ÷ 4) are in detail §6.

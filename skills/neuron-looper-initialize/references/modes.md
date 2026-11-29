@@ -14,7 +14,7 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 
 **The advisory spec lock (v61, optional) is part of this contract when a workspace uses it.** It is deliberately harness-independent — a CLI plus one JSON file per spec, carrying owner · timestamps · pid · host, with `acquire` / `release` / `heartbeat` / `status` / `gc` and `--force` — so a harness that cannot host a per-turn hook still gets the same claim discipline. The OpenCode entry pack reads it and renews / releases its own session's claim, never creating one; the milestone's spec-control and ship references own the acquire and release procedure. Changing either side without the other in the same pass leaves a stale contract, exactly like a plugin change without a versions row.
 
-**Plugin upgrades are contract changes.** The per-turn hook plugin and this skill's hook contract are versioned together. Any plugin change that alters the injected pack, the prefix/domain resolution, the injection channel, the checkpoint cadence or scope, the adapter config, the installer or the probe must land in the same pass with: `references/harness-hooks.md` updated (including the resolution order and the rule that an injected entry-pack message never counts as a domain mention), a `references/versions.md` row plus a skeleton stamp bump, the `references/checklist.md` audit row, the install/probe docs when they change, and the plugin's own test suite green. A plugin upgrade without the skill sync — or a hook-contract change without the plugin change — is incomplete; the next generation would encode a stale contract.
+**Plugin upgrades are contract changes.** The per-turn hook plugin and this skill's hook contract are versioned together. Any plugin change that alters the injected pack, the prefix/domain resolution, the injection channel, the checkpoint cadence or scope, the adapter config, the installer or the probe must land in the same pass with: `references/harness-hooks.md` updated (including the resolution order and the rule that an injected entry-pack message never counts as a domain mention), a `archive/versions.md` row plus a skeleton stamp bump, the `references/checklist.md` audit row, the install/probe docs when they change, and the plugin's own test suite green. A plugin upgrade without the skill sync — or a hook-contract change without the plugin change — is incomplete; the next generation would encode a stale contract.
 
 ## 2c. Shared generic components (never generated per prefix)
 
@@ -72,7 +72,7 @@ Upgrade instead:
 
 1. **Read the stamp.** No stamp = pre-stamp era; audit against the full §3 (`references/checklist.md`)
    checklist. A stamp older than the current version = audit only the deltas
-   listed in `references/versions.md`.
+   listed in `archive/versions.md`.
 2. **Report the gap list to the user before editing** (which skeleton items are
    missing, where they will be inserted). Then retrofit.
 
@@ -93,7 +93,7 @@ Upgrade instead:
 5. **Sibling instances in the same pass.** A milestone, its `<prefix>-brainstorm` and its
    `<prefix>-testcase` upgrade together — never restamp one and leave the others. The brainstorm's stamp is the highest `骨架 vNN` token in its section
    headings (none = audit every brainstorm row); the deltas to apply are the brainstorm table in
-   `references/versions.md`, copied from `neuron-looper-brainstorm` (the source of truth for generic brainstorm
+   `archive/versions.md`, copied from `neuron-looper-brainstorm` (the source of truth for generic brainstorm
    sections) with domain coordinates kept. Every retrofitted section heading carries `(骨架 vNN)`, which is
    what makes the next upgrade's stamp readable. The testcase instance has no stamp of its own:
    audit it against `references/skeleton/testcase.md` — every coordinate present and true, no
@@ -164,4 +164,4 @@ Upgrade instead:
     Existing IDs, names, definitions and case-law / history-notes stay byte-identical (`sha256sum` before / after).
     Verify `python3 neuron-looper-core/scripts/term-gate.py` on the new path ends `PASS` (cannot run → the same by-hand walk; warnings allowed in `宽限`). No `core_min` bump.
 
-**Current version: v77** (the `(vNN)` in the `neuron-looper-core` title). `references/versions.md` is frozen after v76's row: generic changes from now on go into `neuron-looper-core/CHANGELOG.md` and need no instance upgrade; an instance changes only for project facts or a `core_min` bump. A v70-or-older instance is migrated, not patched: use `references/migrate-v71.md` from the v1.0 release (this edition no longer ships it), then upgrade here.
+**Current version: v77** (the `(vNN)` in the `neuron-looper-core` title). `archive/versions.md` is frozen after v76's row: generic changes from now on go into `neuron-looper-core/CHANGELOG.md` and need no instance upgrade; an instance changes only for project facts or a `core_min` bump. A v70-or-older instance is migrated, not patched: use `references/migrate-v71.md` from the v1.0 release (this edition no longer ships it), then upgrade here.

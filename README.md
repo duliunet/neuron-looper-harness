@@ -100,15 +100,13 @@ The table is the project's **genome**. It outlives every spec.
 | Gate script | `skills/neuron-looper-core/scripts/term-gate.py` |
 | Empty table | `neuron-looper-initialize` copies `references/skeleton/genome.md` when it generates an instance. Root terms are asked one at a time; the first row appears only after a yes. |
 
-Once a term is accepted, it is frozen. Everything else points at it instead of writing a second definition:
+Once a term is accepted, it is frozen and everything else points at it:
 
-- A spec copies the rows it uses, **verbatim**, into its `Terms & definitions` section (`术语与口径`) for the columns `ID · Term · Definition · Decision method · Thresholds · Source · Status`. The body of the spec may cite those terms by name or by ID (a spec is written by agents for agents), with a `Basis:` (`依据：`) line on a section and a `Basis terms` (`依据术语`) column on the plan table.
-- Anything said to the user (chat, status reports, questions, summaries, review reports) uses the plain name plus a short plain explanation — never a bare ID, and never a name followed by an ID in parentheses.
-- IDs are the internal index: the genome, specs, code comments `see Txx` at the definition site and at any inline re-implementation, and a commit trailer `Terms: T03,T05` for tooling.
+- A spec copies the rows it uses **verbatim** into `Terms & definitions` (`术语与口径`); its body cites them by name or ID, with a `Basis:` (`依据：`) line per section and a `Basis terms` (`依据术语`) plan column.
+- The user only sees plain names with a short explanation, never a bare ID; IDs stay in the genome, specs, `see Txx` code comments and the `Terms: T03,T05` commit trailer.
+- A wording change is cleaned up in **one pass** by whoever lands it: the genome, every spec still using the old wording, the locked-rules file when named, and the README. Descendants become `reconfirm` (`待复核`) until the user confirms; `supersede✓` at slice exit means zero leftovers.
 
-A wording change is cleaned up in a **single pass**: the genome row, every spec in the spec directory that still states the old wording (rewrite an active spec; rewrite a closed or wholly replaced spec, or give it a one-line `superseded → …` banner), the project's locked-rules file when one is named, and the README section. Whoever lands the change does the cleanup; the other side only verifies (a reviewer never edits specs to close this item). At slice exit, `supersede✓` means the count of leftover old wording is 0. After a row changes, every descendant is marked `reconfirm` (`待复核`) until the user reconfirms it.
-
-`term-gate.py` runs at the discussion panel, at the start of construction, and at review gates. Redefining a term in a spec, instead of citing its name, fails the gate. A recorded `term-gate: PASS` is checked again at later gates, not trusted from last time. Headless timer ticks never scan and never ask about terms. Term changes are cleaned up in the same slice; they do not wait for the documentation cadence used for experience notes, architecture notes, and README history.
+`term-gate.py` runs at the discussion panel, the start of construction and review gates. Redefining a term instead of citing it fails; a recorded PASS is re-checked at later gates. Headless timer ticks never scan or ask.
 
 ## The development pipeline
 
@@ -121,16 +119,16 @@ The genome constrains wording throughout. The loop itself, once a project instan
   </picture>
 </p>
 
-1. **Goal card** — every invoke starts here. Write `目标 · 完成标准 · 类型 · 不做` in the working spec before any construction gate.
-2. **Brainstorm** — Gate 0 of the discussion lane: should we change this, and what? Six questions, a veto trial, and an output contract. No code.
-3. **Spec** — the thin slice spec, including a verbatim `Terms & definitions` table for the terms it uses.
-4. **Test** — engineering writes or runs tests first; at milestone Gate 2, `testify` sizes verification to risk and writes a test-plan card, then the project's smoke skill runs.
-5. **Implement** — surgical edits, reuse before inventing. Every repository change goes through `neuron-looper-engineering`.
-6. **Independent review** — after the code is written, never during term admission. A separate session reviews the diff; the main thread asks the user before acting on findings.
-7. **Commit / SHIP** — green tests, the slice-exit checklist, and a `Terms:` trailer when the change cites genome rows. Push is a later, explicit step.
-8. **Distill** — write back lessons that can be restated as rules; case law that still names an incident stays in the project instance.
+1. **Goal card** — `目标 · 完成标准 · 类型 · 不做` in the working spec before any construction gate.
+2. **Brainstorm** — discussion Gate 0: six questions, a veto trial, an output contract; no code.
+3. **Spec** — a thin slice spec with its verbatim terms table.
+4. **Test** — tests first; at milestone Gate 2 `testify` sizes verification to risk, then the project's smoke skill runs.
+5. **Implement** — surgical edits, reuse first, always through `neuron-looper-engineering`.
+6. **Independent review** — a separate session reviews the diff; the main thread asks you before acting on findings.
+7. **Commit / SHIP** — green tests, the slice-exit checklist, a `Terms:` trailer; push is a later, explicit step.
+8. **Distill** — lessons restated as rules go back to the generic skills; incident-specific case law stays in the instance.
 
-On a live project the entry point is the generated `<prefix>-looper-milestone`. It routes each turn onto the manage, discuss, or build lane and runs the four gates. Typical construction: harness writes the goal card and scans earlier conclusion records → `bg-memory` rebuilds the panorama → you confirm the restatement and whether a review court is needed → `engineering` (test → change → independent review → SHIP) reaches green (milestone Gate 1) → Gate 2 `testify` + smoke → Gate 3 → write-back.
+On a live project the entry point is the generated `<prefix>-looper-milestone`: it routes each turn to the manage, discuss or build lane and runs the four gates (build: goal card → `bg-memory` panorama → you confirm the restatement → `engineering` to green, Gate 1 → Gate 2 `testify` + smoke → Gate 3 → write-back).
 
 People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
 
