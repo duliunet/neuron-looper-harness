@@ -12,8 +12,8 @@ The note's sole job: preserve the "why", and the judgment behind "how far it
 got", so that future-you (or a teammate) never has to re-derive the design intent
 from scratch.
 
-The template body below is written in Simplified Chinese — it is the shape the user's actual
-notes take, and the notes themselves stay Chinese.
+The template headings below are machine keys and stay verbatim (`neuron-looper-core/references/language.md`
+§ Machine keys); the note content follows the user's current language.
 
 ---
 

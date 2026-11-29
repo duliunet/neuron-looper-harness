@@ -49,7 +49,7 @@ Close with the question panel: gate met and ▶ 开发计划 delivered → 开�
 
 Gate 0 record carries the brainstorm-loaded receipt (the `<prefix>-brainstorm` instance invoked via the Skill tool, which Reads this method itself; one coordinate); a hand-written Gate 0 without it is `brainstorm✗`.
 
-Diagnosis cap: same problem 7 rounds without a result → stop after round 7; blocker card (symptom / excluded / evidence / blocker / 2–3 next steps) into ⏳, then ask. A round = one hypothesis + one measurement + one conclusion; a root-cause pivot counts; 3rd pivot → card at once. Unreproduced cause or 2nd pivot → discriminating experiment (`neuron-looper-testify/references/discriminating-experiment.md` §5d).
+Diagnosis cap: seven rounds without a result or the 3rd root-cause pivot → blocker card into ⏳, then ask; an unreproduced cause or the 2nd pivot → discriminating experiment. Full text: `neuron-looper-core/references/disciplines.md` § Diagnosis cap.
 
 Exit git sweep (开干 or 搁置; not 继续讨论): run the 3-level scan per `neuron-looper-harness/references/git-report.md`; report root / depth / per-repo branch + HEAD + uncommitted + unpushed, even when clean.
 

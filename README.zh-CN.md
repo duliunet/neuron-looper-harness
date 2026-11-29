@@ -95,7 +95,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | 这一步 | 实际规则在哪 |
 |---|---|
 | 唯一源头 | `<prefix>-looper-milestone/references/<prefix>.genome.md`（尚未改名的实例仍可能叫 `terms.md`） |
-| 规则全文 | `skills/neuron-looper-core/references/term-pointers.md` |
+| 规则（全文：`term-pointers-detail.md`） | `skills/neuron-looper-core/references/term-pointers.md` |
 | 语言与别名 | `skills/neuron-looper-core/references/language.md` |
 | 闸门脚本 | `skills/neuron-looper-core/scripts/term-gate.py` |
 | 空表从哪来 | `initialize` 生成实例时拷入 `references/skeleton/genome.md`。根词一条条问你，点头才有第一行 |
@@ -103,7 +103,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 进表之后冻结，别处只引用：
 
 - Spec 把用到的行**整行照抄**进「术语与口径」（`Terms & definitions`）；正文按名字或编号引用，章节写「依据：」（`Basis:`），开发计划有「依据术语」（`Basis terms`）列。
-- 跟用户说话只用普通名字加一句解释，不写光秃秃的编号；编号只留在基因表、spec、代码注释 `see Txx` 和提交尾注 `Terms: T03,T05` 里。
+- 跟用户说话只用普通名字加一句解释，不写光秃秃的编号，也不写「名字 + 括号里的编号」；编号只留在基因表、spec、代码注释 `see Txx` 和提交尾注 `Terms: T03,T05` 里。
 - 改口径由落地的人**同一趟**收干净：基因表、所有还用旧说法的 spec、项目指定的钉死规则文件（如果有）、README。下游先标 `待复核`（`reconfirm`）直到你再确认；切片出口的 `supersede✓` 表示旧说法清零。
 
 `term-gate.py` 在讨论面板、开干和评审闸门时运行。Spec 里重写定义而不引用就失败；记录里的 PASS 到后面的闸门要再核。无头定时巡检不扫描、也不问词条。
@@ -125,7 +125,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 4. **测试** — 先写或先跑测试；里程碑 Gate 2 由 `testify` 按风险定档，再交给项目的冒烟 skill。
 5. **实现** — 外科手术式修改、优先复用，一律走 `neuron-looper-engineering`。
 6. **独立评审** — 先假定一定有 bug，列出最可能藏 bug 的方向问你（按这些审、跳过评审，或自己写）；再由单独的会话审 diff，主线程先问你再动手改。
-7. **提交 / SHIP** — 测试绿、切片出口清单、`Terms:` 尾注；推送是之后单独确认的一步。
+7. **提交 / SHIP** — 测试绿、切片出口清单、引用了基因行时加 `Terms:` 尾注；推送是之后单独确认的一步。
 8. **蒸馏** — 能写成规则的教训回写通用件；点名事故的判例留在项目实例。
 
 落到项目里，入口是生成出来的 `<prefix>-looper-milestone`：它把每轮分到管理、讨论或施工道，并串起四道闸（施工：目标卡 → `bg-memory` 全景 → 你确认需求重述 → `engineering` 跑到全绿，Gate 1 → Gate 2 `testify` + 冒烟 → Gate 3 → 回写）。
@@ -205,7 +205,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
-另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
+另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列的输出语言就跟这条约定走——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
 
 ## 安装
 
@@ -292,7 +292,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 | 「开编队做 #1 #2」 | 执行风格，不是新车道 | 认领不重叠 → 并发起后台分身 → 主线程逐单复核 |
 | 定时巡检 | 管理态（首行 `[manager-tick]`） | 只做分诊 / 派单 / 状态回写，不写产品代码、不调 harness |
 
-施工态里每 30 次工具调用会收到一次 `[checkpoint N]` 自检（目标是否漂 / 是否连撞 / 是否重复动作）——只在显式调用过 milestone 的会话里出现，普通会话不会被打断。
+施工态里每 30 次工具调用会收到一次 `[checkpoint N]` 自检（目标是否漂 / 是否连撞 / 是否重复动作）——需要装可选的每轮插件（`goal-cron` 里的 `checkpoint.js`），且只在显式调用过 milestone 的会话里出现，普通会话不会被打断。
 
 ## 生成物的抽屉
 

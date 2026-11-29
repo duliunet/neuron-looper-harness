@@ -5,7 +5,7 @@
 
 ## Reporting when done
 
-After push succeeds, stop and report plainly (in Simplified Chinese):
+After push succeeds, stop and report plainly (in the user's current language):
 
 - What the task was and that it's shipped.
 - Which skill(s) governed the implementation — the framework / substrate layer and

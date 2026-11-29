@@ -101,9 +101,9 @@ Three rules hang off it:
    skipping it is a skill failure; the panel is where the user decides to push,
    re-trial, or retire it.
 
-**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result, or the 3rd root-cause pivot → blocker card into `⏳`, ask the user, never round eight. Full text (rounds, pivots, card): `references/disciplines.md` § Diagnosis cap.
+**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result, or the 3rd root-cause pivot → blocker card into `⏳`, ask the user, never round eight; an unreproduced cause or the 2nd pivot → discriminating experiment (`neuron-looper-testify/references/discriminating-experiment.md`). Full text (rounds, pivots, card): `references/disciplines.md` § Diagnosis cap.
 
-**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep — full paragraph in `references/gates-detail.md` (Status flow at every exit).
+**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep (`neuron-looper-harness/references/git-report.md`) — full text in `references/gates-detail.md` § Status flow at every exit.
 
 Once the build gate holds, deliver the development architecture diagram (mermaid, user-language nodes, one node per plan row) and the development plan (▶ 开发计划: one row per functional module, ☐ / ◐ / ☑ / ⚠, evidence on ☑) into the spec head BEFORE offering "start building" (v33).
 

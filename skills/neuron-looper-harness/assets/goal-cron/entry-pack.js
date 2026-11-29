@@ -251,12 +251,21 @@ export function mentionPrefix(messages) {
 
 const MAX_CACHE_ENTRIES = 64
 
+// homedir() throws when no home can be resolved; the pack stays defensive and skips the user root.
+function safeHomedir() {
+  try {
+    return homedir()
+  } catch {
+    return ""
+  }
+}
+
 // Ordered skill roots a workspace resolves skills from: project-local first, then the
 // user-global OpenCode root. Kept in step with the instance SKILL.md.
 export function skillRoots(workspace, env = process.env) {
   const roots = [join(workspace, ".vscode", "skills"), join(workspace, ".opencode", "skills")]
   // Windows has no HOME; an injected env (tests) never falls back to the real home.
-  const home = env.HOME || env.USERPROFILE || (env === process.env ? homedir() : "")
+  const home = env.HOME || env.USERPROFILE || (env === process.env ? safeHomedir() : "")
   const config = env.XDG_CONFIG_HOME || (home ? join(home, ".config") : null)
   if (config) roots.push(join(config, "opencode", "skills"))
   return roots

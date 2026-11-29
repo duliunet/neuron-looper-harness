@@ -5,7 +5,7 @@
 
 Tools for Phase 1 (dig) and Phase 3 (self-critique). Each says **when to use it**. Pick
 the one that unlocks the current block; never run them all. Examples are in English;
-what you say to the user is Simplified Chinese.
+what you say to the user follows the user's current language.
 
 ## Contents
 1. Peel the onion — said / wanted / real problem

@@ -134,4 +134,6 @@ The fix mirrors the distill tiers (`<prefix>-frame` / `<prefix>-frame-<module>`)
   mini-run before igniting a full furnace (a silently-inactive arm produces a
   fake "no effect" verdict).
 
+## Status flow at every exit
+
 **Status flow at every exit** (design / build / test / deployment, and whenever the user asks "where are we"): open the report with `neuron-looper-harness/references/status-report.md` — state line → table of what stayed untouched → the milestone's numbered checklist (`✓` with one number measured this turn, `□` pending, `←` on the next step and on anything that interrupts something live). The detailed report follows it. Block ④ is the 3-level workspace git sweep (`neuron-looper-harness/references/git-report.md`): scan root · depth · branch · HEAD · uncommitted · unpushed; all clean still reports the repository count.

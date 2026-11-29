@@ -14,7 +14,7 @@ Write the resolved gear into the working spec's standing-decisions (one dated li
 
 ## 手动档 (default — current behaviour)
 
-- Discussion / new-slice / incomplete spec → Gate 0 ★EXPLICIT INVOKE★ `<prefix>-brainstorm` (or `neuron-looper-brainstorm`) to完善 the spec before construction.
+- Discussion / new-slice / incomplete spec → Gate 0 ★EXPLICIT INVOKE★ `<prefix>-brainstorm` (or `neuron-looper-brainstorm`) to refine the spec before construction.
 - Every discussion / gate / next-item turn follows `references/discussion-protocol.md` (found → recommend → one question → echo).
 - After each construction slice exit: status flow + slice-exit checklist **and** a short summary with one recommended next focus or a question panel (same as today).
 - Core ⑦ diagram confirmation and Gate 1 user confirm wait for an explicit yes.
@@ -26,9 +26,9 @@ Intent: the user already trusts the ordered plan in the working spec; run the wh
 ### Do
 
 1. **Follow the working spec's order** (`▶ 开发计划` / requirement rows / done-criteria). For each unfinished item: Stage 0 goal-card (if missing) → ground · Gate 1 → (court only if ruled) → Gate 2 · engineering · testify · slice-exit checklist → next item. No reordering for preference.
-2. **Skip brainstorm 完善** when the working spec already has a current workable item (or an ordered plan with unchecked rows). Do **not** open Gate 0 discussion to expand scope.
+2. **Skip the brainstorm refinement** when the working spec already has a current workable item (or an ordered plan with unchecked rows). Do **not** open Gate 0 discussion to expand scope.
 3. **Keep every gate artifact** (`goal-card` · `gate1` · `gate2` · `gate2-record` · `plan-confirm` · review receipt · slice record). Auto never waives a record; it only waives waiting on a chat panel.
-4. **Auto-accept the recommended option** for: Gate 1 confirm, core ⑦ diagram / `plan-confirm`, next-item handoff, the engineering assume-bugs question (recommended: review the listed directions), and engineering 改动汇报 "获批" — write the card with `节奏=自动档 assumed` + the recommendation chosen, then continue. Independent review and smoke still must be green before SHIP.
+4. **Auto-accept the recommended option** for: Gate 1 confirm, core ⑦ diagram / `plan-confirm`, next-item handoff, the engineering assume-bugs question (recommended: review the listed directions; record them in the review brief and receipt — never pick the skip), and engineering 改动汇报 "获批" — write the card (assume-bugs: the review receipt) with `节奏=自动档 assumed` + the recommendation chosen, then continue. Review findings: fix the 必改 / 应修 as recommended and record them in the receipt; a finding that changes design or scope is a "still stop" bullet. Independent review and smoke still must be green before SHIP.
 5. **Per-slice chat**: write the slice record + checklist into the **spec**; in chat, at most a one-line progress tick (`S<n> 绿 · 下一步 <item>`). No per-slice summary panel, no recommend/ask panel, no "keep discussing".
 6. **Closing only**: when every plan row is done (or a fatal blocker stops the run), emit one full status-flow report (`references/status-report.md` ①–⑤) covering all slices, leftovers, git sweep, open `👀 人工复看` lines, and `待回归` rows from `docs/<prefix>/👀-batch-regression.md` (`references/batch-regression.md`).
 
@@ -37,6 +37,8 @@ Intent: the user already trusts the ordered plan in the working spec; run the wh
 - Empty goal and no recoverable demand text → one goal question (Stage 0).
 - Contradiction Interrupt / two sources disagree on a checkable fact.
 - Diagnosis cap (7 rounds / 3rd root-cause pivot) → blocker card.
+- The close self-check found a problem (`references/work-kinds.md` §3).
+- A review finding that changes design or scope.
 - Irreversible or live-interrupting step with no standing decision (production cutover, data delete, force-push, paid action).
 - No usable working spec and the demand is too thin to invent a plan without guessing product intent → one clarifying question, then build the minimal goal-card and continue (still no full brainstorm loop).
 

@@ -20,24 +20,24 @@ Purpose: `<prefix>` thin instance of the looper milestone — generic rules live
 5. A tier D slice exit that moves plan state rewrites the `progress_file` state head in the same pass.
 
 ## 0a Entry keyword (only when `references/project.md` sets `entry_keyword`)
-User mentions `entry_keyword` → first tool call `Read`s `pointer_table`; then list recent session docs / recorded user decisions missing from it or from `references/<prefix>.genome.md` (fallback `terms.md`) as candidates in that file's `Candidates & rejected` (status `pending`). Never write a guessed definition; a row lands only after the user answers the model's question (`neuron-looper-core/references/term-pointers.md` §3).
+User mentions `entry_keyword` → first tool call `Read`s `pointer_table`; then list recent session docs / recorded user decisions missing from it or from `references/<prefix>.genome.md` (fallback `terms.md`) as candidates in that file's `Candidates & rejected` (status `pending`). Never guess a definition; a row lands only on the user's answer (`neuron-looper-core/references/term-pointers.md` §3).
 
 ## 0b Family entry (tiers X / D)
-- First screen: `neuron-looper-harness/SKILL.md` — its first-screen, small-change and lite-entry lines pick the path (`change_tier: tweak` · `checklist-lite.md`).
-- Framework-base methods (ask first), private helpers (new-code table), the review brief (filled, never narrowed) and the diagnosis handoff follow the harness iron rules (`neuron-looper-harness/references/iron-rules.md`).
-- Shared paths: multi-agent `neuron-looper-crew` · diagrams `neuron-looper-core/references/diagram.md` · README `neuron-looper-engineering/references/readme.md` · automatic checks `neuron-looper-engineering/references/lintcollect.md` · case method `neuron-looper-testify/references/testcase.md`. This project's cases stay in `<prefix>-testcase` with this milestone, never in a generic skill.
+- First screen: `neuron-looper-harness/SKILL.md` — its entry lines pick the path (small change `change_tier: tweak` · lite `checklist-lite.md`).
+- Framework-base methods (ask first) · private helpers (new-code table): `neuron-looper-harness/references/iron-rules.md`; review brief (filled, never narrowed): `neuron-looper-engineering/references/review-brief.md`; diagnosis handoff (fresh construction session): `neuron-looper-harness/references/doc-cadence.md` §2b.
+- Shared paths: multi-agent `neuron-looper-crew` · diagrams `neuron-looper-core/references/diagram.md` · README `neuron-looper-engineering/references/readme.md` · automatic checks `neuron-looper-engineering/references/lintcollect.md` · case method `neuron-looper-testify/references/testcase.md`. Project cases stay in `<prefix>-testcase`, never in a generic skill.
 
 Steps 1–4 (tiers X / D):
 
 | Step | Do |
 |---|---|
-| 1 Load core | ★EXPLICIT INVOKE★ `neuron-looper-core` (Skill tool; else `Read` the sibling `neuron-looper-core/SKILL.md` next to this SKILL.md's directory; skill roots in order: `<ws>/.vscode/skills` → `<ws>/.opencode/skills` → `~/.config/opencode/skills`; none → stop and report) |
+| 1 Load core | ★EXPLICIT INVOKE★ `neuron-looper-core` (Skill tool; else `Read` the sibling `neuron-looper-core/SKILL.md`; skill roots in order: `<ws>/.vscode/skills` → `<ws>/.opencode/skills` → `~/.config/opencode/skills`; none → stop and report) |
 | 2 Version check | core missing, or core title (vNN) < `core_min` in `references/project.md` → **stop and report** |
 | 3 Follow core lanes | every entry → core spec-control → management / discussion / construction; `<inst>` = this directory |
 | 4 Project facts | the project read table below |
 
 Fatal rules: every fatal rule in `neuron-looper-core` (do not summarize or renumber); discussion Gate 0 = ★EXPLICIT INVOKE★ `<prefix>-brainstorm`.
-Review close-out (lenient, never blocks a commit; `neuron-looper-harness/references/gate-contracts.md` § Review receipt): ≥5 code edits without a current receipt → exit report `未评审` + reason; local model → a cloud reviewer if available, else `未评审` (local model); every final report of a code change carries the change report + review receipt block of `neuron-looper-engineering/references/report.md`.
+Review close-out (lenient, never blocks a commit; `neuron-looper-harness/references/gate-contracts.md` § Review receipt): ≥5 code edits without a current receipt → exit report `未评审` + reason; local model → still load the harness (step 1), a cloud reviewer if available, else `未评审` (local model, no cloud reviewer); a code change's final report carries the change report + receipt block of `neuron-looper-engineering/references/report.md`.
 Rest: on entering a read-table row, the next tool call `Read`s that file.
 
 ## Project read table

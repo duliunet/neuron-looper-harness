@@ -9,6 +9,8 @@
 Review target: <repo> <base_sha>..<head_sha>   (incremental re-review: <reviewed_sha>..<head_sha>)
 Diff stat:     <`git diff --stat <base>..<head>` summary line>
 Scope / intent: <one or two lines: what the slice is meant to change>
+Suspected bug directions: <from the assume-bugs round: where bugs likely hide and why — extra focus only;
+               it never narrows or drops a named dimension; omitted in a fresh-session final review brief>
 Run tests:     <project test command(s) from repo-map>; if you cannot run them, say why.
 Named dimensions (all required): semantic correctness · concurrency/races · boundaries and safety ·
                **performance** · **elegance** · comments/wording · test coverage.
@@ -59,7 +61,8 @@ incomplete. The main thread never narrows it: no speed or brevity instruction ("
 "only check X") and no dropped dimension; a review run from a narrowed brief is `review✗`.
 
 An interrupted review (aborted, timed out, context lost, no receipt) is re-dispatched with the same brief and
-agent type — never skipped, never replaced by a self-review. No receipt, no commit.
+agent type — never skipped, never replaced by a self-review. No receipt, no commit — unless the user skipped review
+before it started (§ Skipping review).
 
 A finding dismissed as pre-existing (race-detector report, flaky test, lint) needs proof in the receipt: the same
 report reproduced on `<base_sha>` (command + output). Without it the finding counts against this diff.
@@ -84,6 +87,13 @@ or the shared framework substrate (core ⑤). For such a slice:
 - Round 1 receipt marks `fresh: yes`; round 2 is a main-thread receipt `fresh: main-confirm <round-1 ses_…>` + the coordinate of the user's answer
   listing each finding → fixed at `file:line` / test, or a written "knowingly not fixing" reason.
   A resumed reviewer (`fresh: resumed <ses_…>`) cannot close the slice.
+
+## Skipping review — user choice, ordinary changes only
+
+- **Offered** only in the assume-bugs round (`references/core-loop.md` step 3), and only for an ordinary change. A core back-end algorithm change (definition above) never gets the option: its fresh-session review and two-round cap always apply. Unsure whether a change is core → treat it as core.
+- **Only an explicit user pick counts.** The agent never chooses it, 【自动档】 included (its recommended option is review).
+- **Exempts** this slice's Stage-3 independent review rounds and its Stage-4 aggregate review. **Does not exempt** tests, smoke, the change report, the slice-exit checklist or any gate card. The next slice asks again.
+- **Record**: in place of the review receipt, one line `status: not reviewed (user skipped) — <coordinate of the user's answer>` in the slice record (receipt line of the slice-exit checklist) and in the change report's `status:` line.
 
 ## Send-back rule
 

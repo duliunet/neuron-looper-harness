@@ -4,7 +4,7 @@
 
 ## Current language
 
-Questions, option labels, new specs, new docs, and replies use the **user's current language** (this turn, or the language already in use in the session). Do not rewrite a file that already exists: **existing project docs keep the language they were written in**. New rows or sections in that file follow its established language.
+Questions, option labels, new specs, new docs, and replies use the **user's current language** (this turn, or the language already in use in the session), except the templates in § Machine keys. Do not rewrite a file that already exists: **existing project docs keep the language they were written in**. New rows or sections in that file follow its established language.
 
 Skill bodies and trigger words in this repository stay English. When writing a **new** fixed heading, use the canonical English name below; when reading or matching, the Chinese alias is the same heading. Exception: the machine-key templates in § Machine keys stay verbatim.
 
@@ -48,4 +48,4 @@ Category aliases: `need` / `需求`, `architecture` / `架构`, `algorithm` / `�
 
 ## Machine keys (verbatim, no English form)
 
-Some templates are emitted and read back literally by the hook or by grep, so their Chinese headings and tokens stay verbatim in every language: the spec state head and slice card (`## ▶ 状态头`, `## ▶ 当前切片卡`, `## ⏳ 待你决定`, matched by `entry-pack.js` `ENTRY_SECTIONS`; `harness/references/work-kinds.md`), the PM card (`pm/references/phases.md`), the gitlab issue skeleton (`gitlab/references/issues-write.md` §3.8), the note / recall templates and the batch-regression file. Cell values inside them follow the current language.
+Some templates are emitted and read back literally by the hook or by grep, so their Chinese headings and tokens stay verbatim in every language: the spec state head and slice card (`## ▶ 状态头`, `## ▶ 当前切片卡`, `## ⏳ 待你决定`, matched by `entry-pack.js` `ENTRY_SECTIONS`; `neuron-looper-harness/references/work-kinds.md`), the PM card (`neuron-looper-pm/references/phases.md`), the gitlab issue skeleton (`neuron-looper-gitlab/references/issues-write.md` §3.8), the note / recall templates (`neuron-looper-bg-memory/references/note-template.md`, `recall.md`) and the batch-regression file (`neuron-looper-harness/references/batch-regression.md`). Cell values inside them follow the current language.

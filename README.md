@@ -95,7 +95,7 @@ The table is the project's **genome**. It outlives every spec.
 | Piece | Where it lives |
 |---|---|
 | Source of truth | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback for instances not yet renamed: `terms.md`) |
-| Rules | `skills/neuron-looper-core/references/term-pointers.md` |
+| Rules (full text: `term-pointers-detail.md`) | `skills/neuron-looper-core/references/term-pointers.md` |
 | Language and aliases | `skills/neuron-looper-core/references/language.md` |
 | Gate script | `skills/neuron-looper-core/scripts/term-gate.py` |
 | Empty table | `neuron-looper-initialize` copies `references/skeleton/genome.md` when it generates an instance. Root terms are asked one at a time; the first row appears only after a yes. |
@@ -103,7 +103,7 @@ The table is the project's **genome**. It outlives every spec.
 Once a term is accepted, it is frozen and everything else points at it:
 
 - A spec copies the rows it uses **verbatim** into `Terms & definitions` (`术语与口径`); its body cites them by name or ID, with a `Basis:` (`依据：`) line per section and a `Basis terms` (`依据术语`) plan column.
-- The user only sees plain names with a short explanation, never a bare ID; IDs stay in the genome, specs, `see Txx` code comments and the `Terms: T03,T05` commit trailer.
+- The user only sees plain names with a short explanation, never a bare ID and never a name followed by an ID in parentheses; IDs stay in the genome, specs, `see Txx` code comments and the `Terms: T03,T05` commit trailer.
 - A wording change is cleaned up in **one pass** by whoever lands it: the genome, every spec still using the old wording, the locked-rules file when named, and the README. Descendants become `reconfirm` (`待复核`) until the user confirms; `supersede✓` at slice exit means zero leftovers.
 
 `term-gate.py` runs at the discussion panel, the start of construction and review gates. Redefining a term instead of citing it fails; a recorded PASS is re-checked at later gates. Headless timer ticks never scan or ask.
@@ -125,7 +125,7 @@ The genome constrains wording throughout. The loop itself, once a project instan
 4. **Test** — tests first; at milestone Gate 2 `testify` sizes verification to risk, then the project's smoke skill runs.
 5. **Implement** — surgical edits, reuse first, always through `neuron-looper-engineering`.
 6. **Independent review** — the agent first assumes bugs, lists where they likely hide and asks you (review those, skip review, or type your own); a separate session then reviews the diff, and the main thread asks you before acting on findings.
-7. **Commit / SHIP** — green tests, the slice-exit checklist, a `Terms:` trailer; push is a later, explicit step.
+7. **Commit / SHIP** — green tests, the slice-exit checklist, a `Terms:` trailer when the change cites genome rows; push is a later, explicit step.
 8. **Distill** — lessons restated as rules go back to the generic skills; incident-specific case law stays in the instance.
 
 On a live project the entry point is the generated `<prefix>-looper-milestone`: it routes each turn to the manage, discuss or build lane and runs the four gates (build: goal card → `bg-memory` panorama → you confirm the restatement → `engineering` to green, Gate 1 → Gate 2 `testify` + smoke → Gate 3 → write-back).
@@ -205,7 +205,7 @@ This family does not run from a copy-paste alone:
 | Optional per-turn plugin | An adapter or the goal/cron bundle in OpenCode's global plugin directory | Work still runs; resume and construction self-checks lose one safety net |
 | A Gate 2 smoke base | Each project's own smoke skill on a real path; comment- or docs-only changes may rely on a compile green | Construction cannot pass Gate 2 |
 
-It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's "write to the user in Simplified Chinese" follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).
+It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's output language follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).
 
 ## Install
 
@@ -292,7 +292,7 @@ The only project entry point is `<prefix>-looper-milestone`. It chooses the lane
 | "Crew on #1 #2" | Style, not a new lane | Non-overlapping claims → concurrent background agents → main thread reviews each result |
 | A timer tick | Manage (first line `[manager-tick]`) | Triage / dispatch / status write-back only; no product code, no harness |
 
-In the build lane, every 30 tool calls bring one `[checkpoint N]` self-check (goal drift / repeated collisions / repeated actions). It appears only in sessions that explicitly invoked a milestone; ordinary sessions are never interrupted.
+In the build lane, every 30 tool calls bring one `[checkpoint N]` self-check (goal drift / repeated collisions / repeated actions). It needs the optional per-turn plugin (`checkpoint.js` in `goal-cron`) and appears only in sessions that explicitly invoked a milestone; ordinary sessions are never interrupted.
 
 ## Artifact drawers
 

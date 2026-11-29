@@ -102,7 +102,7 @@ const SPEC = `# 在办 spec
 
 | 项 | 值 |
 |---|---|
-| 目标 | 把查表深度换掉 |
+| 目标 | replace the lookup depth |
 
 ## ⏳ 待你决定
 
@@ -159,7 +159,7 @@ test("buildEntryPack keeps the three control blocks and drops history", () => {
   const pack = buildEntryPack(SPEC)
   assert.match(pack, /<entry-pack>/)
   assert.match(pack, /状态: 施工中/)
-  assert.match(pack, /把查表深度换掉/)
+  assert.match(pack, /replace the lookup depth/)
   assert.match(pack, /是否回滚 A 臂/)
   assert.doesNotMatch(pack, /历史正文/)
   assert.equal(buildEntryPack("没有控制块的 spec"), null)
@@ -184,7 +184,7 @@ test("a long status head cannot hide the other control blocks", () => {
   const pack = buildEntryPack(text, { maxBytes: 1200, specPath: "/workspace/spec.md" })
   assert.ok(Buffer.byteLength(pack, "utf8") <= 1200)
   assert.match(pack, /状态: 施工中/)
-  assert.match(pack, /把查表深度换掉/)
+  assert.match(pack, /replace the lookup depth/)
   assert.match(pack, /是否回滚 A 臂/)
   assert.match(pack, /状态头.*已截断/)
   assert.match(pack, /\/workspace\/spec.md/)
@@ -238,7 +238,7 @@ test("createEntryPack renders, reports status, and re-reads on change", () => {
   assert.match(first, /当前切片卡/)
   assert.equal(pack.status(join(fixture.root, "sub", "dir")), "施工中")
 
-  writeFileSync(fixture.spec, SPEC.replace("施工中", "讨论中").replace("把查表深度换掉", "换了个目标"))
+  writeFileSync(fixture.spec, SPEC.replace("施工中", "讨论中").replace("replace the lookup depth", "换了个目标"))
   utimesSync(fixture.spec, new Date(), new Date(Date.now() + 5_000))
   pack.reset()
   assert.match(pack.render(join(fixture.root, "sub", "dir")), /换了个目标/)
@@ -300,14 +300,14 @@ test("the session's own subdirectory selects that project; a root session needs 
   // sub/dir belongs to no project directory and two pointers exist -> ambiguous, inject nothing
   assert.equal(pack.render(join(fixture.root, "sub", "dir")), null)
   // a session opened at <workspace>/demo selects the demo project
-  assert.match(pack.render(join(fixture.root, "demo")), /把查表深度换掉/)
+  assert.match(pack.render(join(fixture.root, "demo")), /replace the lookup depth/)
   // the workspace root with two pointers stays ambiguous on purpose
   assert.equal(pack.render(fixture.root), null)
   // a default pointer is not a cross-domain tie-breaker
   writeFileSync(join(fixture.docsRoot, ".active-prefix"), "demo\n")
   assert.equal(createEntryPack({ env: {} }).render(fixture.root), null)
   // an explicit mention still selects the project
-  assert.match(createEntryPack({ env: {} }).render(fixture.root, "demo"), /把查表深度换掉/)
+  assert.match(createEntryPack({ env: {} }).render(fixture.root, "demo"), /replace the lookup depth/)
 })
 
 test("a milestone mention picks its project over the workspace default", () => {
@@ -321,7 +321,7 @@ test("a milestone mention picks its project over the workspace default", () => {
   // a multi-pointer workspace ignores the default: no mention -> no pack
   assert.equal(pack.render(fixture.root), null)
   // @demo selects the project; the mention is part of the cache key
-  assert.match(pack.render(fixture.root, "demo"), /把查表深度换掉/)
+  assert.match(pack.render(fixture.root, "demo"), /replace the lookup depth/)
   // env pin still wins
   const pinned = createEntryPack({ env: { NEURON_LOOPER_PREFIX: "other" } })
   assert.match(pinned.render(fixture.root, "demo"), /另一项目的卡/)
@@ -332,14 +332,14 @@ test("a milestone mention picks its project over the workspace default", () => {
 test("a session's own live lock selects its spec even after the pointer moves", () => {
   const fixture = workspace()
   const locked = join(fixture.prefixDir, "spec-b.md")
-  writeFileSync(locked, SPEC.replace("把查表深度换掉", "锁定的目标"))
+  writeFileSync(locked, SPEC.replace("replace the lookup depth", "锁定的目标"))
   const now = 10_000
   const file = writeLock(fixture, "spec-b", { owner: "ses_1", specPath: locked, updatedAt: now, expiresAt: now + 60_000 })
   const pack = createEntryPack({ env: {}, now: () => now })
   assert.match(pack.render(fixture.root, "", "ses_1"), /锁定的目标/)
-  assert.doesNotMatch(pack.render(fixture.root, "", "ses_1"), /把查表深度换掉/)
+  assert.doesNotMatch(pack.render(fixture.root, "", "ses_1"), /replace the lookup depth/)
   // another session without a lock still follows the pointer
-  assert.match(pack.render(fixture.root, "", "ses_2"), /把查表深度换掉/)
+  assert.match(pack.render(fixture.root, "", "ses_2"), /replace the lookup depth/)
   assert.equal(pack.inspect(fixture.root, "", "ses_1").lockSource, file)
 })
 
@@ -355,7 +355,7 @@ test("another session's live lock blocks injection and is reported", () => {
   assert.equal(result.lockSource, file)
   assert.equal(result.specPath, fixture.spec)
   // the owner itself still gets its pack
-  assert.match(pack.render(fixture.root, "", "ses_2"), /把查表深度换掉/)
+  assert.match(pack.render(fixture.root, "", "ses_2"), /replace the lookup depth/)
 })
 
 test("an expired lock is ignored and can be superseded", () => {
@@ -363,7 +363,7 @@ test("an expired lock is ignored and can be superseded", () => {
   const now = 30_000
   writeLock(fixture, "spec-a", { owner: "ses_2", specPath: fixture.spec, updatedAt: now - 120_000, expiresAt: now - 1 })
   const pack = createEntryPack({ env: {}, now: () => now })
-  assert.match(pack.render(fixture.root, "", "ses_1"), /把查表深度换掉/)
+  assert.match(pack.render(fixture.root, "", "ses_1"), /replace the lookup depth/)
   assert.equal(pack.inspect(fixture.root, "", "ses_1").reason, "ready")
 })
 
@@ -443,7 +443,8 @@ test("diagnostic CLI previews the selected spec without emitting its body", () =
   const fixture = workspace()
   const run = spawnSync(process.execPath, [fileURLToPath(new URL("./entry-pack.js", import.meta.url)), fixture.root], {
     encoding: "utf8",
-    env: { ...process.env, NEURON_LOOPER_PREFIX: "demo" },
+    // host home variables cleared; the selected spec is workspace-local either way
+    env: { ...process.env, HOME: "", USERPROFILE: "", XDG_CONFIG_HOME: "", NEURON_LOOPER_PREFIX: "demo" },
   })
   assert.equal(run.status, 0)
   assert.equal(JSON.parse(run.stdout).specPath, fixture.spec)
@@ -451,10 +452,11 @@ test("diagnostic CLI previews the selected spec without emitting its body", () =
 })
 
 test("skill roots are ordered: .vscode, .opencode, then the user OpenCode root", () => {
-  assert.deepEqual(skillRoots("/w", { HOME: "/h" }), ["/w/.vscode/skills", "/w/.opencode/skills", "/h/.config/opencode/skills"])
-  assert.deepEqual(skillRoots("/w", { HOME: "/h", XDG_CONFIG_HOME: "/x" })[2], "/x/opencode/skills")
-  assert.deepEqual(skillRoots("/w", {}), ["/w/.vscode/skills", "/w/.opencode/skills"])
-  assert.deepEqual(skillRoots("/w", { USERPROFILE: "/u" })[2], "/u/.config/opencode/skills")
+  const local = [join("/w", ".vscode", "skills"), join("/w", ".opencode", "skills")]
+  assert.deepEqual(skillRoots("/w", { HOME: "/h" }), [...local, join("/h", ".config", "opencode", "skills")])
+  assert.deepEqual(skillRoots("/w", { HOME: "/h", XDG_CONFIG_HOME: "/x" })[2], join("/x", "opencode", "skills"))
+  assert.deepEqual(skillRoots("/w", {}), local)
+  assert.deepEqual(skillRoots("/w", { USERPROFILE: "/u" })[2], join("/u", ".config", "opencode", "skills"))
 })
 
 test("roots are walked in order, instance before core inside each root", () => {

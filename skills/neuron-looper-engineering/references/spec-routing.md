@@ -10,7 +10,7 @@ Before touching code, write a spec so the target is explicit and testable.
 - **Hard limit: 1000 characters.** Brevity forces clarity — if the task can't be
   pinned down in a paragraph or two, you don't understand it well enough to loop
   on it yet. Prefer a small diagram or bullet list over prose. Write it in
-  Simplified Chinese.
+  the user's current language.
 - Cover: the goal, the observable done-condition (what makes it "green") — copied from the
   working spec's goal card when harness passed one, never reworded, which
   layer it lives in — framework substrate (service base / task / comm / RPC /

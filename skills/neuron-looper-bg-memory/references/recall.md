@@ -131,7 +131,7 @@ map they can reopen and flip through, not a one-shot chat message. So:
   holds the newest panorama.
 
 The file content always uses this structure (this is the output contract; all
-three sections are required). Write the content itself in Simplified Chinese:
+three sections are required). Headings stay verbatim (machine keys); write the content in the user's current language:
 
 ```markdown
 ## <模块名> 全景 —— 回忆图

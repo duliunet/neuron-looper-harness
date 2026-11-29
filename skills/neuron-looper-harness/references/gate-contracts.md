@@ -111,7 +111,7 @@ review-receipt:
              elegance line covers surgical-vs-rewrite and framework-reuse-vs-reinvent)
   post-review: none | applied 建议 #<n>,#<n>; tests rerun green
   tests:    <commands run → pass/fail counts>  |  not run: <reason>
-  status:   resolved | open: <what remains> | 未评审: <reason>
+  status:   resolved | open: <what remains> | 未评审: <reason> | not reviewed (user skipped) — <answer coordinate>
 ```
 
 Pre-close self-check (before `result=green`, ship, or the slice-exit report):
@@ -131,7 +131,7 @@ Pre-close self-check (before `result=green`, ship, or the slice-exit report):
   "knowingly not fixing" reason / debt entry.
 - `tests` names real commands with results, or a reason.
 
-A stale or missing receipt on a code slice means the record is not green; say so
+A stale or missing receipt on a code slice means the record is not green (a user skip recorded per `neuron-looper-engineering/references/review-brief.md` § Skipping review stands in for it); say so
 honestly (`未评审` + reason) instead of reusing an old receipt. Review brief that yields
 these fields: `neuron-looper-engineering/references/review-brief.md`.
 
@@ -148,7 +148,7 @@ Self-check before construction's first edit: the block exists and meets all four
 
 ## Slice record heading
 
-A slice record (the slice-exit checklist of `references/status-report.md` §3) opens with a level-2 heading carrying a slice token and a record word:
+A slice record (the slice-exit checklist of `references/status-report.md` §3) opens with a level-2 heading carrying a slice token (`S<n>` / `切片` / `slice`) and a record word (`记录` / `汇报` / `收口` / `record` / `report`); the rule is self-checked by reading, no script:
 
 ```
 ## S<n> <short name> · 记录        (also: 切片 S<n> 汇报 / Slice S<n> record / … 收口 / report)

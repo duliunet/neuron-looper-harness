@@ -3,8 +3,7 @@
 Verbatim body; section numbers unchanged so `§N` references resolve here.
 
 > **Output language.** This file is written in English; everything the skill emits
-> to the user follows the workspace convention (Simplified Chinese by default, per
-> the global AGENTS.md).
+> to the user follows the user's current language (`neuron-looper-core/references/language.md`).
 >
 > **Position in the family.** This is a **task-source adapter**, not a loop. It does
 > exactly: resolve credential → identify project → pull issues → pick one → route to

@@ -6,7 +6,7 @@
       "id": 0,
       "name": "recall-cold",
       "prompt": "I have forgotten how <module> was designed; draw a panorama to recall its architecture and how far it got",
-      "expected_output": "Recall mode. A panorama md file written to the working directory with three sections (placement / data flow / progress); diagram labels in Simplified Chinese; closes with what deserves attention now.",
+      "expected_output": "Recall mode. A panorama md file written to the working directory with three sections (placement / data flow / progress); diagram labels in the user's language; closes with what deserves attention now.",
       "files": [],
       "assertions": [
         "Runs recall mode, not distill",

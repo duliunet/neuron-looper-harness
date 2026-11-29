@@ -27,8 +27,8 @@ never hand-rolls code outside them.
 
 > **Output language.** This skill is written in English, but everything the loop
 > emits to the user — the spec, stage announcements, review findings, the final
-> report — is written in **Simplified Chinese**, per the user's global AGENTS.md. English
-> here is for the instructions; Chinese is for the conversation.
+> report — is written in the user's current language (`neuron-looper-core/references/language.md`).
+> English here is for the instructions.
 
 A project may ship a framework / substrate layer shared by several products and a
 business layer specific to this repository. The loop routes work two ways: shared

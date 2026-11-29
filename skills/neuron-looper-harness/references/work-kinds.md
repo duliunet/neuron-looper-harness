@@ -129,10 +129,11 @@ On the direct-engineering path, the next reads are only: working-spec head · th
 
 ## 3. Closing record — what every task leaves for the next session
 
-At close (all done-criteria met, or the user stops the task), before the status flow: run the 3-level workspace git sweep (`references/git-report.md`) — it is the status flow's fourth block — then:
+At close (all done-criteria met, or the user stops the task), in this order: close self-check (item 1; ask first if it finds a problem) → state head + record + wording scan (items 2–4) → the 3-level workspace git sweep (`references/git-report.md`, the status flow's fourth block) → the status flow.
 
-1. State head: `状态` → `已收口` (or `搁置` with the reason), `下一步` → the follow-up or `无`.
-2. Append the record block — the part a later session reads first:
+1. **Close self-check** (harness close and `neuron-looper-brainstorm` exit): check the result for consistency between language versions · cross-platform use · a fallback when a script cannot run · desensitization for public release · verbosity · compatibility and elegance. Any problem → ask the user now, before anything is marked closed: one question stating the current situation and scenario, the difficulty, and 2–3 possible directions or ideas. None → `self-check: clean`, recorded in the 证据 row (harness close) or as one line in the exit confirmation / state head (brainstorm exit, which writes no `▶ 结论记录`).
+2. State head: `状态` → `已收口` (or `搁置` with the reason), `下一步` → the follow-up or `无`.
+3. Append the record block — the part a later session reads first:
 
 ```markdown
 ## ▶ 结论记录
@@ -143,9 +144,8 @@ At close (all done-criteria met, or the user stops the task), before the status 
 | 遗留 | <没做的 / 没验的 / 下次要注意的>, 或 "无" |
 ```
 
-3. Wording scan on the spec (`references/wording.md` §3) — the record is the part later sessions quote back, so it must be clean; the one-line scan result goes into its 证据 row.
-4. Lessons that would change how someone works next time go to `📝 待整理` (doc cadence capture), not into the record.
-5. **Close self-check** (harness close and `neuron-looper-brainstorm` exit): check the result for consistency between language versions · cross-platform use · a fallback when a script cannot run · desensitization for public release · verbosity · compatibility and elegance. Any problem → ask the user now, one question stating the current situation and scenario, the difficulty, and 2–3 possible directions or ideas; none → `self-check: clean` in the 证据 row.
+4. Wording scan on the spec (`references/wording.md` §3) — the record is the part later sessions quote back, so it must be clean; the one-line scan result goes into its 证据 row.
+5. Lessons that would change how someone works next time go to `📝 待整理` (doc cadence capture), not into the record.
 
 **Recall scan** — a later session (bg-memory recall, a new task on the same topic) finds earlier work by reading head rows only, never whole files:
 

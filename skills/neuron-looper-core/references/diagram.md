@@ -2,8 +2,8 @@
 
 # Neuron Looper Diagram
 
-> Output language: everything this skill emits to the user follows the host project's
-> convention (default: Simplified Chinese). This file stays English because it is a
+> Output language: everything this skill emits to the user follows the user's current
+> language (`references/language.md`). This file stays English because it is a
 > generic, shareable component.
 
 ## Why this component exists

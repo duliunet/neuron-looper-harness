@@ -53,10 +53,12 @@ Each round:
 3. **CODE-REVIEW (per-round)** — Gate this round's diff for elegance and
    performance. **Default to an independent reviewer** (a review subagent or
    `neuron-looper-crew/references/crosscheck.md`) for any code / scripts / config change; a
-   self-review is allowed only for docs / trivial edits and must say so. A
+   self-review is allowed only for docs / trivial edits and must say so. The only waiver is the
+   user's explicit `skip review` in the assume-bugs round below, on an ordinary change
+   (`references/review-brief.md` § Skipping review). A
    subagent's clean report still needs your own check of the load-bearing claims. **After the report, ask the user before acting**: list the findings in plain words with one recommendation each, then fix only what the user approved.
-   The SHIP-stage aggregate review follows the same rule (Stage 4 step 4).
-   **Assume bugs first** (once per slice, before its first independent review): assume the finished change has bugs; list the likely bug directions — where they would hide (boundaries, error and cancel paths, concurrency, state, platform differences, the parts you touched least carefully) and why. Ask the user one round with those directions, a `skip review` option and a typed-answer option; then dispatch the review with the chosen directions in the brief, or record `未评审 (user skipped)`. Under 【自动档】 take the recommended option.
+   The SHIP-stage aggregate review follows the same rule (Stage 4 step 4); a slice the user skipped is skipped there too.
+   **Assume bugs first** (once per slice, before its first independent review): assume the finished change has bugs; list the likely bug directions — where they would hide (boundaries, error and cancel paths, concurrency, state, platform differences, the parts you touched least carefully) and why. Ask the user one round: ① review with these directions (recommended) ② `skip review` — offered only for an ordinary change, never for a core back-end algorithm (definition: `references/review-brief.md` § Fresh-session final review) ③ type your own directions. Then dispatch the review with the chosen directions in the brief's `Suspected bug directions` field, or record the skip (`references/review-brief.md` § Skipping review). Under 【自动档】 the recommended option (review) is taken and the directions are still written into the brief; the agent never picks the skip.
    - If you want to skip a dimension at the end of a slice, you **must say "none"
      explicitly** rather than passing over it silently — that's what keeps
      "I checked it" from becoming self-deception. Follow the checklist style in

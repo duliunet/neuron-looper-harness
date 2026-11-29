@@ -104,7 +104,7 @@ the adapter config keys, the installer, or the probe.
 Every such upgrade lands in the same pass with:
 
 1. this file updated — the contract, the resolution order, and any new invariant;
-2. an `archive/versions.md` row and a skeleton stamp bump;
+2. a `CHANGELOG.md` entry (`archive/versions.md` is frozen after v76; bump `core_min` only when instances must change);
 3. the `references/checklist.md` audit row;
 4. `references/machine-migration.md` / install docs when the installer or probe changed;
 5. the plugin's own test suite green (`node --test` in its directory); an installed copy is

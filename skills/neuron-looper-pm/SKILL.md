@@ -43,7 +43,7 @@ were never wrong — nobody ever figured out what they were for.**
 
 ## How to talk (write for a reader who skims: short lines, one question, pictures over prose — this outranks everything below)
 
-All user-facing output is Simplified Chinese. **Turn format, jargon table, and prototype rule come from `neuron-looper-harness/references/discussion-protocol.md`** (① found → ② recommend + picture → ③ one question with consequences → ④ echo what the answer changed); the bullets below are PM-specific additions.
+All user-facing output follows the user's current language (`neuron-looper-core/references/language.md`). **Turn format, jargon table, and prototype rule come from `neuron-looper-harness/references/discussion-protocol.md`** (① found → ② recommend + picture → ③ one question with consequences → ④ echo what the answer changed); the bullets below are PM-specific additions.
 
 - **At most 2 questions per turn, ideally 1.** Offer two clearly different options instead of an open question whenever possible.
 - Open each turn with **one sentence restating the current understanding**, so the user can correct it cheaply.

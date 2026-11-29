@@ -134,4 +134,4 @@ When the optional advisory spec lock is in use, every boundary above also releas
 hides the spec from the next session's entry pack. An abnormal end is covered by the TTL and
 `gc`; never delete another session's lock by hand.
 
-**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep — full paragraph in `references/gates-detail.md` (Status flow at every exit).
+**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep (`neuron-looper-harness/references/git-report.md`) — full text in `references/gates-detail.md` § Status flow at every exit.

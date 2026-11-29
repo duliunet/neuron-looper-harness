@@ -72,4 +72,4 @@ When intent or tradeoffs are fuzzy (or on `architecture` path), run relentless o
 
 Veto = `动的风险 X (本轮现场证据) > 不动的代价 Y (💸 台账第 N 行)`; history-only votes are invalid. Cost model: benefit · one-time cost · ongoing cost (+ the instance's domain line). Output contract and anti-patterns: `references/veto-cost-output.md`.
 
-Diagnosis cap: 7 rounds per blocker, 3rd root-cause pivot → blocker card (core rule ④). Exit (开干 / 搁置): close self-check (`neuron-looper-harness/references/work-kinds.md` §3 item 5; problem → ask with situation · difficulty · directions), then the workspace git sweep per `neuron-looper-harness/references/git-report.md`.
+Diagnosis cap: 7 rounds per blocker, 3rd root-cause pivot → blocker card (core rule ④). Exit (开干 / 搁置): close self-check (`neuron-looper-harness/references/work-kinds.md` §3 item 1; problem → ask with situation · difficulty · directions; clean → one `self-check: clean` line in the exit confirmation), then the workspace git sweep per `neuron-looper-harness/references/git-report.md`.

@@ -13,7 +13,7 @@ When the calling harness / Gate 2 spec carries `change_tier:`:
 ## The five stages (one-line form)
 
 ```
-1. SPEC        ≤1000 chars, Simplified Chinese: goal · observable done-condition · layer (substrate vs business) · non-goals.
+1. SPEC        ≤1000 chars, user's language: goal · observable done-condition · layer (substrate vs business) · non-goals.
                Neutral vocabulary from the first line (wording check, before).
                Terms by name or ID (the spec is agent-to-agent; words to the user use the name plus a short explanation), from the spec's Terms & Definitions section (aligned with <prefix>-looper-milestone/references/<prefix>.genome.md, fallback terms.md). Re-read the genome seed before writing this slice spec and before any code;
                the term-pointer gate items that neuron-looper-core/references/term-pointers.md §7 assigns to engineering Stage 1 — plan rows carry a `依据术语` column — FAIL → back to the milestone and ask the user, no code.

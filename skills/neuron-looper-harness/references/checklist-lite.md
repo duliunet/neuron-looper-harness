@@ -9,7 +9,7 @@
 5. Framework base: no new exported or cross-file function / method and no signature change without the user's approval → list it `status: open` and ask. A same-file private helper → a new-code table row (signature, call sites, why no reuse), reviewed at delivery. Never hide a helper in a nested closure.
 6. Smallest edit that lands the slice; reuse before inventing. The exit report carries the reuse table and the new-code table.
 7. Tests: only the changed packages, race detector on where the stack has one.
-8. Review is independent: send `neuron-looper-engineering/references/review-brief.md` filled and un-narrowed; interrupted → re-dispatch; "pre-existing" needs a base-commit reproduction.
+8. Review is independent: send `neuron-looper-engineering/references/review-brief.md` filled and un-narrowed; interrupted → re-dispatch; "pre-existing" needs a base-commit reproduction; a user `skip review` (ordinary change only) is recorded per that file's § Skipping review.
 9. Concurrency: every timeout / cancel path releases what it started — prove it.
 10. Before commit / push post `改动汇报 S<n>` and wait for approval.
 11. Two sources contradict → stop, Contradiction Interrupt (`references/contradiction.md`). Same blocker seven rounds → blocker card, ask.

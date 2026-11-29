@@ -7,8 +7,8 @@ description: "Rebuild a module's panorama (placement / data flow / progress) aga
 
 > **Output language.** This skill is written in English, but everything it emits
 > to the user — the panorama file, diagram node labels, and the conversational
-> summary — is written in **Simplified Chinese**, per the user's global AGENTS.md. English
-> here is for the instructions; Chinese is for the artifacts.
+> summary — is written in the user's current language (`neuron-looper-core/references/language.md`).
+> English here is for the instructions; machine-key headings stay verbatim.
 
 ## What this skill solves
 

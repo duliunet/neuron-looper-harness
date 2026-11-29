@@ -7,8 +7,8 @@ description: "Goal-driven orchestration: goal card, ground, court, route by work
 
 Purpose: the orchestration entry of the neuron-looper family — goal card, grounding, court ruling, routing by kind, verification against done-criteria, closing record. Every `<prefix>-looper-milestone` ★EXPLICIT INVOKE★s it as construction Stage 3. Invoke = Stage 0.
 
-**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. The one-line iron rules below bind from turn one; other files only when their read-table row fires.
-**Small-change lane.** One grep / Read answers it → answer, no stages (courts only after Gate 1 rules one). Clear one-file edit, no new mechanism or contract, outside the framework base → `references/work-kinds.md` §2b, `change_tier: tweak`.
+**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. The one-line iron rules below bind from turn one; other files only when their read-table row fires; courts only after Gate 1 rules one.
+**Small-change lane.** One grep / Read answers it → answer, no stages. Clear one-file edit, no new mechanism or contract, outside the framework base → `references/work-kinds.md` §2b, `change_tier: tweak`.
 **Lite entry** — any one holds: the instance marks a local model · more than ~10 diagnosis / log-reading rounds this session · entered with a handoff card · a one-file small edit → `references/checklist-lite.md` is the whole entry.
 
 | Stage | Do | Read |
@@ -16,20 +16,19 @@ Purpose: the orchestration entry of the neuron-looper family — goal card, grou
 | 0 goal card | write / confirm `goal-card` in the working spec head; empty goal → one goal question only | `references/work-kinds.md` §1 |
 | 1 ground · Gate 1 | `neuron-looper-bg-memory` (delta for later slices) → restatement + convene ruling → user confirms (【自动档】: auto-accept recommended, record `节奏=自动档 assumed`) | `references/ground-and-rule.md` · `references/gate-contracts.md` · `references/gear-mode.md` |
 | 2 court (only if ruled) · Gate 2 | court → Verdict; implementation → `gate2-card` → next call `Skill(neuron-looper-engineering)` | `references/courts.md` · `references/gate2-handoff.md` |
-| close | verify done-criteria → `▶ 结论记录` + close self-check (six dimensions; problem → ask with situation · difficulty · directions) → status flow + git sweep | `references/work-kinds.md` §3 · `references/status-report.md` |
+| close | verify done-criteria → close self-check (six dimensions; problem → ask with situation · difficulty · directions) → wording scan + `▶ 结论记录` + 已收口 (`self-check: clean`) → git sweep → status flow | `references/work-kinds.md` §3 · `references/status-report.md` |
 
 Fatal rules: ① Slice exit — smoke + build/deploy green → next action is the slice-exit checklist (`references/status-report.md` §3) verbatim; missing item = "缺 X，正在补". ② Gates are artifacts — no advance without the stage's `json` card in the spec; "go ahead" fixes scope, never waives a record; each S<n>'s first tool call writes its `gate1`/`gate2` cards + 状态头 当前切片, `no_power` adds a `⏳` row, close = `▶ 结论记录` + 状态头 off 施工中, spec + `.active-spec` committed at every slice exit; whoever lands a wording change cleans up the old wording in the same slice; the other side only verifies. ③ Every repository edit invokes `neuron-looper-engineering` first. ④ Two sources contradicting on a checkable fact freeze the pipeline → Contradiction Interrupt. ⑤ Seven-round diagnosis cap → blocker card, ask. ⑦ No construction before core ⑦ (`plan-confirm`). ⑥ Version `A.B.C.D` per core ⑥: fix → C+1; major → B+1, C=0; A user-only; D = commit count; once per change.
 Record headings: a slice record opens with `## S<n> … 记录` holding real content (accepted tokens: `references/gate-contracts.md` § Slice record heading).
-Rest: see the read table below — on entering a row, the next tool call is a `Read` of that file. Full text of every section: `references/orchestration.md` (heading first).
+Rest: on entering a read-table row, the next tool call is a `Read` of that file. Full text of every section: `references/orchestration.md` (heading first).
 
 ## Iron rules (one-line form; full text `references/orchestration.md` § Iron rules, `references/iron-rules.md`)
 
 - **Subagents are unrestricted** — spawn them for any work (verification, implementation, research, review) whenever they help.
-- **Independent review + evolution** — code / scripts / config changes close on an independent reviewer; the brief (`neuron-looper-engineering/references/review-brief.md`, filled, never narrowed) names **performance and elegance** beside correctness and races; a bar-count-only review is `review✗` and blocks commit/SHIP; an interrupted review is re-dispatched, never skipped; a core back-end algorithm change gets one fresh-session review; ask the user before acting on findings.
-- **Surgical edit + framework reuse** — smallest edit that lands the slice; reuse framework / substrate before inventing; **no new exported or cross-file method, or signature change, in the framework base without the user's explicit approval**.
-- **Gear mode** — as in the description; unset = 【手动档】 (`references/gear-mode.md`).
+- **Independent review + evolution** — code / scripts / config changes close on an independent reviewer; the brief (`neuron-looper-engineering/references/review-brief.md`, filled, never narrowed) names **performance and elegance** beside correctness and races; a bar-count-only review is `review✗` and blocks commit/SHIP; interrupted → re-dispatched; only the user's explicit skip waives it — ordinary changes only, never a core back-end algorithm (`review-brief.md` § Skipping review); a core back-end algorithm change gets one fresh-session review; ask the user before acting on findings.
+- **Surgical edit + framework reuse** — smallest edit that lands the slice; reuse framework / substrate before inventing; **no new exported or cross-file function / method, or signature change, in the framework base without the user's explicit approval**; private helper → new-code table, none hidden in a closure.
 - **Batch regression ledger** — human/device-only checks dual-write to `docs/<prefix>/👀-batch-regression.md` and unify after package delivery (`references/batch-regression.md`).
-- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (oversize → `MANIFEST.md` + gitignore), scratch `$HOME/tmp/<purpose>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
+- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (>5 MB or always-large → `MANIFEST.md` + gitignore), scratch `$HOME/tmp/<purpose>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
 - **External facts are researched, labeled and time-boxed** — local code stays the source of truth.
 - **Ground before you rule** — no restatement, Motion or convene ruling from impressions.
 - **Standing user decisions are ground** — read the spec's standing-decisions section first.

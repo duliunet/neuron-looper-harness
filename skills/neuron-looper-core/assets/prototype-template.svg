@@ -18,9 +18,9 @@
   <rect x="24" y="100" width="208" height="416" fill="#ffffff" stroke="#e2e8f0"/>
   <rect x="40" y="118" width="176" height="30" rx="6" fill="#eff6ff"/>
   <text x="56" y="138" font-size="12" fill="#1d4ed8">▸ Category</text>
-  <text x="56" y="176" font-size="12" fill="#475569">　Item 1</text>
-  <text x="56" y="206" font-size="12" fill="#475569">　Item 2</text>
-  <text x="56" y="236" font-size="12" fill="#475569">　Item 3</text>
+  <text x="68" y="176" font-size="12" fill="#475569">Item 1</text>
+  <text x="68" y="206" font-size="12" fill="#475569">Item 2</text>
+  <text x="68" y="236" font-size="12" fill="#475569">Item 3</text>
 
   <!-- Main region -->
   <rect x="248" y="100" width="688" height="416" fill="#ffffff" stroke="#e2e8f0"/>
@@ -37,11 +37,11 @@
   <text x="608" y="204" font-size="12" fill="#64748b">Detail (placeholder)</text>
   <rect x="608" y="220" width="240" height="40" rx="8" fill="#f1f5f9"/>
   <rect x="664" y="272" width="232" height="40" rx="8" fill="#dbeafe"/>
-  <text x="608" y="470" font-size="11" fill="#94a3b8">Draw one cell each for empty / loading / error, not only the filled state</text>
+  <text x="608" y="470" font-size="11" fill="#94a3b8">Show empty / loading / error too</text>
 
   <!-- Callouts -->
   <circle cx="812" cy="74" r="3" fill="#dc2626"/>
-  <text x="272" y="500" font-size="11" fill="#94a3b8">① top bar right: tasks entry  ② left: categories  ③ main left: list  ④ main right: detail</text>
+  <text x="272" y="500" font-size="11" fill="#94a3b8">① top bar right: tasks entry · ② left: categories · ③ main left: list · ④ main right: detail</text>
 
   <text x="24" y="536" font-size="11" fill="#94a3b8">Wireframe shows hierarchy and positions only; colour, icons and motion belong to a design skill or real screenshots.</text>
 </svg>

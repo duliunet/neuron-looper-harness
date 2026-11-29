@@ -74,7 +74,7 @@ The report has exactly these five parts:
    - Post the MR URL where the work is reported (issue comment, spec, or the construction report).
    - Never merge it. Opening is automation; merging is the reviewer's decision.
    - If creation fails (no token, no permission, protected target, API error), report the exact reason together with the branch name. A failed MR is not a ship failure, and blind retries are not the fix.
-4. **aggregate review** (brief: `references/review-brief.md`) — run the `references/code-review-fallback.md`
+4. **aggregate review** (brief: `references/review-brief.md`; skipped only for slices the user skipped, `references/review-brief.md` § Skipping review) — run the `references/code-review-fallback.md`
    checklist **once more across ALL of the loop's commits at once**. You may run it
    yourself or hand it to a review subagent (the main thread verifies every
    finding). That cross-commit scope plus the "last look ever" mindset is what the

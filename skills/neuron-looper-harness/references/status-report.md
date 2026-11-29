@@ -58,7 +58,7 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 - [ ] review✓    <review 文件路径 | 评审子会话 ses_… | 人工评审人>   (独立 subagent/人, 不得自评; 核心后台算法: 首轮全新会话 fresh: yes + 次轮主线程 main-confirm 收口, 推送前, 不开第三轮)
 - [ ] plan✓      ▶ 开发计划 第 <行> 已勾 ☑ @<commit>
 - [ ] ⑤ 已完成 <☑数>/<总数> ≈ <p>%（剩 <□+◐数> 项，其中 ◐ <◐数>）· 下一步 <一项> — <理由>
-- [ ] receipt✓   review-receipt reviewed <base>..<head> == 最终 head (或仅差 post-review 所记的建议项, 测试已重跑绿) · 必改 n / 应修 n / 建议 n   (代码切片; 无 → 未评审 + 原因)
+- [ ] receipt✓   review-receipt reviewed <base>..<head> == 最终 head (或仅差 post-review 所记的建议项, 测试已重跑绿) · 必改 n / 应修 n / 建议 n   (代码切片; 无 → 未评审 + 原因; user skip → `not reviewed (user skipped)` + answer coordinate, `neuron-looper-engineering/references/review-brief.md` § Skipping review)
 - [ ] spec✓      本片 gate1/gate2/gate2-record 卡在 spec · no_power/red 已成 ⏳ 行 · 状态头已更新 · spec + .active-spec 已 commit @<commit>
 - [ ] supersede✓ `.active-spec` names the current spec · wording this slice changed (or `wording: none`): `grep -lF '<old wording>' <spec-dir>/*.md` lists only closed or replaced specs carrying a `superseded → <row / file §>` banner (active specs are rewritten, not bannered) and the current spec, whose `grep -nF '<old wording>' <current-spec>` hits only its change record
 - [ ] leftover✓  遗留项全部落成 ⏳ / 💸 行或 GitLab issue #（不许散文遗留）

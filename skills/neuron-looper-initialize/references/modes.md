@@ -14,7 +14,7 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 
 **The advisory spec lock (v61, optional) is part of this contract when a workspace uses it.** It is deliberately harness-independent — a CLI plus one JSON file per spec, carrying owner · timestamps · pid · host, with `acquire` / `release` / `heartbeat` / `status` / `gc` and `--force` — so a harness that cannot host a per-turn hook still gets the same claim discipline. The OpenCode entry pack reads it and renews / releases its own session's claim, never creating one; the milestone's spec-control and ship references own the acquire and release procedure. Changing either side without the other in the same pass leaves a stale contract, exactly like a plugin change without a versions row.
 
-**Plugin upgrades are contract changes.** The per-turn hook plugin and this skill's hook contract are versioned together. Any plugin change that alters the injected pack, the prefix/domain resolution, the injection channel, the checkpoint cadence or scope, the adapter config, the installer or the probe must land in the same pass with: `references/harness-hooks.md` updated (including the resolution order and the rule that an injected entry-pack message never counts as a domain mention), a `archive/versions.md` row plus a skeleton stamp bump, the `references/checklist.md` audit row, the install/probe docs when they change, and the plugin's own test suite green. A plugin upgrade without the skill sync — or a hook-contract change without the plugin change — is incomplete; the next generation would encode a stale contract.
+**Plugin upgrades are contract changes.** The per-turn hook plugin and this skill's hook contract are versioned together. Any plugin change that alters the injected pack, the prefix/domain resolution, the injection channel, the checkpoint cadence or scope, the adapter config, the installer or the probe must land in the same pass with: `references/harness-hooks.md` updated (including the resolution order and the rule that an injected entry-pack message never counts as a domain mention), a `CHANGELOG.md` entry (`archive/versions.md` is frozen after v76; bump `core_min` only when instances must change), the `references/checklist.md` audit row, the install/probe docs when they change, and the plugin's own test suite green. A plugin upgrade without the skill sync — or a hook-contract change without the plugin change — is incomplete; the next generation would encode a stale contract.
 
 ## 2c. Shared generic components (never generated per prefix)
 
@@ -152,8 +152,8 @@ Upgrade instead:
    definitions, methods, thresholds, sources and statuses stay byte-identical (`cut -d'|' -f1-10` of the old rows before / after);
    new concepts are never added here — they go to `候选与不收` as `待问` and are asked at the next entry (`Stage 0d`).
    Case law and history notes stay byte-identical (`sha256sum` before / after); record the upgrade in the table file's closing
-   note, not in history notes. Verify: `python3 neuron-looper-core/scripts/term-gate.py` on that file runs and ends `PASS` (cannot run or errors → the by-hand walk in
-   `neuron-looper-core/references/term-pointers.md` ("How to check"), recorded `by hand`; warnings
+   note, not in history notes. Verify: `python3 neuron-looper-core/scripts/term-gate.py` on that file runs and ends `PASS` (cannot run or errors → walk items 3 and 9–15 in
+   `neuron-looper-core/references/term-pointers-detail.md` §7 by hand, recorded `PASS (by hand, …)`; warnings
    allowed while the gate is `grace` / `宽限`; the owner switches it to `hard` / `硬` after confirming the roots). Then run step 11 if the file is still named `terms.md`. No `core_min` bump.
 
 11. **Genome filename (stamp-independent, one instance at a time, on the owner's say-so; may run in the same pass as step 10).** Detect:
@@ -162,6 +162,6 @@ Upgrade instead:
     Rewrite the instance `SKILL.md` read-table path, and any live (not case-law, not history-notes) pointer, from `references/terms.md`
     to `references/<prefix>.genome.md`. Put that row first in the read table: the entry seed, before the working spec.
     Existing IDs, names, definitions and case-law / history-notes stay byte-identical (`sha256sum` before / after).
-    Verify `python3 neuron-looper-core/scripts/term-gate.py` on the new path ends `PASS` (cannot run → the same by-hand walk; warnings allowed in `宽限`). No `core_min` bump.
+    Verify `python3 neuron-looper-core/scripts/term-gate.py` on the new path ends `PASS` (cannot run or errors → the same by-hand walk in `term-pointers-detail.md` §7; warnings allowed in `宽限`). No `core_min` bump.
 
 **Current version: v77** (the `(vNN)` in the `neuron-looper-core` title). `archive/versions.md` is frozen after v76's row: generic changes from now on go into `neuron-looper-core/CHANGELOG.md` and need no instance upgrade; an instance changes only for project facts or a `core_min` bump. A v70-or-older instance is migrated, not patched: use `references/migrate-v71.md` from the v1.0 release (this edition no longer ships it), then upgrade here.

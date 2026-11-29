@@ -36,4 +36,4 @@ Budget by section: heading first, the current stage's section only; entry pack a
 
 ## 6. Lint
 
-Editing a skill: every read / load line names its trigger or limit; budgets (bare ≤3.5k · disc ≤8k · build ≤12k · stage peak ≤18k, `wc -c` ÷ 4) are in detail §6.
+Editing a skill: every heavy-source read / load / reload line names its trigger or limit; budgets (bare ≤3.5k · disc ≤8k · build ≤12k · stage peak ≤18k, `wc -c` ÷ 4) are in detail §6.
