@@ -48,9 +48,20 @@ project `.opencode/skills/`.
 
 ```bash
 SKILLS=~/.config/opencode/skills
-ls "$SKILLS" | grep -- '-looper-milestone\|-brainstorm\|-testcase'
-grep -m1 "骨架版本\|Skeleton version" "$SKILLS/<prefix>-looper-milestone/SKILL.md"
-grep -o "骨架 v[0-9]*" "$SKILLS/<prefix>-brainstorm/SKILL.md" | sort -V | tail -1   # brainstorm stamp
+ls "$SKILLS" | grep -E -- '-looper-milestone|-brainstorm|-testcase'
+# Milestone stamp. Real tokens only — does not match the read-table row 骨架版本史.
+# SKILL.md banners: 骨架版本: vNN / Skeleton version: vNN / 骨架 vNN / Skeleton vNN.
+# After v71 the last restamp often lives only in references/history-notes.md;
+# if SKILL.md has none, take the highest token there (same banner forms, plus
+# restamp bullets `- vNN` / `* vNN` and table cells `| vNN |`).
+# No shell: open SKILL.md and look for those banner forms (ignore 骨架版本史).
+# If none, open references/history-notes.md and take the highest such vNN.
+# None in either = no stamp.
+ms="$SKILLS/<prefix>-looper-milestone"
+stamp=$(grep -E -o '骨架版本: *v[0-9]+|Skeleton version: *v[0-9]+|骨架 v[0-9]+|Skeleton v[0-9]+' "$ms/SKILL.md" 2>/dev/null | grep -E -o 'v[0-9]+' | sort -V | tail -1)
+[ -n "$stamp" ] || stamp=$(grep -E -o '骨架版本: *v[0-9]+|Skeleton version: *v[0-9]+|骨架 v[0-9]+|Skeleton v[0-9]+|[-*] v[0-9]+|\| v[0-9]+ \|' "$ms/references/history-notes.md" 2>/dev/null | grep -E -o 'v[0-9]+' | sort -V | tail -1)
+printf '%s\n' "${stamp:-none}"
+grep -E -o '骨架 v[0-9]+' "$SKILLS/<prefix>-brainstorm/SKILL.md" | sort -V | tail -1   # brainstorm stamp
 ```
 
 When the requested prefix already has a milestone skill — or the user asks to
@@ -70,9 +81,15 @@ Upgrade instead:
    model guessed leaves the other instances on an older skeleton, and the user
    cannot tell which one moved.
 
-1. **Read the stamp.** No stamp = pre-stamp era; audit against the full §3 (`references/checklist.md`)
-   checklist. A stamp older than the current version = audit only the deltas
-   listed in `archive/versions.md`.
+1. **Read the stamp.** Use the command above (`grep -E`, portable) or the no-shell
+   fallback in its comments. A real stamp is a banner token `骨架版本: vNN` /
+   `Skeleton version: vNN` / `骨架 vNN` / `Skeleton vNN` — never the read-table
+   row `骨架版本史`. After v71, thin instances often have no SKILL.md banner; the
+   last restamp lives in `references/history-notes.md` (take the highest token
+   when SKILL.md has none, including restamp bullets `- vNN` and table cells
+   `| vNN |`). No stamp in either file = pre-stamp era; audit against the full
+   §3 (`references/checklist.md`) checklist. A stamp older than the current
+   version = audit only the deltas listed in `archive/versions.md`.
 2. **Report the gap list to the user before editing** (which skeleton items are
    missing, where they will be inserted). Then retrofit.
 
