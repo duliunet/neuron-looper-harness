@@ -132,15 +132,25 @@ On a live project the entry point is the generated `<prefix>-looper-milestone`. 
 
 People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
 
-**Detailed maps** (who calls whom, and one round from a request to a recallable conclusion). These two frames are rendered from `docs/diagrams/src/LooperFlow.tsx` and are labelled in Chinese; the SVG diagrams above are the bilingual versions. Change the TypeScript and re-render (see `docs/diagrams/README.md`); do not edit the PNGs by hand.
+**Detailed maps** (who calls whom, and one round from a request to a recallable conclusion). The two diagrams below are hand-written SVGs with English labels, in the same style as the artwork above. The TypeScript source that first described this layout is still in `docs/diagrams/` (see `docs/diagrams/README.md`). The older Remotion frames `docs/looper-flow-A.png` and `docs/looper-flow-B.png` remain in the tree but are no longer used in this README.
 
 **Who calls whom**
 
-![Who calls whom](docs/looper-flow-A.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/who-calls-whom-en-dark.svg">
+    <img src="docs/assets/who-calls-whom-en-light.svg" alt="Who calls whom: a user request, an optional GitLab issue, or a timer tick enters the orchestration layer (project milestone, harness, optional brainstorm), then stage pieces (bg-memory, optional debate, engineering, testify, smoke base, testcase), then the control plane and write-back." width="900">
+  </picture>
+</p>
 
 **One-round lifecycle**
 
-![One-round lifecycle](docs/looper-flow-B.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/round-lifecycle-en-dark.svg">
+    <img src="docs/assets/round-lifecycle-en-light.svg" alt="One-round lifecycle: discuss (spec only), build (each slice clears the gates then ships), and close (write-back a conclusion the next round can recall)." width="900">
+  </picture>
+</p>
 
 ## The twelve skills
 

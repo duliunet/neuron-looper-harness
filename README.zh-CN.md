@@ -132,15 +132,25 @@
 
 一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
 
-**更细的图**（谁调用谁，以及从一句话到可回忆结论的一轮）。这两张是 Remotion 渲染的静态帧，图源在 `docs/diagrams/src/LooperFlow.tsx`，图上的标注是中文；上面的 SVG 是中英对照版。改图改 TSX 再重渲染（命令见 `docs/diagrams/README.md`），不要手改 PNG。
+**更细的图**（谁调用谁，以及从一句话到可回忆结论的一轮）。下面两张是手写 SVG，中文标注，风格与上面的插图一致。最初描述这一布局的 TypeScript 源仍在 `docs/diagrams/`（命令见 `docs/diagrams/README.md`）。旧的 Remotion 帧 `docs/looper-flow-A.png` 和 `docs/looper-flow-B.png` 还留在仓库里，但本 README 已不再引用。
 
 **谁调用谁**
 
-![谁调用谁](docs/looper-flow-A.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/who-calls-whom-zh-dark.svg">
+    <img src="docs/assets/who-calls-whom-zh-light.svg" alt="谁调用谁：用户一句话、可选的 GitLab issue 或定时 tick 进入编排层（项目 milestone、harness、可选 brainstorm），再进入阶段件（bg-memory、可选 debate、engineering、testify、冒烟底座、testcase），最后是控制面与回写。" width="900">
+  </picture>
+</p>
 
 **一轮生命周期**
 
-![一轮生命周期](docs/looper-flow-B.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/round-lifecycle-zh-dark.svg">
+    <img src="docs/assets/round-lifecycle-zh-light.svg" alt="一轮生命周期：讨论态只写 spec，施工态每片过闸再提交，收口把结论写回给下一轮回忆。" width="900">
+  </picture>
+</p>
 
 ## 十二个件各自干什么
 

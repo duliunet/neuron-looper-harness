@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1020" role="img" aria-labelledby="title desc">
+  <title id="title">从一句话到可回忆的结论</title>
+  <desc id="desc">一轮生命周期：讨论态只写 spec 不写代码；施工态过 Gate 1 与 Gate 2 再交付；收口把下一轮能回忆的结论写回去。</desc>
+  <rect width="1280" height="1020" rx="28" fill="#F4F6FB"/>
+  <rect x="1.5" y="1.5" width="1277" height="1017" rx="26.5" fill="none" stroke="#D5DCEC" stroke-width="3"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Helvetica, Arial, sans-serif">
+    <text x="48" y="40" font-size="13" font-weight="700" letter-spacing="1.5" fill="#3B5BDB">图 B  ·  一轮生命周期</text>
+    <text x="48" y="74" font-size="26" font-weight="700" fill="#0F172A">从一句话到可回忆的结论</text>
+    <text x="48" y="102" font-size="14" fill="#5B6578">三车道（管理 / 讨论 / 施工）不新增第四态；每片一个 commit，判决与用例同轮回写。</text>
+  <rect x="36" y="126" width="1208" height="196" rx="22" fill="#FFFFFF" stroke="#7048E8" stroke-width="2"/>
+  <text x="54" y="152" font-size="13" font-weight="700" letter-spacing="1.1" fill="#7048E8">讨论态  ·  只写 spec，不写代码</text>
+  <rect x="54" y="174" width="200" height="118" rx="14" fill="#F1ECFF" stroke="#7048E8" stroke-width="2"/>
+  <text x="66" y="194" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">PM</text>
+  <text x="66" y="214" font-size="14" font-weight="700" fill="#7048E8">想法成形</text>
+  <text x="66" y="234" font-size="11.5" fill="#5B6578">需求确认单 + 2–3 方向</text>
+  <path d="M254 233.0 H265" fill="none" stroke="#7048E8" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="274,233.0 265,227.5 265,238.5" fill="#7048E8"/>
+  <rect x="274" y="174" width="200" height="118" rx="14" fill="#F1ECFF" stroke="#7048E8" stroke-width="2"/>
+  <text x="286" y="194" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">GATE 0</text>
+  <text x="286" y="214" font-size="14" font-weight="700" fill="#7048E8">六问 / 否决庭</text>
+  <text x="286" y="234" font-size="11.5" fill="#5B6578">判需求立不立得住</text>
+  <path d="M474 233.0 H485" fill="none" stroke="#7048E8" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="494,233.0 485,227.5 485,238.5" fill="#7048E8"/>
+  <rect x="494" y="174" width="200" height="118" rx="14" fill="#F1ECFF" stroke="#7048E8" stroke-width="2"/>
+  <text x="506" y="194" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">SPEC</text>
+  <text x="506" y="214" font-size="14" font-weight="700" fill="#7048E8">目标三层 + 开发计划</text>
+  <text x="506" y="234" font-size="11.5" fill="#5B6578">每模块一行  ☐ / ◐ / ☑</text>
+  <rect x="714" y="202" width="200" height="60" rx="30" fill="#FFFFFF" stroke="#E8590C" stroke-width="2"/>
+  <text x="814" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#E8590C">开干面板</text>
+  <text x="814" y="242" text-anchor="middle" font-size="12" font-weight="700" fill="#E8590C">（用户点头）</text>
+  <text x="1000" y="210" font-size="13" fill="#5B6578">管理态：定时 tick 只 triage /</text>
+  <text x="1000" y="228" font-size="13" fill="#5B6578">回写 / 列「待你点名」，</text>
+  <text x="1000" y="246" font-size="13" fill="#5B6578">不写代码、不开 subagent。</text>
+  <path d="M640 322 V335" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="640,344 634.5,335 645.5,335" fill="#3B5BDB"/>
+  <rect x="36" y="344" width="1208" height="390" rx="22" fill="#FFFFFF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="54" y="370" font-size="13" font-weight="700" letter-spacing="1.1" fill="#3B5BDB">施工态  ·  每片过闸再开下一片</text>
+  <rect x="54" y="392" width="172" height="118" rx="14" fill="#EDF0FF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="66" y="412" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 1</text>
+  <text x="66" y="432" font-size="14" font-weight="700" fill="#3B5BDB">切片 spec</text>
+  <text x="66" y="452" font-size="11.5" fill="#5B6578">≤1 模块 / ≤5 文件 /</text>
+  <text x="66" y="467" font-size="11.5" fill="#5B6578">1 套冒烟</text>
+  <path d="M226 451.0 H233" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="242,451.0 233,445.5 233,456.5" fill="#3B5BDB"/>
+  <rect x="242" y="392" width="172" height="118" rx="14" fill="#EDF0FF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="254" y="412" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 2</text>
+  <text x="254" y="432" font-size="14" font-weight="700" fill="#3B5BDB">钉基线</text>
+  <text x="254" y="452" font-size="11.5" fill="#5B6578">先 git pull，再取坐标</text>
+  <path d="M414 451.0 H421" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="430,451.0 421,445.5 421,456.5" fill="#3B5BDB"/>
+  <rect x="430" y="392" width="172" height="118" rx="14" fill="#EDF0FF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="442" y="412" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 3</text>
+  <text x="442" y="430" font-size="14" font-weight="700" fill="#3B5BDB">harness →</text>
+  <text x="442" y="446" font-size="14" font-weight="700" fill="#3B5BDB">engineering</text>
+  <text x="442" y="466" font-size="11.5" fill="#5B6578">有奠基记录才可跳过</text>
+  <path d="M602 451.0 H609" fill="none" stroke="#3B5BDB" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="618,451.0 609,445.5 609,456.5" fill="#3B5BDB"/>
+  <rect x="618" y="392" width="172" height="118" rx="14" fill="#EDF0FF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="630" y="412" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">汇报</text>
+  <text x="630" y="432" font-size="14" font-weight="700" fill="#3B5BDB">台账 + 回执</text>
+  <text x="630" y="452" font-size="11.5" fill="#5B6578">receipt harness✓</text>
+  <text x="630" y="467" font-size="11.5" fill="#5B6578">engineering✓</text>
+  <rect x="806" y="420" width="210" height="60" rx="30" fill="#FFFFFF" stroke="#E8590C" stroke-width="2"/>
+  <text x="911" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#E8590C">GATE 1</text>
+  <text x="911" y="460" text-anchor="middle" font-size="12" font-weight="700" fill="#E8590C">编译 + 全量单测</text>
+  <text x="1028" y="456" font-size="12" fill="#5B6578">↓  接下一行</text>
+  <path d="M640 510 V529" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="640,538 634.5,529 645.5,529" fill="#E8590C"/>
+  <rect x="64" y="538" width="196" height="118" rx="14" fill="#FFF4EC" stroke="#E8590C" stroke-width="2"/>
+  <text x="76" y="558" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">GATE 2</text>
+  <text x="76" y="578" font-size="14" font-weight="700" fill="#E8590C">testify 定档</text>
+  <text x="76" y="598" font-size="11.5" fill="#5B6578">档位 + 计划卡（主线程写）</text>
+  <path d="M260 597.0 H269" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="278,597.0 269,591.5 269,602.5" fill="#E8590C"/>
+  <rect x="278" y="538" width="196" height="118" rx="14" fill="#FFF4EC" stroke="#E8590C" stroke-width="2"/>
+  <text x="290" y="558" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">冒烟</text>
+  <text x="290" y="578" font-size="14" font-weight="700" fill="#E8590C">真链底座</text>
+  <text x="290" y="598" font-size="11.5" fill="#5B6578">下一步就是这次 Skill 调用</text>
+  <path d="M474 597.0 H483" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="492,597.0 483,591.5 483,602.5" fill="#E8590C"/>
+  <rect x="492" y="538" width="196" height="118" rx="14" fill="#FFF4EC" stroke="#E8590C" stroke-width="2"/>
+  <text x="504" y="558" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">用例</text>
+  <text x="504" y="578" font-size="14" font-weight="700" fill="#E8590C">&lt;prefix&gt;-testcase</text>
+  <text x="504" y="598" font-size="11.5" fill="#5B6578">会重复的路径同轮落用例</text>
+  <path d="M688 597.0 H697" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="706,597.0 697,591.5 697,602.5" fill="#E8590C"/>
+  <rect x="706" y="538" width="196" height="118" rx="14" fill="#FFF4EC" stroke="#E8590C" stroke-width="2"/>
+  <text x="718" y="558" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">GATE 3</text>
+  <text x="718" y="578" font-size="14" font-weight="700" fill="#E8590C">域终审</text>
+  <text x="718" y="598" font-size="11.5" fill="#5B6578">按档位；长跑先签字</text>
+  <path d="M902 597.0 H911" fill="none" stroke="#E8590C" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="920,597.0 911,591.5 911,602.5" fill="#E8590C"/>
+  <rect x="920" y="538" width="196" height="118" rx="14" fill="#EDF0FF" stroke="#3B5BDB" stroke-width="2"/>
+  <text x="932" y="558" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">SHIP</text>
+  <text x="932" y="578" font-size="14" font-weight="700" fill="#3B5BDB">提交 + 推送</text>
+  <text x="932" y="598" font-size="11.5" fill="#5B6578">墓碑清扫 · changelog · 聚合评审</text>
+  <path d="M640 734 V747" fill="none" stroke="#0B8F86" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="640,756 634.5,747 645.5,747" fill="#0B8F86"/>
+  <rect x="36" y="756" width="1208" height="186" rx="22" fill="#FFFFFF" stroke="#0B8F86" stroke-width="2"/>
+  <text x="54" y="782" font-size="13" font-weight="700" letter-spacing="1.1" fill="#0B8F86">收口  ·  结论要能被下一轮回忆</text>
+  <rect x="54" y="804" width="196" height="118" rx="14" fill="#E6F7F5" stroke="#0B8F86" stroke-width="2"/>
+  <text x="66" y="824" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 6</text>
+  <text x="66" y="844" font-size="14" font-weight="700" fill="#0B8F86">回写</text>
+  <text x="66" y="864" font-size="11.5" fill="#5B6578">spec 每片；判决入 case-law</text>
+  <path d="M250 863.0 H259" fill="none" stroke="#0B8F86" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="268,863.0 259,857.5 259,868.5" fill="#0B8F86"/>
+  <rect x="268" y="804" width="196" height="118" rx="14" fill="#E6F7F5" stroke="#0B8F86" stroke-width="2"/>
+  <text x="280" y="824" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 7</text>
+  <text x="280" y="844" font-size="14" font-weight="700" fill="#0B8F86">全景对比图</text>
+  <text x="280" y="864" font-size="11.5" fill="#5B6578">里程碑收口时一张</text>
+  <path d="M464 863.0 H473" fill="none" stroke="#0B8F86" stroke-width="2.5" stroke-linecap="round"/>
+  <polygon points="482,863.0 473,857.5 473,868.5" fill="#0B8F86"/>
+  <rect x="482" y="804" width="196" height="118" rx="14" fill="#E6F7F5" stroke="#0B8F86" stroke-width="2"/>
+  <text x="494" y="824" font-size="11" font-weight="700" letter-spacing="0.6" fill="#5B6578">STAGE 8</text>
+  <text x="494" y="844" font-size="14" font-weight="700" fill="#0B8F86">README 对账</text>
+  <text x="494" y="864" font-size="11.5" fill="#5B6578">仅 readme: yes</text>
+  <rect x="696" y="832" width="210" height="60" rx="30" fill="#FFFFFF" stroke="#0B8F86" stroke-width="2"/>
+  <text x="801" y="856" text-anchor="middle" font-size="12" font-weight="700" fill="#0B8F86">结论记录</text>
+  <text x="801" y="872" text-anchor="middle" font-size="12" font-weight="700" fill="#0B8F86">+ 交接面板</text>
+  <text x="1000" y="840" font-size="13" fill="#5B6578">「收一下」≠ 收口 ≠ 归档：</text>
+  <text x="1000" y="858" font-size="13" fill="#5B6578">收一下只整理与交接，</text>
+  <text x="1000" y="876" font-size="13" fill="#5B6578">spec 留在在办。</text>
+  <circle cx="54" cy="964" r="5" fill="#7048E8"/>
+  <text x="66" y="968" font-size="13" fill="#5B6578">讨论  —  只写 spec</text>
+  <circle cx="666" cy="964" r="5" fill="#3B5BDB"/>
+  <text x="678" y="968" font-size="13" fill="#5B6578">施工  —  每片 Gate 1 + Gate 2 + 单独 commit</text>
+  <circle cx="54" cy="988" r="5" fill="#E8590C"/>
+  <text x="66" y="992" font-size="13" fill="#5B6578">闸  —  回执按切片计，本会话调过不算豁免</text>
+  <circle cx="666" cy="988" r="5" fill="#0B8F86"/>
+  <text x="678" y="992" font-size="13" fill="#5B6578">回写  —  判决 / 用例 / README 各有落点</text>
+  </g>
+</svg>
