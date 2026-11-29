@@ -37,7 +37,7 @@ Fast lanes already say what not to load (`work-kinds.md` §2a / §2b). The slow 
 - **One load per session**: a skill already loaded with `Skill(...)` in this session is not loaded again — not at Gate 2, not at close, not "to re-check the rule". Its text is still in context.
 - **After compaction**: do not re-`Skill()`; `grep -n '^#' <skill>/SKILL.md`, then read only the section the current stage needs.
 - **Subagents**: a fresh subagent may load a skill once; hand it the slice spec and cited coordinates rather than asking it to load sibling skills "for context".
-- **Re-audit**: `scripts/session-audit.py` (OpenCode, read-only; no db → SKIP) reports same-session Skill reloads; run it periodically and compare against the last figure in the working spec.
+- **Re-audit**: count same-session Skill reloads in the session log periodically and compare against the last figure in the working spec.
 
 ## 5. Milestone reference files
 

@@ -169,7 +169,7 @@
 | **bg-memory** | 阶段 1 · 接地 | 重建模块全景（在仓库哪、内部数据流、进度路线），并与架构笔记对账，标出漂移。 |
 | **engineering** | 工程循环 | 测 → 改（优先外科手术式；能复用框架则复用）→ 独立 code-review → SHIP。任何仓库改动都走本循环，一行修复也不例外。 |
 | **pm** | 讨论态引子 | 想法说不清时先进场：挖出真实需求、边界，发散 2–3 个方向加 1 个激进方向，每个方向配一张原型静帧。产出需求确认单写进 spec。不投否决票、不写代码。 |
-| **initialize** | 骨架生成器 | 为项目生成或升级 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase`。v71 起生成薄实例（SKILL ≤ 60 行），通用规则不复制。另带可选的 OpenCode 安装器 `install-goal-cron.sh`。 |
+| **initialize** | 骨架生成器 | 为项目生成或升级 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase`。v71 起生成薄实例（SKILL ≤ 60 行），通用规则不复制。另附可选 OpenCode 插件的手动安装步骤（不带安装脚本）。 |
 | **gitlab** | 任务源适配 | 解析凭据、列 issue、选一个、路由给所属 milestone。自身从不写业务代码。 |
 | **testify** | 测试经济学 | 每个切片 Gate 2 的第一步：按改动风险定测试档位、写测试计划卡，再交给项目的冒烟 skill。 |
 | **debug** | testify 执行延伸 | 诊断或验证要跨机器、进程或桌面会话时进场。项目配方留在项目里。 |
@@ -238,15 +238,12 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 上面装的是「知识」，这一步装的是「每轮提醒」：全局插件在每次请求里追加入场包（状态头 + 当前切片卡 + ⏳），并只在真正跑 milestone 的会话里每 30 次工具调用提醒一次自检。
 
-```bash
-# 先看计划，再落地
-skills/neuron-looper-initialize/scripts/install-goal-cron.sh
-skills/neuron-looper-initialize/scripts/install-goal-cron.sh --yes
-```
+1. 在 `skills/neuron-looper-harness/assets/goal-cron/` 里跑 `node --test`（Node 18+），必须全绿。
+2. 确认 `~/.config/opencode/plugins/` 下没有别的每轮注入插件（两个会注入两份）。
+3. 把这个目录复制到 `~/.config/opencode/plugins/looper-goal-cron/`（Windows：`%USERPROFILE%\.config\opencode\plugins\`），然后重启 OpenCode。
 
-- 只支持 OpenCode；其他 agent 会明确 `SKIP`，不假装成功。
-- 装完重启 OpenCode 才生效，`--verify-only` 随时体检。
-- 已有别的每轮注入插件时安装器直接拒绝（避免注入两份）。
+- 只支持 OpenCode；其他 agent 跳过这一步，技能照常可用。
+- 校验：对比装好的文件和源目录；回滚：删掉副本再重启。
 
 本仓的 `scripts/test-all.sh` 会跑 JavaScript 单测、spec-lock 测试、词条闸门的中英别名测试、家族检查和 shell 语法检查。
 

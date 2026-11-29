@@ -72,8 +72,8 @@ agent actually receives: both `goal_start` and `CronCreate` present → installe
 **Probe before this step, every time.** Detect the harness first (`references/harness-hooks.md`
 §1) and probe its hook surface read-only (§2). Only an **OpenCode** machine with a `green` hook
 probe may construct or install this bundle, and only with the user's explicit consent; the same
-round runs the bundle's own `node --test`. On Codex, Gemini CLI or an unknown agent: do not run
-this installer and do not construct a plugin — record `goal/cron=skipped` (the user declined) or
+round runs the bundle's own `node --test`. On Codex, Gemini CLI or an unknown agent: do not install
+this bundle and do not construct a plugin — record `goal/cron=skipped` (the user declined) or
 `goal/cron=not applicable` (the harness cannot host it). A newer bundle version never justifies
 building a plugin for an unproven hook surface.
 
@@ -81,28 +81,26 @@ Missing → **ask the user**; never install on your own:
 
 | Choice | Meaning | Effect |
 |---|---|---|
-| **install now** | carry the bundle from a machine that has it, then run the installer | goal / cron tools and the continuation loop become available |
+| **install now** | copy the bundle into the plugin directory (steps below) | goal / cron tools and the continuation loop become available |
 | **skip** | the user does not need them on this machine | record `goal/cron=skipped`; manager scheduling degrades to manual ticks |
 
-```bash
-scripts/install-goal-cron.sh                    # plan only (source: the harness skill's canonical copy)
-scripts/install-goal-cron.sh --yes              # apply
-scripts/install-goal-cron.sh --verify-only      # check only
-scripts/install-goal-cron.sh --from <dir>       # another source (workspace copy, old machine)
-```
+Install by hand (no installer script): run `node --test` in
+`<skills>/neuron-looper-harness/assets/goal-cron/` (green), check that no other plugin under the
+global plugin directory provides a per-turn context hook, copy the directory to
+`~/.config/opencode/plugins/looper-goal-cron/`, restart. Verify = the installed files match the
+source directory.
 
-Facts the installer makes explicit, all load-bearing:
+Facts the install relies on, all load-bearing:
 
 - **OpenCode only.** Other agents are out of scope by ruling; there is no Codex / Gemini branch.
 - **The bundle includes its own per-turn hook.** goal / cron and the anchor live in one plugin,
   so this bundle *replaces* the standalone anchor adapter — installing both injects twice per
-  request, and the installer refuses on that conflict. Choose one: bundle (hook + goal + cron)
+  request, so check for another provider before copying. Choose one: bundle (hook + goal + cron)
   or anchor only.
 - **One canonical copy, shared through the repo.** The bundle lives with the harness skill at
-  `<skills>/neuron-looper-harness/assets/goal-cron/`, so a clone of the skills carries it and the
-  installer finds it without arguments. The installed copy under the client's global plugin
-  directory is a deployment, not a second source: edit the canonical one and reinstall. A
-  workspace copy at `<workspace>/.vscode/plugins/<plugin>/` or an explicit `--from` also works.
+  `<skills>/neuron-looper-harness/assets/goal-cron/`, so a clone of the skills carries it. The installed copy under the client's global plugin
+  directory is a deployment, not a second source: edit the canonical one and copy it again. A
+  workspace copy at `<workspace>/.vscode/plugins/<plugin>/` also works as the source.
 - **The bundle carries the advisory spec lock reader (v61).** The same plugin prefers the
   session's own lock, refuses another live session's claim (`spec-locked`) and releases on the
   session-end hook. The lock itself is written by a harness-independent CLI, so a Codex / Gemini
@@ -157,15 +155,14 @@ testcase upgrade in the same pass.
 
 ## 4. Green means
 
-Green **for the record** is the installer's self-test. The injection rows are first-loop spot
+Green **for the record** is the bundle's own `node --test` plus a matching copy. The injection rows are first-loop spot
 checks: a session that never runs the loop may legitimately show no injection, which is not a
 defect.
 
 | Check | Green |
 |---|---|
 | machine probe | exit 0, or warn-only with every warning recorded |
-| installer verify | prints `OK: adapter present, config parses, tests pass` — this is the record's gate |
-| goal / cron bundle | OpenCode with a green probe: `install-goal-cron.sh --verify-only` prints OK, **or** `goal/cron=skipped` was the user's explicit choice *(ask first)*; any other harness: `goal/cron=not applicable`, nothing installed |
+| goal / cron bundle | OpenCode with a green probe: the installed files match `assets/goal-cron/` and its `node --test` was green, **or** `goal/cron=skipped` was the user's explicit choice *(ask first)*; any other harness: `goal/cron=not applicable`, nothing installed |
 | spec lock | `scripts/spec-lock.test.sh` passes; `status` shows this session's claim (or no lock is expected); the CLI is available on every harness |
 | construction-state spec | entry pack **and** `[checkpoint N]` appear after the threshold *(spot check)* |
 | discussion-state spec | entry pack only, checkpoint held back by design *(spot check)* |
@@ -178,20 +175,18 @@ defect.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Nothing injected after a successful install | the client was not restarted | restart, then re-check in a new session |
-| Two packs per request | two providers (this adapter plus another plugin) | keep one; `--verify-only` the keeper |
+| Two packs per request | two providers (this adapter plus another plugin) | keep one; compare the keeper with its source |
 | Checkpoint never appears | spec status is not a construction state, or `checkpointEvery` is `0` | expected for discussion; raise from `0` deliberately |
 | Pack injected but empty/partial | pointer missing or unresolvable, or `sections` do not match the spec headings | fix the pointer; set `--sections` |
-| Installer refuses with exit 3 | a directory already exists | `--verify-only`, or `--force` (backs up first) |
-| Goal/cron installer exits 5 | the standalone anchor adapter (or another hook provider) is present | keep one provider: remove the adapter, restart, then install the bundle |
-| Goal/cron installer exits 1 | no source bundle on this machine | keep the plugin under `<workspace>/.vscode/plugins/`, or pass `--from` once |
+| Another hook provider is present | the standalone anchor adapter or another plugin | keep one provider: remove the other, restart, then copy the bundle |
 | Entry pack missing in one session only | another live session holds that spec's advisory lock | `spec-lock.sh status`; wait for the TTL or agree on `--force`, never delete the file silently |
 | A lock outlives a crashed session | the TTL has not elapsed yet | `spec-lock.sh gc` after expiry, or `release --force` with the holder's agreement |
 | Tests fail after a client upgrade | the hook API drifted | record mode B, fix the adapter, reinstall; never ship an untested adapter |
 
 ## 6. Never
 
-- Never install or overwrite the global plugin directory without `--yes` / explicit consent.
+- Never install or overwrite the global plugin directory without explicit consent.
 - Never put a secret in a skill, a plugin directory, a chat message or a commit.
-- Never run two context hooks deliberately without `--allow-duplicate` and a stated reason.
+- Never run two context hooks deliberately without a stated reason.
 - Never "migrate" an instance by regenerating it.
 - Never make the hook the only copy of the anchor.

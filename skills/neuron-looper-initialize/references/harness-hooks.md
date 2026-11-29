@@ -54,7 +54,7 @@ a follow-up. Do not invent an anchor to justify A.
 ## 4. Adapter contract (mode A)
 
 The only installable mode-A provider is the OpenCode `goal-cron` bundle
-(`neuron-looper-harness/assets/goal-cron/`, placed by `scripts/install-goal-cron.sh`; see
+(`neuron-looper-harness/assets/goal-cron/`, copied by hand per its `README.md`; see
 `references/machine-migration.md` §3 ③). The standalone `hook-anchor` adapter was retired on
 2026-10-31: it duplicated the bundle's entry pack and checkpoint. Other agents implement the
 contract below themselves or stay on mode B.
@@ -129,7 +129,7 @@ Rules:
 
 - A newer bundle version is never a reason to build a plugin for a harness whose hook surface
   was not proven. Unproven → B/C, record it, stop.
-- `install-goal-cron.sh` is OpenCode-only and must not run on another harness. Record
+- The `goal-cron` bundle is OpenCode-only and must not be installed on another harness. Record
   `goal/cron=skipped` (the user declined) or `goal/cron=not applicable` (the harness cannot host
   it); never install "just to try".
 - One version round is one test round: a bundle change ships only with `node --test` green in the

@@ -10,7 +10,7 @@ Purpose: generate a `<prefix>-looper-milestone` (thin instance on `neuron-looper
 | Moment | Do / read |
 |---|---|
 | No milestone for the prefix | generate — §2 (`references/modes.md`) + `references/generate.md` |
-| A milestone exists | upgrade — §2b (`references/modes.md`); stamped v70 or older → `references/migrate-v71.md` |
+| A milestone exists | upgrade — §2b (`references/modes.md`); stamped v70 or older → migrate it with the v1.0 release first (`references/modes.md` §2b) |
 | Editing any skeleton-family skill | `references/authoring-rules.md` (language + authoring rules) |
 | What ports vs. what is a slot · thin layout | §0 · §1 (`references/skeleton-overview.md`) |
 
@@ -24,7 +24,6 @@ Rest: see the read table — on entering a row, the next tool call is a `Read` o
 | Moment | Read |
 |---|---|
 | No milestone exists for the prefix → generate | `references/generate.md` + `references/skeleton/` (milestone-skill · brainstorm-skill · project · testcase · genome) |
-| An instance stamped v70 or older (fat rule files, no `core_min`) → migrate | `references/migrate-v71.md` (optional aid `legacy/migrate-v71.py`) |
 | A milestone exists → upgrade | `references/versions.md` (deltas since its stamp), then the skeleton files those deltas touch |
 | Upgrading — the sibling `<prefix>-brainstorm` (same pass, step 5) | `neuron-looper-brainstorm/SKILL.md` (generic method); the instance keeps only `references/project-lens.md` |
 | Generating or upgrading — the sibling `<prefix>-testcase` (same pass, step 5) | `references/skeleton/testcase.md` + this file's testcase slot list |

@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto"
 import { checkpointDecision, checkpointText, compactionRecoveryText, createCheckpoint, createCompactionRecovery, createMilestoneTracker, looksLikeMilestone, looksLikeRecoverySkill, parseCheckpointEvery, parseCheckpointScope } from "./checkpoint.js"
 import { createEntryPack, mentionPrefix } from "./entry-pack.js"
-import { runSliceGate, sliceRefusal } from "./slice-check.js"
 import { formatTime, resolveLanguage, strings } from "./i18n.js"
 import {
   DEFAULT_GOAL_ROUNDS,
@@ -143,19 +142,6 @@ export default {
         delivery: "queue",
       })
       return goal
-    }
-
-    // 切片出口门禁：只有能解析到 spec 且找到切片记录时才检查；否则静默放行。
-    const sliceGate = ctx.sliceGate ?? runSliceGate
-    const sliceBlock = (sessionID) => {
-      try {
-        const dir = sessionDirs.get(sessionID) ?? ctx.directory ?? ctx.worktree
-        if (!dir) return null
-        const info = entryPack.inspect(dir, milestonePrefixes.get(sessionID) ?? "", sessionID)
-        return info?.specPath ? sliceGate(info.specPath) : null
-      } catch {
-        return null
-      }
     }
 
     const pauseGoal = async (sessionID, reason = "用户暂停") => {
@@ -455,14 +441,11 @@ export default {
           type: "object",
           properties: {
             reason: { type: "string" },
-            slice_unfinished: { type: "boolean", description: "true when pausing mid-slice (the slice is not done yet); skips the slice exit gate" },
           },
           required: ["reason"],
           additionalProperties: false,
         },
         execute: async (input, context) => {
-          const blocked = input.slice_unfinished ? null : sliceBlock(context.sessionID)
-          if (blocked) return textResult(sliceRefusal("goal_pause", blocked) + "\n（切片未完成就暂停：带 slice_unfinished=true 重试。）")
           return textResult(formatGoal(await pauseGoal(context.sessionID, input.reason)))
         },
       })
@@ -481,8 +464,6 @@ export default {
         execute: async (input, context) => {
           const goal = await readGoal(context.sessionID)
           if (!goal) return textResult("当前会话没有 goal")
-          const blocked = sliceBlock(context.sessionID)
-          if (blocked) return textResult(sliceRefusal("goal_complete", blocked))
           await removeGoal(context.sessionID)
           return textResult(`goal 已完成\n摘要：${input.summary}\n证据：${input.evidence}`)
         },

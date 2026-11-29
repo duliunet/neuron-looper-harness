@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — prompt-driven slim-down
+
+- Removed the OpenCode installer script; the goal-cron plugin (now 1.6.0) is installed by hand with the copy steps in `skills/neuron-looper-harness/assets/goal-cron/README.md`.
+- Removed the plugin's slice-exit gate hook (`slice-check.js`): the gate script it called is not part of this repository. The slice-exit checklist in the skills is the rule.
+- Moved the OpenCode session audit and the v70→v71 migration aid out of this repository (use the v1.0 release for a v70-or-older instance).
+
 ## v1.0 — first public release
 
 First public release of the generic neuron-looper skill family.

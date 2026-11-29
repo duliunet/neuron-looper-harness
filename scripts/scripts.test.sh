@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scripts.test.sh — regression cases for helper scripts that have no suite of their own
-# (lint-family.sh, open-mr.sh, gitfacts.py, git-report.sh, session-audit.py). Builds throwaway fixtures under mktemp only.
+# (lint-family.sh, open-mr.sh, gitfacts.py, git-report.sh). Builds throwaway fixtures under mktemp only.
 # Exit: 0 all cases pass · 1 a case failed
 if [ -z "${SCRIPTS_TEST_INNER:-}" ]; then
   SCRIPTS_TEST_INNER=1 exec timeout 120 "$BASH" "$0" "$@"
@@ -81,24 +81,6 @@ for c in git dirname; do ln -s "$(command -v "$c")" "$B/$c"; done
 rc=0; out=$(PATH="$B" "$BASH" "$ROOT/skills/neuron-looper-harness/scripts/git-report.sh" "$WORKDIR" 2>&1) || rc=$?
 ok=1; [ "$rc" -eq 0 ] && has "$out" "SKIP git-report" && ! has "$out" "# summary" && ok=0
 record "git-report without python3 reports SKIP" "$ok" "rc=$rc"$'\n'"$out"
-
-# --- session-audit: a parent_id loop ends, and each loop node warns once ---
-D="$WORKDIR/oc.db"
-python3 - "$D" <<'PY'
-import json, sqlite3, sys
-db = sqlite3.connect(sys.argv[1])
-db.execute('create table session_v2 (id text, parent_id text)')
-db.execute('create table session_message (session_id text, seq int, type text, time_created int, data text)')
-db.executemany('insert into session_v2 values (?, ?)', [('a', 'a'), ('b', 'c'), ('c', 'b')])
-msg = json.dumps({'content': [{'type': 'text', 'text': 'hello'}]})
-db.executemany('insert into session_message values (?, ?, ?, ?, ?)',
-               [(s, i, 'assistant', 4102444800000 + i, msg) for s in 'aabbc' for i in (1, 2)])
-db.commit()
-PY
-rc=0; out=$(timeout 20 python3 "$ROOT/skills/neuron-looper-harness/scripts/session-audit.py" --db "$D" 2>&1) || rc=$?
-warns=$(grep -c 'parent_id loop' <<<"$out" || true)
-ok=1; [ "$rc" -eq 0 ] && [ "$warns" -ge 1 ] && [ -z "$(grep 'parent_id loop' <<<"$out" | sort | uniq -d)" ] && ok=0
-record "session-audit ends a parent_id loop and warns once per node" "$ok" "rc=$rc warns=$warns"$'\n'"$out"
 
 if [ "$FAIL" -gt 0 ]; then
   echo "scripts.test: FAIL ($FAIL case(s))"

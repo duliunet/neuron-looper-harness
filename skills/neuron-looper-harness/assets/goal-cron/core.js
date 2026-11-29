@@ -144,7 +144,7 @@ export function goalPrompt(goal, round, maxRounds) {
     `[goal-loop ${round}/${maxRounds}]`,
     goal,
     "继续推进这个目标。先检查上一轮结果和当前仓库状态，不要重复已完成的工作。",
-    "每片收尾：冒烟+部署绿后立即填切片出口清单（testify/smoke/deploy/review/plan/⑤ 已完成 x/y≈p%（剩 n 项）· 下一步）；gate.sh slice 可选。",
+    "每片收尾：冒烟+部署绿后立即填切片出口清单（testify/smoke/deploy/review/plan/⑤ 已完成 x/y≈p%（剩 n 项）· 下一步）。",
     "只有目标及其验证条件均已完成后，调用 goal_complete；需要用户决策、权限或存在设计冲突时，调用 goal_pause。",
   ].join("\n")
 }
@@ -153,7 +153,7 @@ export function goalSystemReminder(goal, round, maxRounds) {
   return [
     `当前会话有持续目标（第 ${round}/${maxRounds} 轮）：${goal}`,
     "不要仅声称完成。完成后必须调用 goal_complete，并提供摘要与验证证据。",
-    "每片收尾：冒烟+部署绿后立即填切片出口清单（testify/smoke/deploy/review/plan/⑤ 已完成 x/y≈p%（剩 n 项）· 下一步）；gate.sh slice 可选。",
+    "每片收尾：冒烟+部署绿后立即填切片出口清单（testify/smoke/deploy/review/plan/⑤ 已完成 x/y≈p%（剩 n 项）· 下一步）。",
     "若需要用户决策、权限或遇到设计冲突，调用 goal_pause，说明原因并停止自动续跑。",
   ].join("\n")
 }

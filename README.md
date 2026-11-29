@@ -169,7 +169,7 @@ People are asked to decide in four places: the start-work panel, the long-run ig
 | **bg-memory** | Stage 1 grounding | Rebuild a module panorama (where it lives, data flow, progress) and flag drift against the architecture note. |
 | **engineering** | Engineering loop | Test → edit (surgical first; reuse a framework when one exists) → independent code review → SHIP. Every repository edit uses this loop, including a one-line fix. |
 | **pm** | Discussion-lane lead-in | When the idea is still fuzzy: a real need, boundaries, 2–3 directions plus one aggressive direction, each with a prototype still. Writes a need card into the spec. No veto, no code. |
-| **initialize** | Skeleton generator | Generates or upgrades `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase`. From v71 the instances are thin (SKILL ≤ 60 lines); generic rules are not copied. Also ships the optional OpenCode `install-goal-cron.sh` installer. |
+| **initialize** | Skeleton generator | Generates or upgrades `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase`. From v71 the instances are thin (SKILL ≤ 60 lines); generic rules are not copied. Also documents the optional OpenCode plugin install (copy steps, no installer script). |
 | **gitlab** | Task-source adapter | Credentials → project → list issues → pick one → route to the owning milestone. Never writes product code. |
 | **testify** | Test economy | First step of every slice's Gate 2: size verification to risk, write a test-plan card, then hand off to the project's smoke skill. |
 | **debug** | Testify, extended | When diagnosis or verification must cross machines, processes, or desktop sessions. Project recipes stay in the project. |
@@ -238,15 +238,12 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 The copy above is the knowledge. This step adds a per-turn reminder: the global plugin injects the entry pack (status head, current slice card, ⏳) and, only in sessions that actually run a milestone, asks for a self-check every 30 tool calls.
 
-```bash
-# Plan first; then apply
-skills/neuron-looper-initialize/scripts/install-goal-cron.sh
-skills/neuron-looper-initialize/scripts/install-goal-cron.sh --yes
-```
+1. In `skills/neuron-looper-harness/assets/goal-cron/`, run `node --test` (Node 18+); it must be green.
+2. Make sure no other plugin under `~/.config/opencode/plugins/` injects a per-turn context (two hooks inject twice).
+3. Copy that directory to `~/.config/opencode/plugins/looper-goal-cron/` (Windows: `%USERPROFILE%\.config\opencode\plugins\`), then restart OpenCode.
 
-- OpenCode only. Other agents get an explicit `SKIP`, not a fake success.
-- Restart OpenCode after install. `--verify-only` can be run at any time.
-- The installer refuses if another per-turn injection plugin is already present.
+- OpenCode only. On other agents skip this step; the skills work without it.
+- To verify, compare the installed files with the source directory. To roll back, delete the copy and restart.
 
 `scripts/test-all.sh` in this repo runs the JavaScript suites, the spec-lock test, the term-gate alias tests, family lint, and a shell syntax check.
 

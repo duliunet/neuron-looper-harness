@@ -29,7 +29,7 @@ Heading or symbol first (`grep -n '^#'`, then offset / limit); a whole-file read
 
 ## 4. Skill loading
 
-One `Skill(...)` load per session; after compaction grep the skill's headings and read the needed section, never re-`Skill()`. Subagents load a skill at most once. Re-audit with `scripts/session-audit.py` (read-only).
+One `Skill(...)` load per session; after compaction grep the skill's headings and read the needed section, never re-`Skill()`. Subagents load a skill at most once. Re-audit by counting Skill reloads in the session log.
 
 ## 5. Milestone reference files
 

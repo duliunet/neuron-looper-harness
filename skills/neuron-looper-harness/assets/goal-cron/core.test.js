@@ -46,7 +46,7 @@ test("goal prompt requires explicit completion evidence", () => {
   assert.match(prompt, /goal_pause/)
   for (const text of [prompt, goalSystemReminder("完成测试", 2, 20)]) {
     assert.match(text, /冒烟\+部署绿后立即填切片出口清单（testify\/smoke\/deploy\/review\/plan\//)
-    assert.match(text, /gate\.sh slice 可选/)
+    assert.doesNotMatch(text, /gate\.sh/)
     assert.match(text, /已完成 x\/y≈p%（剩 n 项）· 下一步/)
   }
 })

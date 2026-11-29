@@ -13,15 +13,15 @@ Probe both read-only, record both, install neither without consent.
 Detect the agent and probe for a per-turn context hook; choose A/B/C. Full procedure and
 adapter contract: `references/harness-hooks.md`. Record the one-line result in the instance's
 `references/repo-map.md`. On a new machine the probe is followed by an **install**, not just a
-record: `references/machine-migration.md` §3 ③ installs the OpenCode `goal-cron` bundle via
-`scripts/install-goal-cron.sh` (plan → consent → one provider only → self-tested → verify-only).
+record: `references/machine-migration.md` §3 ③ installs the OpenCode `goal-cron` bundle by hand
+(consent → one provider only → self-tested → copy → compare; steps in `neuron-looper-harness/assets/goal-cron/README.md`).
 
 **Install is a separate, gated step (v61).** The probe decides whether an entry-pack may exist at
 all: only OpenCode with a `green` probe **and** explicit consent constructs or installs the
 `goal-cron` bundle, and that same round runs `node --test` in its directory. Codex, Gemini CLI
 and an unknown agent construct and install nothing (`references/harness-hooks.md` §7 matrix);
 record `goal/cron=skipped` when the user declines and `goal/cron=not applicable` when the
-harness cannot host it — never run `install-goal-cron.sh` there. The advisory spec lock is
+harness cannot host it — never install the bundle there. The advisory spec lock is
 harness-independent: `neuron-looper-harness/scripts/spec-lock.sh` is available on every harness
 and is recorded as `spec-lock=available`.
 
