@@ -30,11 +30,13 @@ root=$(cd "$root" && pwd -P)
 # Discovery and per-repo facts come from gitfacts.py (read-only; same depth-3 rule and pruned dirs).
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 facts() { python3 "$here/gitfacts.py" "$@"; }
+# A failed discovery (no python3, a crash) must not look like "no repositories".
+found=$(SPEC_AUDIT_REPOS= facts repos "$root") || { echo "SKIP git-report: gitfacts.py failed (python3 missing or crashed)"; exit 0; }
 repos=()
 while IFS= read -r rel; do
-	case $rel in SKIP*) continue ;; esac
+	case $rel in SKIP* | '') continue ;; esac
 	if [ "$rel" = . ]; then repos+=("$root"); else repos+=("$root/$rel"); fi
-done < <(SPEC_AUDIT_REPOS= facts repos "$root")
+done <<<"$found"
 
 printf '# root\t%s\n' "$root"
 printf '# depth\t3\n'

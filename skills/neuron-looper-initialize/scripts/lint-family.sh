@@ -10,6 +10,7 @@
 #
 # Usage: lint-family.sh [skills_root]
 set -euo pipefail
+[ "${BASH_VERSINFO[0]:-0}" -ge 4 ] || { echo "lint-family.sh needs bash 4+ (macOS: see README Prerequisites)" >&2; exit 2; }
 
 SKILLS_ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
 FAIL=0

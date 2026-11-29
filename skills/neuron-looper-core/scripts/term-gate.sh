@@ -2,16 +2,17 @@
 # term-gate.sh — read-only checker for a project's term table (the project "genome").
 # Reads files only (grep / awk / git show); writes nothing; no network; never prints file bodies beyond path:line hits.
 # Rules: neuron-looper-core/references/term-pointers.md (§7 gate items). Items 1, 2, 4–8 stay manual; this script covers
-# 3, 9–16 (and the entry-scan warning).
+# 3, 9–15 (and the entry-scan warning). Item 16 is retired: specs are agent-to-agent and may cite IDs.
 #
 # Usage: term-gate.sh <prefix.genome.md|terms.md> [--spec FILE]... [--spec-dir DIR] [--code-root DIR]... [--base REV] [--impact Txx]
 # Callers resolve the path: prefer <inst>/references/<prefix>.genome.md, fall back to terms.md if the instance is not yet renamed.
-#   --spec FILE          the working spec: checked for section basis lines (names), the plan table, leftover IDs in prose
+#   --spec FILE          the working spec: checked for section basis lines (names or IDs), the plan table, IDs of missing / retired rows
 #   --spec-dir DIR       every spec-*.md of the milestone: checked only for entry-scan state; used by --impact and dangling-row warnings
 #   --code-root           code trees to check for `see Txx` pointers
 #   --base REV            git revision to compare the table against for propagation (default HEAD)
 #   --impact Txx          print the impact list of a term (descendants + every place citing them), then exit 0
 # Exit: 0 PASS (warnings allowed) · 1 FAIL · 2 usage error. Old-format tables (no 类别 column) → SKIP, exit 0.
+[ "${BASH_VERSINFO[0]:-0}" -ge 4 ] || { echo "term-gate.sh needs bash 4+ (macOS: see README Prerequisites)" >&2; exit 2; }
 if [ -z "${TERM_GATE_INNER:-}" ]; then
   TERM_GATE_INNER=1 exec timeout 60 bash "$0" "$@"
 fi
@@ -21,12 +22,13 @@ export LC_ALL=C.UTF-8
 TABLE=""; SPECS=(); DIRSPECS=(); SPECDIR=""; CODES=(); BASE="HEAD"; BASE_SET=0; IMPACT=""
 while [ $# -gt 0 ]; do
   case "$1" in
+    --spec|--spec-dir|--code-root|--base|--impact) [ $# -ge 2 ] && [ -n "$2" ] || { echo "missing value for $1" >&2; exit 2; } ;;&
     --spec) SPECS+=("$2"); shift 2 ;;
     --spec-dir) SPECDIR="$2"; shift 2 ;;
     --code-root) CODES+=("$2"); shift 2 ;;
     --base) BASE="$2"; BASE_SET=1; shift 2 ;;
     --impact) IMPACT="$2"; shift 2 ;;
-    -h|--help) sed -n 2,16p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,14p "$0"; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) TABLE="$1"; shift ;;
   esac
@@ -153,7 +155,7 @@ fi
 FAILS=(); WARNS=(); FAILITEMS=""
 fail() { FAILS+=("[FAIL #$1] $2"); FAILITEMS+=" $1"; }
 warn() { WARNS+=("[WARN #$1] $2"); }
-gene() { # gene <item> <msg> : items 9–16 are warnings in the grace period
+gene() { # gene <item> <msg> : items 9–15 are warnings in the grace period
   if [ "$MODE" = "宽限" ]; then warn "$1" "(宽限) $2"; else fail "$1" "$2"; fi
 }
 [ -z "${MODE_ODD:-}" ] || warn cfg "基因闸门取值「$MODE_ODD」无法识别, 按硬模式处理"
@@ -255,7 +257,7 @@ for id in "${IDS[@]}"; do
 done
 
 
-has_term_ref() { # 0 if text cites a live term by plain name, or (legacy) a Txx id
+has_term_ref() { # 0 if text cites a live term by plain name or by a Txx id
   local t="$1" id
   for id in "${IDS[@]}"; do
     is_retired "$id" && continue
@@ -263,9 +265,6 @@ has_term_ref() { # 0 if text cites a live term by plain name, or (legacy) a Txx 
   done
   grep -qE '\bT[0-9]{2,}\b' <<<"$t" && return 0
   return 1
-}
-basis_has_legacy_id() {
-  grep -qE '\bT[0-9]{2,}\b' <<<"$1"
 }
 
 # #11 orphans in specs + spec-cited IDs (#14 retired) + entry-scan state
@@ -287,8 +286,6 @@ for s in "${SPECS[@]}"; do
     bline=$(grep -E '^(\*\*)?(依据|Basis)(\*\*)?[:：]' <<<"$body" | head -1 || true)
     if [ -z "$bline" ] || ! has_term_ref "$bline"; then
       orphan=$((orphan+1)); [ $orphan -le 3 ] && gene 11 "$bn 章节「${h#\#\# }」没有「依据：」加术语名的行"
-    elif basis_has_legacy_id "$bline"; then
-      warn 16 "$bn 章节「${h#\#\# }」的依据行还在用编号, 请改成术语名"
     fi
   done < <(grep -E '^## ' <<<"$content")
   [ $orphan -gt 3 ] && gene 11 "$bn 另有 $((orphan-3)) 个章节没有「依据：」加术语名的行 (共 $orphan 个)"
@@ -301,14 +298,12 @@ for s in "${SPECS[@]}"; do
       miss=0
       while IFS= read -r prow; do
         cell=$(awk -F'|' -v h="$hdrline" 'BEGIN{n=split(h,hs,"|");ix=0;for(i=1;i<=n;i++)if(hs[i] ~ /依据|Basis|Terms cited/)ix=i} {print $ix}' <<<"$prow")
-        if ! has_term_ref "$cell"; then miss=$((miss+1))
-        elif basis_has_legacy_id "$cell"; then warn 16 "$bn 开发计划表有一行依据还在用编号, 请改成术语名"
-        fi
+        has_term_ref "$cell" || miss=$((miss+1))
       done < <(awk -v start="$hl" 'NR>start+1 && /^\|/ {print; next} NR>start+1 {exit}' <<<"$content")
       [ "$miss" -eq 0 ] || gene 11 "$bn 开发计划表有 $miss 行没写依据术语 (请写术语名)"
     fi
   fi
-  # leftover / retired IDs in the file (terms table rows are the index, allowed)
+  # IDs in the spec must point at live rows (IDs themselves are fine: the spec is agent-to-agent)
   while IFS= read -r hit; do
     [ -z "$hit" ] && continue
     lineno=${hit%%:*}; rest=${hit#*:}
@@ -316,7 +311,6 @@ for s in "${SPECS[@]}"; do
     for id in $(grep -oE '\bT[0-9]{2,}\b' <<<"$rest" | sort -u); do
       if [ -z "${NAME[$id]:-}" ]; then warn 14 "$bn:$lineno 引用了表里没有的 $id"
       elif is_retired "$id"; then gene 14 "$bn:$lineno 引用了已作废的 $id「${NAME[$id]}」"
-      else gene 16 "$bn:$lineno 面向人的正文出现了编号 $id, 请改用「${NAME[$id]}」"
       fi
     done
   done < <(grep -nE '\bT[0-9]{2,}\b' <<<"$content" | head -80 || true)

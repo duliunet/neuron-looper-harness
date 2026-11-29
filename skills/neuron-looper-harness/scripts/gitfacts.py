@@ -174,11 +174,15 @@ def delivered(symbol, repo='.'):
 
 def added_lines(base, repo='.'):
     need_repo(repo)
-    out, cur = [], ''
+    out, cur, header = [], '', False
     for line in run(repo, '-c', 'core.quotepath=false', 'diff', '-U0', base).decode('utf-8', 'replace').splitlines():
-        if line.startswith('+++ '):
+        if line.startswith('diff --git '):
+            header = True  # file header until the first hunk; an added "++ x" line reads "+++ x"
+        elif line.startswith('@@'):
+            header = False
+        elif header and line.startswith('+++ '):
             cur = line[4:][2:] if line[4:].startswith('b/') else line[4:]
-        elif line.startswith('+'):
+        elif not header and line.startswith('+'):
             out.append(f'{cur}\t{line}')
     return out
 

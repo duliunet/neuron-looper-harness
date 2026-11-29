@@ -68,6 +68,20 @@ out=$(env -u GIT_CONFIG_PARAMETERS -u GIT_CONFIG_COUNT GIT_CONFIG_GLOBAL=/dev/nu
 ok=1; [ "$out" = $'中文.md\t+new' ] && ok=0
 record "gitfacts added-lines keeps a Chinese file name" "$ok" "$out"
 
+# --- gitfacts added-lines: an added line starting with "++ " is content, not a file header ---
+printf 'a\nnew\n++ b/fake.txt\nafter\n' > "$R/中文.md"
+out=$(python3 "$ROOT/skills/neuron-looper-harness/scripts/gitfacts.py" added-lines HEAD "$R" 2>&1)
+ok=1; [ "$out" = $'中文.md\t+new\n中文.md\t+++ b/fake.txt\n中文.md\t+after' ] && ok=0
+record "gitfacts added-lines keeps '++ ' content in its own file" "$ok" "$out"
+
+# --- git-report: without python3 it says SKIP instead of reporting zero repositories ---
+B="$WORKDIR/bin"
+mkdir -p "$B"
+for c in git dirname; do ln -s "$(command -v "$c")" "$B/$c"; done
+rc=0; out=$(PATH="$B" "$BASH" "$ROOT/skills/neuron-looper-harness/scripts/git-report.sh" "$WORKDIR" 2>&1) || rc=$?
+ok=1; [ "$rc" -eq 0 ] && has "$out" "SKIP git-report" && ! has "$out" "# summary" && ok=0
+record "git-report without python3 reports SKIP" "$ok" "rc=$rc"$'\n'"$out"
+
 if [ "$FAIL" -gt 0 ]; then
   echo "scripts.test: FAIL ($FAIL case(s))"
   exit 1

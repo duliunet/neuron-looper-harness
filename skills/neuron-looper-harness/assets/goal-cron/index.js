@@ -37,10 +37,11 @@ const errorText = (error) => error instanceof Error ? error.message : String(err
 // that removes it). A tail message keeps the prefix up to the previous turn's end.
 // `role` defaults to user for checkpoints/goals (the model must answer them);
 // the entry pack uses `system` so it reads as a context snapshot, not a user turn.
+// Fallback only for a host event without `messages`: a system part (costs the cache
+// prefix, but the text is not lost); an event with neither is left untouched.
 const injectTail = (event, text, role = "user") => {
-  const message = { role, content: [{ type: "text", text }] }
-  if (Array.isArray(event.messages)) event.messages.push(message)
-  else event.system.push({ type: "text", text })
+  if (Array.isArray(event.messages)) event.messages.push({ role, content: [{ type: "text", text }] })
+  else if (Array.isArray(event.system)) event.system.push({ type: "text", text })
 }
 
 const milestonePrefixOf = (text) => {

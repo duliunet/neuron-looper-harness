@@ -100,9 +100,9 @@
 
 进表之后冻结，别处只引用、不许另写一套：
 
-- Spec 把自己用到的行**整行照抄**进开头的「术语与口径」一节（`Terms & definitions`；列是 `ID · Term · Definition · Decision method · Thresholds · Source · Status`）。正文只用**普通名字**，章节写「依据：」（`Basis:`），开发计划有「依据术语」（`Basis terms`）列。
-- 面向人的文字（对话、状态汇报、问询、摘要、评审报告）只用普通名字，不写编号，也不写「名字 + 括号里的编号」。
-- 编号只作内部索引：基因表（以及 spec 照抄的那张表）、代码里定义处和复写处的 `see Txx`，以及给工具看的提交尾注 `Terms: T03,T05`。
+- Spec 把自己用到的行**整行照抄**进开头的「术语与口径」一节（`Terms & definitions`；列是 `ID · Term · Definition · Decision method · Thresholds · Source · Status`）。正文可以写名字，也可以直接写编号（spec 是 agent 写给 agent 看的），章节写「依据：」（`Basis:`），开发计划有「依据术语」（`Basis terms`）列。
+- 跟用户说的话（对话、状态汇报、问询、摘要、评审报告）要写普通名字再加一句大白话解释，不写光秃秃的编号，也不写「名字 + 括号里的编号」。
+- 编号是内部索引：基因表、spec、代码里定义处和复写处的 `see Txx`，以及给工具看的提交尾注 `Terms: T03,T05`。
 
 改口径要在**同一趟**里收干净：改基因表、改 spec 目录里所有还在用旧说法的文件（在办的重写；已收口或整份被取代的，重写或打一行 `superseded → …` 标）、改项目指定的钉死规则文件（如果有）、改 README 里讲它的那一节。落地的人负责收干净，对面只核对（评审不得代改 spec 来勾这项）。切片出口的 `supersede✓` 表示旧说法未收口的命中数是 0。被改词条的下游先标 `待复核`（`reconfirm`），直到你再确认。
 
@@ -203,6 +203,7 @@
 | **工作区目录约定** | spec → `docs/<前缀>/`；归档 → `docs/<前缀>/archive/`；难再生证据 → `runs/<前缀>/`；可再生物 → `$HOME/tmp/<purpose>`；架构笔记 → 代码仓 `docs/architecture/`。总表见 `skills/neuron-looper-harness/references/workspace-layout.md` | 阶段 0 找不到在办 spec，或证据写错位置 |
 | **一个 git 代码仓** | Stage 2 先 `git pull` 再钉基线；SHIP 要全量 push | 基线是伪造坐标，判决没有对照物 |
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
+| **Linux 命令行工具** | bash 4+、GNU coreutils（`timeout`、`realpath`）、util-linux 的 `findmnt`、Python 3；跑插件测试要 Node 18+。macOS 不能直接用：要把 Homebrew 的 `bash` 和 coreutils 的 `gnubin` 目录放到 `PATH` 最前面；`machine-probe.sh` 只支持 Linux | 脚本报「needs bash 4+」或「command not found」 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
 另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。

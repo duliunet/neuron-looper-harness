@@ -155,4 +155,35 @@ run acquire .vscode/docs/demo/absent.md --owner ses_x >/dev/null 2>&1
 [ "$?" -eq 1 ] || fail "acquire on a missing spec must exit 1"
 pass "--force release works; a missing spec is a hard error"
 
+# 13. a bad --ttl aborts (N2), the cap is 7 days, and a huge number cannot wrap around.
+for bad in abc 0 060 604801 9223372036854775807; do
+	run acquire .vscode/docs/demo/spec-a.md --owner ses_t --ttl "$bad" >/dev/null 2>&1
+	[ "$?" -eq 1 ] || fail "--ttl $bad must exit 1"
+	[ -f "$LOCKA" ] && fail "--ttl $bad still wrote a lock"
+done
+run acquire .vscode/docs/demo/spec-a.md --owner ses_t --ttl 604800 >/dev/null || fail "--ttl at the cap"
+run heartbeat .vscode/docs/demo/spec-a.md --owner ses_t --ttl abc >/dev/null 2>&1
+[ "$?" -eq 1 ] || fail "heartbeat --ttl abc must exit 1"
+run release .vscode/docs/demo/spec-a.md --owner ses_t >/dev/null || fail "release after ttl checks"
+pass "--ttl is validated (1..604800) and a bad value writes nothing"
+
+# 14. an owner that would not read back from JSON is refused; the default owner still works.
+for bad in 'a"b' 'a\b' "$(printf 'a\tb')"; do
+	run acquire .vscode/docs/demo/spec-a.md --owner "$bad" >/dev/null 2>&1
+	[ "$?" -eq 1 ] || fail "owner $bad must be refused"
+	[ -f "$LOCKA" ] && fail "owner $bad still wrote a lock"
+done
+(cd "$ROOT" && env -u OPENCODE_SESSION_ID -u NEURON_LOOPER_SESSION "$SCRIPT" acquire .vscode/docs/demo/spec-a.md >/dev/null) || fail "default host:pid owner"
+run release .vscode/docs/demo/spec-a.md --force >/dev/null || fail "release default owner"
+pass "owner is limited to JSON-safe characters"
+
+# 15. a lock beside a nested spec is visible to status and gc.
+mkdir -p "$DOCS/demo/sub"
+printf '# nested\n' >"$DOCS/demo/sub/spec-n.md"
+run acquire .vscode/docs/demo/sub/spec-n.md --owner ses_n --ttl 1 >/dev/null || fail "acquire nested"
+run status | grep -q 'spec-n.md' || fail "status misses the nested lock"
+sleep 2
+run gc | grep -q 'REMOVED' || fail "gc misses the expired nested lock"
+pass "nested spec locks are listed and collected"
+
 echo "PASS: $checks checks"

@@ -67,8 +67,8 @@
   <path d="M640 612 H640 V628" fill="none" stroke="#3B5BDB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <polygon points="640,640 633,628 647,628" fill="#3B5BDB"/>
   <rect x="460" y="640" width="360" height="100" rx="16" fill="#F1ECFF" stroke="#D5DCEC" stroke-width="2"/>
-  <text x="480" y="680" font-size="17" font-weight="700" fill="#0F172A">Prose uses the plain name</text>
-  <text x="480" y="708" font-size="14" fill="#5B6578">Basis:  ·  Basis terms  ·  no bare IDs</text>
+  <text x="480" y="680" font-size="17" font-weight="700" fill="#0F172A">Users hear the plain name</text>
+  <text x="480" y="708" font-size="14" fill="#5B6578">Basis:  ·  Basis terms  ·  spec IDs OK</text>
   <path d="M640 612 H1028 V628" fill="none" stroke="#3B5BDB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <polygon points="1028,640 1021,628 1035,628" fill="#3B5BDB"/>
   <rect x="848" y="640" width="360" height="100" rx="16" fill="#EDF0FF" stroke="#D5DCEC" stroke-width="2"/>

@@ -18,7 +18,7 @@
 # Owner: --owner > OPENCODE_SESSION_ID > NEURON_LOOPER_SESSION > <host>:<pid>.
 # Lock file: <spec-dir>/.spec-locks/<spec-stem>.json
 #   owner · specPath · prefix · updatedAt (ms) · expiresAt (ms) · pid · host
-# Default TTL: 1800 s. One owner per spec; same owner renews; an expired lock is
+# Default TTL: 1800 s (max 604800 s = 7 days). One owner per spec; same owner renews; an expired lock is
 # taken over; --force takes over a live one.
 #
 # Exit: 0 ok · 1 error · 2 usage · 3 held by another owner · 4 no lock
@@ -26,6 +26,7 @@
 set -u
 
 DEFAULT_TTL=1800
+MAX_TTL=604800 # 7 days
 LOCK_DIR_NAME=.spec-locks
 
 usage() {
@@ -105,14 +106,19 @@ host_name() {
 }
 
 resolve_owner() {
-	[ -n "$owner" ] && return 0
-	if [ -n "${OPENCODE_SESSION_ID:-}" ]; then
+	if [ -n "$owner" ]; then
+		:
+	elif [ -n "${OPENCODE_SESSION_ID:-}" ]; then
 		owner=$OPENCODE_SESSION_ID
 	elif [ -n "${NEURON_LOOPER_SESSION:-}" ]; then
 		owner=$NEURON_LOOPER_SESSION
 	else
 		owner="$(host_name):$$"
 	fi
+	# Read back with a plain sed (lock_field), so only JSON-safe characters are allowed.
+	case "$owner" in
+	*[!A-Za-z0-9._:@/+-]*) die "FAIL: owner may use only letters, digits and . _ : @ / + - (got: $owner)" ;;
+	esac
 }
 
 json_escape() {
@@ -136,6 +142,7 @@ lock_parts() {
 	local path=$1
 	spec_abs=$(cd "$(dirname "$path")" 2>/dev/null && pwd)/$(basename "$path")
 	[ -f "$spec_abs" ] || die "FAIL: spec not found: $path"
+	case "$spec_abs" in *[[:cntrl:]]*) die "FAIL: spec path contains a control character: $path" ;; esac
 	lock_dir=$(dirname "$spec_abs")/$LOCK_DIR_NAME
 	local stem
 	stem=$(basename "$spec_abs")
@@ -151,9 +158,10 @@ ttl_seconds() {
 	local raw=${1:-}
 	[ -n "$raw" ] || raw=$DEFAULT_TTL
 	case "$raw" in
-	'' | *[!0-9]*) die "FAIL: --ttl must be a positive integer (seconds)" ;;
+	'' | *[!0-9]* | 0*) die "FAIL: --ttl must be a positive integer (seconds)" ;;
 	esac
-	[ "$raw" -gt 0 ] || die "FAIL: --ttl must be a positive integer (seconds)"
+	# length first, so a huge number cannot wrap around before the comparison
+	[ ${#raw} -le ${#MAX_TTL} ] && [ "$raw" -le "$MAX_TTL" ] || die "FAIL: --ttl must be at most $MAX_TTL seconds (7 days)"
 	printf '%s' "$raw"
 }
 
@@ -198,7 +206,7 @@ find_docs() {
 list_lock_files() {
 	local root=$1
 	[ -d "$root" ] || return 0
-	find "$root" -mindepth 3 -maxdepth 3 -type f -name '*.json' -path "*$LOCK_DIR_NAME*" 2>/dev/null | sort
+	find "$root" -mindepth 3 -type f -name '*.json' -path "*$LOCK_DIR_NAME*" 2>/dev/null | sort
 }
 
 case "$command" in
@@ -206,7 +214,7 @@ acquire)
 	[ -n "$spec" ] || usage
 	resolve_owner
 	lock_parts "$spec"
-	ttl_s=$(ttl_seconds "$ttl")
+	ttl_s=$(ttl_seconds "$ttl") || exit 1
 	now=$(now_ms)
 	expires=$((now + ttl_s * 1000))
 	state=acquired
@@ -275,7 +283,8 @@ heartbeat)
 	[ -n "$old_host" ] || old_host=unknown
 	lease_ms=$(((${old_expires:-0}) - (${old_updated:-0})))
 	if [ -n "$ttl" ]; then
-		lease_ms=$(($(ttl_seconds "$ttl") * 1000))
+		ttl_s=$(ttl_seconds "$ttl") || exit 1
+		lease_ms=$((ttl_s * 1000))
 	elif [ "$lease_ms" -le 0 ]; then
 		lease_ms=$((DEFAULT_TTL * 1000))
 	fi

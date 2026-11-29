@@ -31,7 +31,7 @@ The instance lens adds its domain line (e.g. mixed-version cost).
 
 ```
 术语与口径 (Terms & Definitions)  rows copied by ID from <prefix>-looper-milestone/references/<prefix>.genome.md (fallback terms.md) (a new or changed term is written there first, and only after the user answered the model's question: name · one-line definition · parent · category);
-              other sections use the plain name only (never a bare ID) and carry a `依据：` line of names (neuron-looper-core/references/term-pointers.md §1–§3, §6)
+              other sections cite terms by name or ID and carry a `依据：` line (neuron-looper-core/references/term-pointers.md §1–§3, §6)
 ▶ 目标与进度  三层目标 + 进度 + 未勾项 (头部文件, §2b)
 决策路径      六问逐条一句话结论 (表)
 外部可行性    §2a 可行性卡 + 现有能力对比 + 用户确认 (仅当方向依赖外部事实)

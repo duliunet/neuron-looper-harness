@@ -327,6 +327,24 @@ rc=0; out=$(bash "$GATE" "$C/demo.genome.md" --spec "$C/spec-fence.md" 2>&1) || 
 record "#3 unclosed fence still PASS" "$rc" 0 "$out"
 if grep -q '没闭合的代码围栏' <<<"$out"; then echo "  [OK]   #3 unclosed fence warns"; else echo "  [FAIL] #3 unclosed fence did not warn"; FAIL=$((FAIL + 1)); fi
 
+# --- #9 an option without its value is a usage error (exit 2) ---
+for opt in --spec --spec-dir --code-root --base --impact; do
+  rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" "$opt" 2>&1) || rc=$?
+  record "#9 $opt without a value" "$rc" 2 "$out"
+done
+rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "" 2>&1) || rc=$?
+record "#9 --spec with an empty value" "$rc" 2 "$out"
+
+# --- specs are agent-to-agent: IDs in spec prose are fine (hard mode), a retired ID still fails ---
+cp "$WORKDIR/en/spec-en.md" "$WORKDIR/en/spec-ids.md"
+printf '%s\n' '' 'Implements T01 at the caller.' >> "$WORKDIR/en/spec-ids.md"
+sed -i 's/^Basis: Deadline$/Basis: T01/' "$WORKDIR/en/spec-ids.md"
+rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "$WORKDIR/en/spec-ids.md" 2>&1) || rc=$?
+record "IDs in spec prose and basis lines PASS" "$rc" 0 "$out"
+sed -i 's/| confirmed | constraint | root |/| retired | constraint | root |/' "$WORKDIR/en/demo.genome.md"
+rc=0; out=$(bash "$GATE" "$WORKDIR/en/demo.genome.md" --spec "$WORKDIR/en/spec-ids.md" 2>&1) || rc=$?
+record "a retired ID in a spec still FAILs #14" "$rc" 1 "$out"
+
 if [ "$FAIL" -gt 0 ]; then
   echo "term-gate.test: FAIL ($FAIL case(s))"
   exit 1

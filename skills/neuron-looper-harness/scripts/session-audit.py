@@ -14,7 +14,8 @@ Usage: session-audit.py [--db PATH] [--days N] [--cutoff 2026-01-01T12:00+08:00]
 Default db: $OPENCODE_DB or ~/.local/share/opencode/opencode.db. No db / not OpenCode → SKIP, exit 0.
 Exit 0 report or SKIP · 2 usage. Heuristic: stage = last stage word in the text before the call.
 """
-import argparse, collections, datetime as dt, json, os, re, shutil, sqlite3, sys, tempfile, time
+import argparse, collections, contextlib, datetime as dt, json, os, re, shutil, sqlite3, sys, tempfile, time
+from urllib.request import pathname2url
 
 HEAVY = [('courts', r'-looper-harness/references/courts\.md'), ('case-law', r'case-law\.md'),
          ('initialize', r'-looper-initialize/'), ('milestone-skill', r'-looper-milestone/SKILL\.md'),
@@ -34,6 +35,15 @@ FILE_TOKEN = r'[\w./~-]*(?:%s)[\w./-]*'
 
 def copy_db(src):
     tmp = tempfile.mkdtemp(prefix='session-audit.')
+    dst = os.path.join(tmp, 'opencode.db')
+    try:  # one consistent snapshot even while OpenCode writes (WAL included)
+        with contextlib.closing(sqlite3.connect(f'file:{pathname2url(os.path.abspath(src))}?mode=ro', uri=True, timeout=5)) as s, \
+                contextlib.closing(sqlite3.connect(dst)) as d:
+            s.backup(d)
+        return tmp
+    except sqlite3.Error:
+        shutil.rmtree(tmp, ignore_errors=True)
+        tmp = tempfile.mkdtemp(prefix='session-audit.')
     for ext in ('', '-wal', '-shm'):
         if os.path.exists(src + ext):
             shutil.copy2(src + ext, os.path.join(tmp, 'opencode.db' + ext))
@@ -59,7 +69,12 @@ def tool_text(state):
 def audit(db, since_ms, cutoff_ms, skill_re):
     parent = dict(db.execute('select id, parent_id from session_v2'))
     def root(s):
+        seen = set()
         while parent.get(s):
+            if s in seen:  # a parent_id loop: stop here instead of spinning forever
+                print(f'WARN session-audit: parent_id loop at {s}', file=sys.stderr)
+                break
+            seen.add(s)
             s = parent[s]
         return s
     compactions = collections.Counter(s for (s,) in db.execute(

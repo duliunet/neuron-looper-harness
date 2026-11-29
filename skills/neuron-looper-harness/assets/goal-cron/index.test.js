@@ -267,6 +267,30 @@ test("skill activation marks the loop and arms the 30-call checkpoint", async ()
   await cleanup()
 })
 
+for (const [label, event, where] of [
+  ["without messages falls back to system", { sessionID: "ses_a", system: [] }, "system"],
+  ["with neither messages nor system does not throw", { sessionID: "ses_a" }, null],
+]) {
+  test(`checkpoint injection ${label}`, async () => {
+    const fixture = createContext()
+    let ready
+    const delivered = new Promise((resolve) => { ready = resolve })
+    fixture.context.event.subscribe = async function* ({ signal }) {
+      yield { type: "session.skill.activated", data: { sessionID: "ses_a", id: "demo-looper-milestone" } }
+      for (let index = 0; index < 30; index += 1) {
+        yield { type: "session.tool.called", data: { sessionID: "ses_a", name: "x" } }
+      }
+      ready()
+      await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+    }
+    const cleanup = await plugin.setup(fixture.context)
+    await delivered
+    await fixture.hooks.get("context")(event)
+    if (where) assert.match(JSON.stringify(event[where]), /checkpoint 30/)
+    await cleanup()
+  })
+}
+
 test("loop activation survives a plugin reload", async () => {
   const fixture = createContext()
   let ready

@@ -100,9 +100,9 @@ The table is the project's **genome**. It outlives every spec.
 
 Once a term is accepted, it is frozen. Everything else points at it instead of writing a second definition:
 
-- A spec copies the rows it uses, **verbatim**, into its `Terms & definitions` section (`术语与口径`) for the columns `ID · Term · Definition · Decision method · Thresholds · Source · Status`. The body of the spec refers to those terms by **plain name only**, with a `Basis:` (`依据：`) line on a section and a `Basis terms` (`依据术语`) column on the plan table.
-- People-facing text (chat, status reports, questions, summaries, review reports) uses the plain name only — never a bare ID, and never a name followed by an ID in parentheses.
-- IDs stay as an internal index: the genome (and the copied spec table), code comments `see Txx` at the definition site and at any inline re-implementation, and a commit trailer `Terms: T03,T05` for tooling.
+- A spec copies the rows it uses, **verbatim**, into its `Terms & definitions` section (`术语与口径`) for the columns `ID · Term · Definition · Decision method · Thresholds · Source · Status`. The body of the spec may cite those terms by name or by ID (a spec is written by agents for agents), with a `Basis:` (`依据：`) line on a section and a `Basis terms` (`依据术语`) column on the plan table.
+- Anything said to the user (chat, status reports, questions, summaries, review reports) uses the plain name plus a short plain explanation — never a bare ID, and never a name followed by an ID in parentheses.
+- IDs are the internal index: the genome, specs, code comments `see Txx` at the definition site and at any inline re-implementation, and a commit trailer `Terms: T03,T05` for tooling.
 
 A wording change is cleaned up in a **single pass**: the genome row, every spec in the spec directory that still states the old wording (rewrite an active spec; rewrite a closed or wholly replaced spec, or give it a one-line `superseded → …` banner), the project's locked-rules file when one is named, and the README section. Whoever lands the change does the cleanup; the other side only verifies (a reviewer never edits specs to close this item). At slice exit, `supersede✓` means the count of leftover old wording is 0. After a row changes, every descendant is marked `reconfirm` (`待复核`) until the user reconfirms it.
 
@@ -203,6 +203,7 @@ This family does not run from a copy-paste alone:
 | Workspace layout | Specs in `docs/<prefix>/`; archives in `docs/<prefix>/archive/`; hard-to-reproduce evidence in `runs/<prefix>/`; regenerable artifacts under `$HOME/tmp/<purpose>`; architecture notes in the code repo's `docs/architecture/`. Full table: `skills/neuron-looper-harness/references/workspace-layout.md` | Stage 0 cannot find the working spec, or evidence lands in the wrong tree |
 | A git repository | Stage 2 pulls, then pins a baseline; SHIP pushes the whole change | The baseline is a made-up coordinate |
 | Optional per-turn plugin | An adapter or the goal/cron bundle in OpenCode's global plugin directory | Work still runs; resume and construction self-checks lose one safety net |
+| Linux shell tools | bash 4+, GNU coreutils (`timeout`, `realpath`), util-linux `findmnt`, Python 3, Node 18+ for the plugin tests. macOS is not supported out of the box: put Homebrew `bash` and the coreutils `gnubin` directory first on `PATH`; `machine-probe.sh` is Linux-only | Scripts stop with "needs bash 4+" or "command not found" |
 | A Gate 2 smoke base | Each project's own smoke skill on a real path; comment- or docs-only changes may rely on a compile green | Construction cannot pass Gate 2 |
 
 It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's "write to the user in Simplified Chinese" follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).

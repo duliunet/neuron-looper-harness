@@ -64,8 +64,8 @@
   <path d="M640 612 H640 V628" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <polygon points="640,640 633,628 647,628" fill="#8B9CFF"/>
   <rect x="460" y="640" width="360" height="100" rx="16" fill="#241A44" stroke="#2A3448" stroke-width="2"/>
-  <text x="480" y="680" font-size="17" font-weight="700" fill="#E8EEF8">正文只用普通名字</text>
-  <text x="480" y="708" font-size="14" fill="#9AA6BB">依据：  ·  依据术语  ·  不写裸编号</text>
+  <text x="480" y="680" font-size="17" font-weight="700" fill="#E8EEF8">对用户只说名字加解释</text>
+  <text x="480" y="708" font-size="14" fill="#9AA6BB">依据：  ·  依据术语  ·  spec 里可写编号</text>
   <path d="M640 612 H1028 V628" fill="none" stroke="#8B9CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <polygon points="1028,640 1021,628 1035,628" fill="#8B9CFF"/>
   <rect x="848" y="640" width="360" height="100" rx="16" fill="#1A2347" stroke="#2A3448" stroke-width="2"/>

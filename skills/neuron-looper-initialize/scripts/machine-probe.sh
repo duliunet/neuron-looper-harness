@@ -55,7 +55,7 @@ fail=0
 warn=0
 rows=""
 row() { # level | check | detail
-	rows="$rows$1|$2|$3
+	rows="$rows$1|$2|${3//$'\n'/ }
 "
 	[ "$1" = FAIL ] && fail=$((fail + 1))
 	[ "$1" = WARN ] && warn=$((warn + 1))
@@ -204,7 +204,7 @@ else
 fi
 
 # ---- 7. temp and worktree base ----
-fs=$(findmnt -no FSTYPE /tmp 2>/dev/null || echo "?")
+fs=$(findmnt -no FSTYPE -T /tmp 2>/dev/null | awk 'END{print (NR ? $0 : "?")}')
 if [ "$fs" = tmpfs ]; then
 	row WARN "/tmp" "tmpfs (RAM): keep worktrees and TMPDIR under \$HOME/tmp"
 else

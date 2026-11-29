@@ -2,7 +2,7 @@
 
 > Instance reference. **This is the entry seed.** At milestone, harness, brainstorm, engineering and pm entry it is the first project file read, before the working spec. Re-read it at every stage gate and again before any spec or code write. Keep it current by asking the user (at most 5 questions per entry); only a user answer adds or changes a row. Rules: `neuron-looper-core/references/term-pointers.md`.
 > File name: `<prefix>.genome.md` (this skeleton is copied there). Fallback for instances not yet renamed: `terms.md`.
-> Every spec's `Terms & definitions` section (`术语与口径`) copies rows from this table (the ID column is the index). Prose outside that table uses the plain name only, never a bare ID. The model never adds a term on its own. No independent review at term stage.
+> Every spec's `Terms & definitions` section (`术语与口径`) copies rows from this table (the ID column is the index). The rest of the spec may cite a term by name or ID; words to the user use the plain name plus a short explanation, never a bare ID. The model never adds a term on its own. No independent review at term stage.
 > Headings and config keys below are the canonical English names. Chinese aliases (`词表`, `候选与不收`, `已扫描的 spec`, `专有名词`, `基因闸门`, `根词上限`, `名称上限`) are the same headings; `term-gate.sh` accepts both. See `neuron-looper-core/references/language.md`. New files follow the user's current language; do not rewrite an existing table just to switch names.
 
 Genome gate: grace
