@@ -21,7 +21,7 @@ be split without a refactor.
   here. Codex / Gemini / unknown install nothing and record `goal/cron=skipped` or
   `not applicable`; never install it there.
 - **Spec lock (v61)**: `spec-lock.js` reads the advisory per-spec session lock written by
-  `neuron-looper-harness/scripts/spec-lock.sh` (`<spec-dir>/.spec-locks/<spec-stem>.json`). A
+  `neuron-looper-harness/scripts/spec-lock.py` (`<spec-dir>/.spec-locks/<spec-stem>.json`). A
   session's own live lock selects its spec before any pointer; another live session's claim
   yields `spec-locked` and injects nothing; an expired lock is ignored. The plugin renews on an
   owner hit and releases on the session-end hook; the CLI owns acquire / status / gc / release,
@@ -56,7 +56,7 @@ be split without a refactor.
   a command or timer fires, so missing / invalid → `zh-CN`, the pre-1.4 output; another valid tag → `en`.
   Never warns. Model-facing prompts (goal, checkpoint, entry pack) are not translated.
 - **Self-test**: `node --test` in this directory must stay green before an install. The repository
-  root also carries `scripts/test-all.sh` for both JS suites and shell syntax.
+  root also carries `scripts/test-all.py` for the JS suites and the two Python script tests.
 - **Known limit**: the pack is injected per request (up to ~6 KB); there is no change-aware
   suppression yet.
 - **Slice exit (1.6.0)**: the slice-exit checklist (harness `references/status-report.md` §3) is the

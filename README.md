@@ -29,6 +29,8 @@ The hook is the **Term Awakening System**. Development is constrained by glossar
 
 This repository ships **12 generic skills**. They are not tied to any one product or company. From v71 on, shared rules live in `neuron-looper-core` (the milestone core) and `neuron-looper-brainstorm` (the generic decision method). Each project's `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase` are thin instances that hold only project routing and project facts. `neuron-looper-initialize` generates those instances in the project itself; they are not part of this repo.
 
+neuron-looper-harness is prompt-driven: the skills and checklists are the framework. It ships one checker script (`term-gate.py`, Python 3 stdlib) that scores the term table, plus an optional lock helper for multi-agent work and an optional OpenCode plugin.
+
 The version stamp is the `(vNN)` in the `neuron-looper-core` title. An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
 
 ## Contents
@@ -203,7 +205,7 @@ This family does not run from a copy-paste alone:
 | Workspace layout | Specs in `docs/<prefix>/`; archives in `docs/<prefix>/archive/`; hard-to-reproduce evidence in `runs/<prefix>/`; regenerable artifacts under `$HOME/tmp/<purpose>`; architecture notes in the code repo's `docs/architecture/`. Full table: `skills/neuron-looper-harness/references/workspace-layout.md` | Stage 0 cannot find the working spec, or evidence lands in the wrong tree |
 | A git repository | Stage 2 pulls, then pins a baseline; SHIP pushes the whole change | The baseline is a made-up coordinate |
 | Optional per-turn plugin | An adapter or the goal/cron bundle in OpenCode's global plugin directory | Work still runs; resume and construction self-checks lose one safety net |
-| Linux shell tools | bash 4+, GNU coreutils (`timeout`, `realpath`), util-linux `findmnt`, Python 3, Node 18+ for the plugin tests. macOS is not supported out of the box: put Homebrew `bash`, `gnu-sed` and the coreutils `gnubin` directory first on `PATH`, and make sure the `C.UTF-8` locale the scripts set exists | Scripts stop with "needs bash 4+" or "command not found" |
+| Python 3.8+ and git | Python 3.8+ (standard library only) and git; Node 18+ only for the optional plugin. Any OS: on Windows run `py` or `python` where the docs say `python3` | The term checker and its tests do not run |
 | A Gate 2 smoke base | Each project's own smoke skill on a real path; comment- or docs-only changes may rely on a compile green | Construction cannot pass Gate 2 |
 
 It also helps to put three things in the agent's `AGENTS.md`: output language, environment red lines (hosts that must not be touched), and commit discipline. The family's "write to the user in Simplified Chinese" follows that file; if you do not set it, the model uses its default language. When the user is writing in another language this turn, replies and new specs follow that language instead ([Language](#language)).
@@ -245,7 +247,7 @@ The copy above is the knowledge. This step adds a per-turn reminder: the global 
 - OpenCode only. On other agents skip this step; the skills work without it.
 - To verify, compare the installed files with the source directory. To roll back, delete the copy and restart.
 
-`scripts/test-all.sh` in this repo runs the JavaScript suites, the spec-lock test, the term-gate alias tests, and a shell syntax check.
+`python3 scripts/test-all.py` in this repo runs the JavaScript suites, the term-gate tests and the spec-lock test.
 
 ## First generate (`initialize`)
 
@@ -335,7 +337,7 @@ Runtime output still follows `AGENTS.md` when that file sets a language, unless 
 PRs are welcome. Please:
 
 - Keep generic skills **project-agnostic**: no product names, hosts, IPs or chat ids.
-- Run `scripts/test-all.sh` before you send a change (JavaScript suites, spec-lock, term-gate aliases, shell syntax).
+- Run `python3 scripts/test-all.py` before you send a change (JavaScript suites, term-gate, spec-lock).
 - Treat `neuron-looper-core` as the place for shared rules, and keep the resident `SKILL.md` budgets small.
 - When a wording or a heading has a Chinese and an English form, accept both; do not invent a third.
 - Do not add CI badges or usage statistics that this repository does not actually have.

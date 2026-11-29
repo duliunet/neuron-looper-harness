@@ -1,6 +1,6 @@
 // spec-lock.js — advisory per-spec session lock, read side (skeleton v61).
 //
-// The CLI (`neuron-looper-harness/scripts/spec-lock.sh`) owns acquire / release /
+// The CLI (`neuron-looper-harness/scripts/spec-lock.py`) owns acquire / release /
 // heartbeat / status / gc; this module only reads locks and keeps the writer's
 // shape, so the entry pack can prefer the session's own spec and refuse another
 // session's live claim. The lock is advisory: it never blocks spec reads or

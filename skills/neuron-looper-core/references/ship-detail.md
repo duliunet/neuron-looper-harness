@@ -130,7 +130,7 @@ The corpus consolidation runs from `neuron-looper-harness/references/doc-cadence
 resume card states what to verify · rollback · what was deliberately not done. One screen.
 
 Every boundary above also releases this session's advisory spec lock
-(`neuron-looper-harness/scripts/spec-lock.sh release <spec>`): a claim that outlives its session
+(`python3 neuron-looper-harness/scripts/spec-lock.py release <spec>`): a claim that outlives its session
 hides the spec from the next session's entry pack. An abnormal end is covered by the TTL and
 `gc`; never delete another session's lock by hand.
 

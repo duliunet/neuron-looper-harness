@@ -97,7 +97,10 @@ sensitive prose — so the boundary is a reading discipline, not a promise. Spec
 single-file (v35), so the sanitize list applies to every write; the loading guard
 below still limits how a sensitive line is read.
 
-### Session spec lock (advisory, v61)
+### Session spec lock (advisory, optional, v61)
+
+Optional: only needed when several agent sessions may work in one workspace at once; a
+workspace with one session at a time can skip every step in this section.
 
 One spec, one working session. The claim is a JSON file beside the spec, not a lock on the spec
 itself: `<spec-dir>/.spec-locks/<spec-stem>.json`, carrying `owner` · `specPath` · `prefix` ·
@@ -106,7 +109,7 @@ itself: `<spec-dir>/.spec-locks/<spec-stem>.json`, carrying `owner` · `specPath
 Acquire at Stage 0, once the working spec is settled and before the lane switch:
 
 ```bash
-<skills>/neuron-looper-harness/scripts/spec-lock.sh acquire <spec> [--ttl 1800] [--force]
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--ttl 1800] [--force]
 ```
 
 - **Owner**: `--owner` > `OPENCODE_SESSION_ID` > `NEURON_LOOPER_SESSION` > `<host>:<pid>`.

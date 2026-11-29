@@ -22,8 +22,8 @@ all: only OpenCode with a `green` probe **and** explicit consent constructs or i
 and an unknown agent construct and install nothing (`references/harness-hooks.md` §7 matrix);
 record `goal/cron=skipped` when the user declines and `goal/cron=not applicable` when the
 harness cannot host it — never install the bundle there. The advisory spec lock is
-harness-independent: `neuron-looper-harness/scripts/spec-lock.sh` is available on every harness
-and is recorded as `spec-lock=available`.
+harness-independent and optional: `neuron-looper-harness/scripts/spec-lock.py` runs on every harness
+where Python 3.8+ is present and is recorded as `spec-lock=available` (`missing` without Python).
 
 ## 2. Remotion (PM prototype stills)
 

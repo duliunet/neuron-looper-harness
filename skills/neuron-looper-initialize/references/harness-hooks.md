@@ -121,9 +121,9 @@ probing its hook surface read-only. What may be built differs per harness.
 | Harness | Hook probe | What this round may construct / install | Entry pack | Spec lock |
 |---|---|---|---|---|
 | OpenCode | plugin `ctx.session.hook("context", …)`; `green` only from a live read | the `goal-cron` bundle (entry pack + goal / cron + checkpoint) — **only** with a `green` probe **and** explicit user consent; the same round runs `node --test` in the bundle directory | injected per request | the bundle reads the session's lock (`spec-locked` blocks injection) |
-| Codex | none — instruction file only (`red`) | nothing; no plugin is written or installed | B: instruction file + a deliberate spec read | `neuron-looper-harness/scripts/spec-lock.sh` |
-| Gemini CLI | hooks in the settings file, version-dependent (`unverified` unless proven) | nothing in this round | B / C | `neuron-looper-harness/scripts/spec-lock.sh` |
-| unknown | ask the user (`unverified`) | nothing; never guess | B / C | `neuron-looper-harness/scripts/spec-lock.sh` |
+| Codex | none — instruction file only (`red`) | nothing; no plugin is written or installed | B: instruction file + a deliberate spec read | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
+| Gemini CLI | hooks in the settings file, version-dependent (`unverified` unless proven) | nothing in this round | B / C | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
+| unknown | ask the user (`unverified`) | nothing; never guess | B / C | `neuron-looper-harness/scripts/spec-lock.py` (optional) |
 
 Rules:
 

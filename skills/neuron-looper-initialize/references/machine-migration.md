@@ -103,18 +103,20 @@ Facts the install relies on, all load-bearing:
   session-end hook. The lock itself is written by a harness-independent CLI, so a Codex / Gemini
   machine gets the same claim discipline without a plugin.
 
-### ③c Spec lock CLI (every harness)
+### ③c Spec lock CLI (every harness, optional)
+
+Only needed when several agent sessions may share one workspace; it needs Python 3.8+.
 
 The advisory per-spec lock is a file plus a CLI, not a plugin feature: a harness without a hook
 still acquires and releases through the same commands, and the OpenCode bundle only *reads* what
 the CLI wrote.
 
 ```bash
-<skills>/neuron-looper-harness/scripts/spec-lock.sh acquire <spec> [--ttl 1800] [--force]   # claim, renew, or take over
-<skills>/neuron-looper-harness/scripts/spec-lock.sh heartbeat <spec>                        # renew in place
-<skills>/neuron-looper-harness/scripts/spec-lock.sh release <spec>                          # normal close / session end
-<skills>/neuron-looper-harness/scripts/spec-lock.sh status [--prefix P] [--json]            # who holds what (expired included)
-<skills>/neuron-looper-harness/scripts/spec-lock.sh gc [--prefix P]                         # drop expired locks only
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--ttl 1800] [--force]   # claim, renew, or take over
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py heartbeat <spec>                        # renew in place
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py release <spec>                          # normal close / session end
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py status [--prefix P] [--json]            # who holds what (expired included)
+python3 <skills>/neuron-looper-harness/scripts/spec-lock.py gc [--prefix P]                         # drop expired locks only
 ```
 
 Owner: `--owner` > `OPENCODE_SESSION_ID` > `NEURON_LOOPER_SESSION` > `<host>:<pid>`. A lock lives
@@ -160,7 +162,7 @@ defect.
 |---|---|
 | machine checklist | no `FAIL` row, every `WARN` recorded |
 | goal / cron bundle | OpenCode with a green probe: the installed files match `assets/goal-cron/` and its `node --test` was green, **or** `goal/cron=skipped` was the user's explicit choice *(ask first)*; any other harness: `goal/cron=not applicable`, nothing installed |
-| spec lock | `scripts/spec-lock.test.sh` passes; `status` shows this session's claim (or no lock is expected); the CLI is available on every harness |
+| spec lock (optional) | `python3 scripts/spec-lock.test.py` passes; `status` shows this session's claim (or no lock is expected); the CLI is available on every harness |
 | construction-state spec | entry pack **and** `[checkpoint N]` appear after the threshold *(spot check)* |
 | discussion-state spec | entry pack only, checkpoint held back by design *(spot check)* |
 | workspace without a pointer | nothing injected, request completes normally *(spot check)* |
@@ -176,8 +178,8 @@ defect.
 | Checkpoint never appears | spec status is not a construction state, or `checkpointEvery` is `0` | expected for discussion; raise from `0` deliberately |
 | Pack injected but empty/partial | pointer missing or unresolvable, or `sections` do not match the spec headings | fix the pointer; set `--sections` |
 | Another hook provider is present | the standalone anchor adapter or another plugin | keep one provider: remove the other, restart, then copy the bundle |
-| Entry pack missing in one session only | another live session holds that spec's advisory lock | `spec-lock.sh status`; wait for the TTL or agree on `--force`, never delete the file silently |
-| A lock outlives a crashed session | the TTL has not elapsed yet | `spec-lock.sh gc` after expiry, or `release --force` with the holder's agreement |
+| Entry pack missing in one session only | another live session holds that spec's advisory lock | `spec-lock.py status`; wait for the TTL or agree on `--force`, never delete the file silently |
+| A lock outlives a crashed session | the TTL has not elapsed yet | `spec-lock.py gc` after expiry, or `release --force` with the holder's agreement |
 | Tests fail after a client upgrade | the hook API drifted | record mode B, fix the adapter, reinstall; never ship an untested adapter |
 
 ## 6. Never

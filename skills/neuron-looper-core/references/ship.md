@@ -71,7 +71,7 @@ When the milestone closes — its last slice ships, or the user shelves it — a
 3. Append `## ▶ 结论记录` to the head file in the format of `neuron-looper-harness/references/work-kinds.md` §3 (目标 · 结果 · 关键决定 · 证据 · 遗留); the goal is the short / mid tiers of `▶ 目标与进度`, the result reads the `▶ 开发计划` ticks.
 4. Change-report check: every slice commit has a matching `改动汇报 S<n>` (posted and approved before the commit, per `neuron-looper-engineering/references/ship.md`) in the spec; the close self-check (`neuron-looper-harness/references/gate-contracts-detail.md` § Close self-check, item 8) names each `切片出口 S<n>` without one. A missing report is named in 遗留, never back-filled as if it had been reviewed.
 5. Wording and pointer check (close self-check item 11): no other spec in the spec directory still presents wording this milestone replaced as current, and `.active-spec` is cleared or names another open spec.
-6. Release this session's advisory spec lock (`neuron-looper-harness/scripts/spec-lock.sh release <spec>`); a lock left behind on a closed spec hides it from the next session.
+6. Release this session's advisory spec lock (`python3 neuron-looper-harness/scripts/spec-lock.py release <spec>`); a lock left behind on a closed spec hides it from the next session.
 
 Why: later sessions recall earlier work by the head-row scan (`状态 | 类型 | 目标 | 结果`); a milestone that closes without the record is invisible to it.
 

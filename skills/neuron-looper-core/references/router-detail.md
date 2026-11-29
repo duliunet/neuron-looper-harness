@@ -82,7 +82,7 @@ The only skip token for harness at Stage 3 is a `🏗 奠基记录` line for **t
 Genome   entry seed: Read <prefix>.genome.md (fallback terms.md) before the working spec   [spec-control]
 Stage 0   patrol scan = 2 rows per spec (状态 / 下一步); load resume blocks and relevant history; home-coming check [spec-control]
 LOCK      advisory spec lock: acquire this session's claim at Stage 0, release at close / wrap
-          (neuron-looper-harness/scripts/spec-lock.sh; the OpenCode entry pack reads it) [spec-control]
+          (optional neuron-looper-harness/scripts/spec-lock.py; the OpenCode entry pack reads it) [spec-control]
 Stage 0a  loading guard (forensic/security line): grep resume blocks, paraphrase never dump      [spec-control]
 Stage 0b  spec calibration — first invocation of a session only                                   [spec-control]
 Gate -1   live / tombstone / dead audit + veto records → iron rule / lead                         [spec-control]
