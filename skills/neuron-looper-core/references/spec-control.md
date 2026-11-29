@@ -9,7 +9,7 @@ Stage 0  Spec is one file: load its resume blocks and relevant history ("Loading
          the current slice; see "Document placement") + HOME-COMING CHECK: parked notes in
          `.vscode/docs/<prefix>/architecture/` move into `<repo>/docs/architecture/` the first
          time the code repo is present on this device (see "Document placement")
-LOCK     Acquire this session's advisory claim on the working spec (this file, "Session spec lock")
+LOCK     Optional (several sessions in one workspace only): acquire this session's advisory claim on the working spec (this file, "Session spec lock")
 Stage 0a LOADING GUARD — before loading any spec of a forensic / security-sensitive line (this file, "Loading guard")
 Stage 0b SPEC CALIBRATION — first invocation of a session only (this file, "Stage 0b")
 Gate -1  Corpus freshness: per-symbol live/tombstone/dead audit → active-mechanism table

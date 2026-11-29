@@ -136,7 +136,8 @@ Rules:
   same pass, and an installed copy stays `unverified` until that suite passes on the installed
   directory.
 - The spec lock is harness-independent. On a harness without the hook, the CLI is the whole
-  mechanism; on OpenCode the plugin only *reads* what the CLI wrote.
+  mechanism; on OpenCode the plugin reads what the CLI wrote and renews / releases its own
+  session's claim, never creating one.
 
 ### Advisory spec lock contract (v61)
 

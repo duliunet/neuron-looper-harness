@@ -263,9 +263,10 @@ class TermGate(unittest.TestCase):
             g = os.path.join(work, "demo.genome.md")
             with open(g, "w", encoding="utf-8") as fh:
                 fh.write(en_genome(mode="hard"))
-            out = self.expect([g, "--base", "HEAD"], 0)
-            if HAS_GIT and "不在 git 仓库里" not in out:
+            if HAS_GIT and subprocess.run(["git", "-C", work, "rev-parse", "--show-toplevel"], stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL, timeout=30).returncode == 0:
                 self.skipTest("temp directory sits inside a git repository")
+            self.expect([g, "--base", "HEAD"], 0, "不在 git 仓库里")
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
@@ -283,6 +284,21 @@ class TermGate(unittest.TestCase):
         self.write("j/jargon-deny.txt", "黑话\n")
         self.expect([g], 1, "含黑话词「黑话」")
 
+    def test_jargon_deny_list_with_crlf_and_bom(self):
+        g = self.write("jc/a.genome.md", "\ufeff| ID | 术语 | 定义 | 来源 | 状态 | 类别 | 根/长 | 父词 |\n|---|---|---|---|---|---|---|---|\n"
+                       "| T01 | 黑话时限 | a | s | confirmed | 约束 | 根 |  |\n", newline="\r\n")
+        self.write("jc/jargon-deny.txt", "黑话\n", newline="\r\n")
+        self.expect([g], 1, "含黑话词「黑话」")
+
+    def test_impact_skips_binary_and_drops_cr(self):
+        g = self.write("ib/a.genome.md", "| ID | 术语 | 定义 | 来源 | 状态 | 类别 | 根/长 | 父词 |\n|---|---|---|---|---|---|---|---|\n"
+                       "| T01 | 甲 | a | s | confirmed | 约束 | 根 |  |\n")
+        code = self.write("ib/code/x.go", "// see T01\n", newline="\r\n")
+        with open(os.path.join(os.path.dirname(code), "blob.bin"), "wb") as fh:
+            fh.write(b"\0" + b"see T01\n" * 4000)
+        out = self.expect([g, "--impact", "T01", "--code-root", os.path.dirname(code)], 0, "x.go:1:// see T01\n",
+                          absent=("blob.bin", "\r"))
+
     def test_impact_lists_descendants_and_citations(self):
         g = self.write("i/a.genome.md", "| ID | 术语 | 定义 | 来源 | 状态 | 类别 | 根/长 | 父词 |\n|---|---|---|---|---|---|---|---|\n"
                        "| T01 | 甲 | a | s | confirmed | 约束 | 根 |  |\n| T02 | 乙 | b | s | confirmed | 约束 | 长 | T01 |\n")
@@ -297,7 +313,8 @@ class TermGate(unittest.TestCase):
                        "| T01 | 甲 | a | s | confirmed | 约束 | 根 |  |\n| T02 | 乙 | b | s | retired | 约束 | 根 |  |\n")
         code = self.write("c/code/x.go", "// see T02\n// see T07\n")
         self.write("c/code/node_modules/y.js", "// see T02\n")
-        out = self.expect([g, "--code-root", os.path.dirname(code)], 1, "代码里 see T02 指向已作废的行「乙」", "代码里 see T07 指向表里没有的行")
+        out = self.expect([g, "--code-root", os.path.dirname(code)], 1, "代码里 see T02 指向已作废的行「乙」",
+                          "代码里 see T07 指向表里没有的行: " + code)
         self.assertNotIn("node_modules", out)
 
     def test_old_format_table_skips(self):

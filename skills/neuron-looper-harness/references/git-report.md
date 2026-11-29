@@ -33,15 +33,15 @@ This sweep answers for the whole workspace: every git repository at or below the
 No script: run these read-only git commands yourself (any OS with git).
 
 1. Find the repositories: every `.git` at depth ≤ 4 under the scan root, skipping the pruned names in §3
-   (POSIX shell: `find <root> -maxdepth 4 -name .git -not -path '*/node_modules/*'`;
-   PowerShell: `Get-ChildItem <root> -Recurse -Depth 3 -Force -Filter .git`).
-2. For each repository `<r>`:
+   (POSIX shell: `find <root> -maxdepth 4 \( -name node_modules -o -name vendor -o -name .venv -o -name .cache -o -name __pycache__ -o -name dist -o -name out -o -name target \) -prune -o -name .git -print`;
+   PowerShell: `Get-ChildItem <root> -Recurse -Depth 3 -Force -Filter .git | Where-Object { $_.FullName -notmatch '[\\/](node_modules|vendor|\.venv|\.cache|__pycache__|dist|out|target)[\\/]' }`).
+2. For each repository `<r>` (the directory that holds each `.git` found above):
    - branch: `git -C <r> rev-parse --abbrev-ref HEAD`
    - HEAD: `git -C <r> rev-parse --short HEAD`
    - uncommitted paths: `git -C <r> status --porcelain` (count the lines)
-   - upstream: `git -C <r> rev-parse --abbrev-ref @{u}` (fails → no upstream)
-   - unpushed: `git -C <r> rev-list --count @{u}..HEAD` (only with an upstream)
-   - this session's commits: `git -C <r> log --since=<session start> --oneline` (count the lines)
+   - upstream: `git -C <r> rev-parse --abbrev-ref '@{u}'` (fails → no upstream; the quotes keep PowerShell from parsing `@{}`)
+   - unpushed: `git -C <r> rev-list --count '@{u}..HEAD'` (only with an upstream)
+   - this session's commits: `git -C <r> log --since="<session start>" --oneline` (count the lines)
 3. A command that fails → `?` in that cell; never guess. Set `GIT_OPTIONAL_LOCKS=0` when the shell allows it.
 
 One repository only: run step 2 for it.
@@ -63,7 +63,7 @@ Git（扫描根 <workspace> · 深度 3 · 8 个仓库）
 
 Rules:
 
-- `已提交` = commits **this session** produced in that repository (`git log --since=<session start> --oneline`, count the lines); append `（+N 待提交文件）` when the working tree is dirty. `已推送` = how many of those commits are already on upstream; append `（+N 待推提交）` when some are not. A failed upstream lookup means **no upstream** — say "无上游", never an implicit zero. No session start recorded → use the previous status flow's HEAD as the baseline; if neither exists, say "未记录起点" and report only the pending counts — never present them as "0 commits".
+- `已提交` = commits **this session** produced in that repository (`git log --since="<session start>" --oneline`, count the lines); append `（+N 待提交文件）` when the working tree is dirty. `已推送` = how many of those commits are already on upstream; append `（+N 待推提交）` when some are not. A failed upstream lookup means **no upstream** — say "无上游", never an implicit zero. No session start recorded → use the previous status flow's HEAD as the baseline; if neither exists, say "未记录起点" and report only the pending counts — never present them as "0 commits".
 - `?` means the git command failed; report the repository as unreadable and do not guess.
 - More than ~12 repositories: show the dirty / unpushed rows plus `其余 N 个仓库全干净`; totals stay.
 - All clean: still show the block (the table or a one-line `Git: N 个仓库全干净 · 扫描 3 级`). The count is the proof that the sweep happened; never silently omit it.

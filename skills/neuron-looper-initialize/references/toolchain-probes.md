@@ -61,7 +61,7 @@ Probe the remote and the API only when the network path itself is in question:
 
 | Group | Checks | Typical fix |
 |---|---|---|
-| interpreters | `git`, `python3` ≥ 3.8 (term checker), `node` ≥ 18 (plugin only) | install the missing one |
+| interpreters | `git`, `python3` ≥ 3.8 (`py` / `python` on Windows; term checker, optional spec lock), `node` ≥ 18 (plugin only) | none needed: a missing one means its script is skipped and the written checklist is walked by hand; record `unknown`, not a failure |
 | workspace | `.vscode/docs`, `.vscode/skills`, prefix + `.active-spec` resolves | clone the workspace repo, re-point `.active-spec` |
 | credentials | `.vscode/.env` exists with `GITLAB_TOKEN` / `GL_API` (presence only) | create the file; do not commit secrets |
 | repos | every repo path exists as a git working tree (+ branch / dirty count) | `git clone` it at the path `repo-map.md` records |

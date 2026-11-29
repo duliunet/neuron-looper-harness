@@ -17,10 +17,10 @@
 
 ## Family hygiene (by hand, read-only)
 
-Walk every row before declaring a generation or upgrade done. List each finding as `FAIL` or `WARN` with file:line; `FAIL = 0` is the gate.
+Walk every row before declaring a generation or upgrade done. List each finding as `FAIL` or `WARN` with file:line; `FAIL = 0` is the gate. Scripts are optional helpers, not requirements: when the environment cannot run one (no `python3` / `py`, `node` or `git`), skip it and do the same check by hand from the written steps; record that it was done by hand.
 
 - [ ] **Budgets** (WARN): every `SKILL.md` within the line / token budget of `neuron-looper-harness/references/read-budget-detail.md` §6 (approx tokens = bytes / 4).
-- [ ] **Retired names** (FAIL): a search for `neuron-looper-(diagram|crosscheck|debate|readme|lintcollect|testcase)` and for `diff-svg` finds nothing outside CHANGELOG, history notes, case law, `versions.md`, `checklist-legacy.md` and this row.
+- [ ] **Retired names** (FAIL): a search for `neuron-looper-(diagram|crosscheck|debate|readme|lintcollect|testcase)` and for `diff-svg` finds nothing outside CHANGELOG, history notes, case law, `versions.md`, `checklist-legacy.md` and this file.
 - [ ] **Residue** (WARN): no `*.bak*` file and no directory of a retired family skill under the skills root.
 - [ ] **Term tables** (FAIL): `python3 neuron-looper-core/scripts/term-gate.py` on every `<prefix>.genome.md` (or `terms.md`) ends `PASS`; `SKIP` = not upgraded to the genome form, record it.
 - [ ] **Term-stage review** (FAIL): no live family file asks for a cross-vendor review of terms (independent review is code-stage only).

@@ -10,7 +10,7 @@ be split without a refactor.
 - **Install** (OpenCode only, by hand, no installer script): 1) `node --test` here must be green.
   2) No other plugin under `~/.config/opencode/plugins/` may provide a per-turn context hook (two
   hooks inject twice). 3) Copy this directory to `~/.config/opencode/plugins/looper-goal-cron/`
-  (Windows: `%USERPROFILE%\.config\opencode\plugins\`). 4) Restart OpenCode. Verify = compare the
+  (Windows: `%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`). 4) Restart OpenCode. Verify = compare the
   installed files with this directory; roll back = delete the copy and restart. The copy under
   the client's global plugin directory is a deployment, not a second source — edit here,
   reinstall there.
@@ -20,13 +20,13 @@ be split without a refactor.
   plus explicit consent may construct or install this bundle, and that round runs `node --test`
   here. Codex / Gemini / unknown install nothing and record `goal/cron=skipped` or
   `not applicable`; never install it there.
-- **Spec lock (v61)**: `spec-lock.js` reads the advisory per-spec session lock written by
+- **Spec lock (v61, optional)**: `spec-lock.js` reads the advisory per-spec session lock written by
   `neuron-looper-harness/scripts/spec-lock.py` (`<spec-dir>/.spec-locks/<spec-stem>.json`). A
   session's own live lock selects its spec before any pointer; another live session's claim
   yields `spec-locked` and injects nothing; an expired lock is ignored. The plugin renews on an
   owner hit and releases on the session-end hook; the CLI owns acquire / status / gc / release,
   so a harness without the hook gets the same discipline. The lock is advisory: it never blocks
-  spec reads or writes.
+  spec reads or writes. Without a lock file (a single-session workspace) selection runs as usual.
 - **Entry pack**: status head + current slice card + pending decisions (6 KB ceiling, water-filling
   across blocks), plus the spec path and a stage-reference hint when the state head carries a
   unique `阶段规则` marker. A long status head or a short pending table no longer truncates the
@@ -56,7 +56,7 @@ be split without a refactor.
   a command or timer fires, so missing / invalid → `zh-CN`, the pre-1.4 output; another valid tag → `en`.
   Never warns. Model-facing prompts (goal, checkpoint, entry pack) are not translated.
 - **Self-test**: `node --test` in this directory must stay green before an install. The repository
-  root also carries `scripts/test-all.py` for the JS suites and the two Python script tests.
+  root also carries `scripts/test-all.py` for the JS suites and the two Python script tests (it skips this suite when `node` is missing).
 - **Known limit**: the pack is injected per request (up to ~6 KB); there is no change-aware
   suppression yet.
 - **Slice exit (1.6.0)**: the slice-exit checklist (harness `references/status-report.md` §3) is the

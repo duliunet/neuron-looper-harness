@@ -93,7 +93,7 @@ covers every slice of all of them. The baseline commit is printed in section 2's
 | # | Section | Content | Source |
 |---|---|---|---|
 | 1 | Current state | HEAD / version / pushed? · each working spec's status · pending decisions · deployment | `git log -1` · `git status -sb` · `<version constant>` · spec state heads; deployment not checked on site → say so |
-| 2 | Change volume since baseline | commits · versions · elapsed time; **production / unit tests / changelog as three separate rows** of files · +lines · −lines; top-3 files by churn | `git diff --shortstat <baseline> HEAD -- <production pathspec>` / `<test pathspec>` / `<changelog file>`; `git log --oneline <baseline>..HEAD` |
+| 2 | Change volume since baseline | commits · versions · elapsed time; **production / unit tests / changelog as three separate rows** of files · +lines · −lines; top-3 files by churn | `git diff --shortstat <baseline> HEAD -- <production pathspec>` / `<test pathspec>` / `<changelog file>`; top-3 churn: `git diff --numstat <baseline> HEAD` (sort by added + deleted); `git log --format="%h %cs %s" <baseline>..HEAD` (first and last date = elapsed) |
 | 3 | Per-version effect | `version \| what changed (plain words) \| measured before → after` | `<changelog file>` + run-archive verdicts; no A/B number → write "no A/B", never invent |
 | 4 | Strengths | ≤4, each tied to one piece of evidence | section 3 + identity switch / compatibility design |
 | 5 | Weaknesses & risks | `# \| issue \| severity 🔴🟠🟡`, sorted by severity | the five mandatory probes below |
@@ -129,7 +129,7 @@ session, so before the turn ends:
 The corpus consolidation runs from `neuron-looper-harness/references/doc-cadence.md` §2b; the
 resume card states what to verify · rollback · what was deliberately not done. One screen.
 
-Every boundary above also releases this session's advisory spec lock
+When the optional advisory spec lock is in use, every boundary above also releases this session's claim
 (`python3 neuron-looper-harness/scripts/spec-lock.py release <spec>`): a claim that outlives its session
 hides the spec from the next session's entry pack. An abnormal end is covered by the TTL and
 `gc`; never delete another session's lock by hand.

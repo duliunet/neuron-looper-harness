@@ -29,7 +29,7 @@
 
 这里收录的是 **12 个通用件**——不绑定任何具体业务仓库。v71 起通用规则集中在 `neuron-looper-core`（milestone 共享核心）与 `neuron-looper-brainstorm`（通用决策法）。各项目自己的 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase` 是只放项目路由与项目事实的薄实例，由 `neuron-looper-initialize` 在项目里现场生成，不在本仓。
 
-neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里只带一个裁判脚本（`term-gate.py`，只用 Python 3 标准库）负责给词条表打分；另外附一个多 AI 并行时才用的锁工具，和一个可选的 OpenCode 插件。
+neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里只带一个裁判脚本（`term-gate.py`，只用 Python 3 标准库）负责给词条表打分；另外附一个可选的锁工具（`spec-lock.py`，多 AI 并行时才用），和一个可选的 OpenCode 插件。这些脚本都是可选的辅助工具。
 
 版本以 `neuron-looper-core` 标题里的 `(vNN)` 为准。实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
 
@@ -205,7 +205,6 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | **工作区目录约定** | spec → `docs/<前缀>/`；归档 → `docs/<前缀>/archive/`；难再生证据 → `runs/<前缀>/`；可再生物 → `$HOME/tmp/<purpose>`；架构笔记 → 代码仓 `docs/architecture/`。总表见 `skills/neuron-looper-harness/references/workspace-layout.md` | 阶段 0 找不到在办 spec，或证据写错位置 |
 | **一个 git 代码仓** | Stage 2 先 `git pull` 再钉基线；SHIP 要全量 push | 基线是伪造坐标，判决没有对照物 |
 | **每轮注入插件（可选，推荐）** | OpenCode 全局插件目录里有适配器或 goal/cron 包 | 不会阻塞，但断点续跑与施工自检各少一道保险 |
-| **Python 3.8+ 和 git** | Python 3.8+（只用标准库）和 git；只有可选插件需要 Node 18+。任何系统都行：Windows 上把文档里的 `python3` 换成 `py` 或 `python` | 词条检查脚本和测试跑不起来 |
 | **Gate 2 的冒烟底座** | 每个项目自己的冒烟 skill（真实链路打一次）；纯注释 / 文档改动可只靠编译绿 | 施工态过不了 Gate 2 |
 
 另外建议在 agent 的全局指令文件 `AGENTS.md` 里写三件事：输出语言、环境红线（哪些主机不许碰）、提交纪律。系列里「用简体中文输出」就是引用这条约定——你没写，它就按模型默认语言来。若本轮你在用另一种语言，回答和新写的 spec 跟本轮语言走（见[语言约定](#语言约定)）。
@@ -242,12 +241,12 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 1. 在 `skills/neuron-looper-harness/assets/goal-cron/` 里跑 `node --test`（Node 18+），必须全绿。
 2. 确认 `~/.config/opencode/plugins/` 下没有别的每轮注入插件（两个会注入两份）。
-3. 把这个目录复制到 `~/.config/opencode/plugins/looper-goal-cron/`（Windows：`%USERPROFILE%\.config\opencode\plugins\`），然后重启 OpenCode。
+3. 把这个目录复制到 `~/.config/opencode/plugins/looper-goal-cron/`（Windows：`%USERPROFILE%\.config\opencode\plugins\looper-goal-cron\`），然后重启 OpenCode。
 
 - 只支持 OpenCode；其他 agent 跳过这一步，技能照常可用。
 - 校验：对比装好的文件和源目录；回滚：删掉副本再重启。
 
-本仓的 `python3 scripts/test-all.py` 会跑 JavaScript 单测、词条闸门测试和 spec-lock 测试。
+本仓的 `python3 scripts/test-all.py` 会跑 JavaScript 单测、词条闸门测试和 spec-lock 测试；机器上没有对应解释器（比如没装 `node`）的那组会跳过，并在结尾点名。
 
 ## 首次生成（initialize）
 

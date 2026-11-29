@@ -41,7 +41,7 @@ class SpecLockTest(unittest.TestCase):
         base.update(env or {})
         return subprocess.run([sys.executable, SCRIPT] + list(args), cwd=self.root, env=base,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              universal_newlines=True, timeout=30)
+                              encoding="utf-8", errors="replace", timeout=30)
 
     def ok(self, *args, env=None):
         proc = self.run_lock(*args, env=env)
@@ -192,6 +192,58 @@ class SpecLockTest(unittest.TestCase):
         self.ok("gc")
         self.assertTrue(os.path.isfile(notes))
         self.assertTrue(os.path.isfile(hand))
+
+
+class SpecLockEdgeTest(unittest.TestCase):
+    """Independent edge cases, each in a fresh workspace (not part of the chain above)."""
+    run_lock, ok, code, lock, expire, spec = (SpecLockTest.run_lock, SpecLockTest.ok, SpecLockTest.code,
+                                              SpecLockTest.lock, SpecLockTest.expire, SpecLockTest.spec)
+
+    def setUp(self):
+        SpecLockTest.setUpClass.__func__(type(self))
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_missing_option_value_is_a_usage_error(self):
+        for args in (("status", "--prefix"), ("status", "--docs"), ("gc", "--docs"),
+                     ("acquire", ".vscode/docs/demo/spec-a.md", "--owner"),
+                     ("acquire", ".vscode/docs/demo/spec-a.md", "--ttl"),
+                     ("heartbeat", ".vscode/docs/demo/spec-a.md", "--ttl")):
+            proc = self.run_lock(*args)
+            self.assertEqual(proc.returncode, 2, args)
+            self.assertIn("missing value for", proc.stdout + proc.stderr, args)
+
+    def test_missing_docs_dir_is_an_error(self):
+        for command in ("status", "gc"):
+            proc = self.run_lock(command, "--docs", "nope")
+            self.assertEqual(proc.returncode, 1, command)
+            self.assertIn("FAIL: docs directory not found: nope", proc.stderr, command)
+            self.assertNotIn("no locks", proc.stdout + proc.stderr)
+            self.assertNotIn("nothing to collect", proc.stdout + proc.stderr)
+
+    def test_gc_prefix_keeps_other_prefixes(self):
+        self.ok("acquire", ".vscode/docs/demo/spec-a.md", "--owner", "a", "--ttl", "60")
+        self.ok("acquire", ".vscode/docs/other/spec-c.md", "--owner", "c", "--ttl", "60")
+        lock_c = os.path.join(self.docs, "other", ".spec-locks", "spec-c.json")
+        self.expire(self.lock_a)
+        self.expire(lock_c)
+        self.ok("gc", "--prefix", "other")
+        self.assertFalse(os.path.exists(lock_c))
+        self.assertTrue(os.path.isfile(self.lock_a))
+
+    def test_huge_ttl_fails_cleanly(self):
+        proc = self.run_lock("acquire", ".vscode/docs/demo/spec-a.md", "--owner", "t", "--ttl", "9" * 5000)
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("FAIL: --ttl must be at most", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+        self.assertFalse(os.path.exists(self.lock_a))
+
+    def test_prefix_with_a_control_character_stays_valid_json(self):
+        self.ok("acquire", ".vscode/docs/demo/spec-a.md", "--owner", "p", "--prefix", "a\tb")
+        self.assertEqual(self.lock(self.lock_a)["prefix"], "a\tb")
+        status = json.loads(self.ok("status", "--json"))
+        self.assertEqual(status["locks"][0]["lock"]["prefix"], "a\tb")
 
 
 if __name__ == "__main__":

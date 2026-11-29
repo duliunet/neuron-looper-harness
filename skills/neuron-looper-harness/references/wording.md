@@ -27,9 +27,11 @@ Scan only what this round added (surgical: untouched old text is not rewritten).
 
 ```bash
 P='内核|kernel|syscall|系统调用|ring ?0|特权级|驱动级|内核态|用户态'
-git diff -U0 <base> | awk '/^\+\+\+ /{f=substr($2,3);next} /^\+/{print f"\t"$0}' | grep -iE "$P" | cut -f1 | sort | uniq -c
+git diff -U0 <base> | awk -v P="$P" '/^\+\+\+ /{f=substr($0,7);sub(/\t$/,"",f);next} /^\+/ && tolower($0) ~ P {print f}' | sort | uniq -c
 grep -ciE "$P" <working spec file>
 ```
+
+POSIX shell (or Git Bash) only. Only added lines are matched, never the file name. Without such a shell, read `git diff -U0 <base>` and count the hits per file by hand.
 
 - `<base>`: the slice's baseline commit (`HEAD` for staged work before commit).
 - Each hit: rewrite with an Edit using §1, rescan until zero.

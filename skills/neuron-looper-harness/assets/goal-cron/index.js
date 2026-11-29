@@ -63,7 +63,7 @@ const entryPackHint = (reason) => {
     case "invalid-pointer":
       return "指针指向的 spec 不存在。"
     case "spec-locked":
-      return "This spec is held by another live session; wait for its lease to expire, or take it over with spec-lock.py acquire --force after agreeing with the holder."
+      return "This spec is held by another live session; wait for its lease to expire, or take it over with `python3 neuron-looper-harness/scripts/spec-lock.py acquire <spec> --force` after agreeing with the holder."
     case "docs-not-found":
       return "本工作区没有 .vscode/docs；非 looper 会话可忽略。"
     case "no-pointers":

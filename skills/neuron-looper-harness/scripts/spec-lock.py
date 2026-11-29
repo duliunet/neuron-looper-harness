@@ -10,7 +10,7 @@ session end releases the lock, an abandoned one expires by TTL.
 Usage:
   spec-lock.py acquire <spec> [--prefix P] [--owner O] [--ttl S] [--force]
   spec-lock.py release <spec> [--owner O] [--force]
-  spec-lock.py heartbeat <spec> [--owner O] [--ttl S]
+  spec-lock.py heartbeat <spec> [--owner O] [--ttl S] [--force]
   spec-lock.py status [--prefix P] [--json] [--docs D]
   spec-lock.py gc [--prefix P] [--docs D]
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
@@ -38,7 +38,7 @@ OWNER_RE = re.compile(r"[A-Za-z0-9._:@/+-]+")
 USAGE = """usage:
   spec-lock.py acquire <spec> [--prefix P] [--owner O] [--ttl S] [--force]
   spec-lock.py release <spec> [--owner O] [--force]
-  spec-lock.py heartbeat <spec> [--owner O] [--ttl S]
+  spec-lock.py heartbeat <spec> [--owner O] [--ttl S] [--force]
   spec-lock.py status [--prefix P] [--json] [--docs D]
   spec-lock.py gc [--prefix P] [--docs D]
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
@@ -72,8 +72,9 @@ def host_name():
     return os.environ.get("HOSTNAME") or socket.gethostname() or "unknown"
 
 
-def json_escape(s):
-    return s.replace("\\", "\\\\").replace('"', '\\"')
+def to_json(value):
+    """One-line JSON in the lock file's own style (no spaces, UTF-8 kept); control characters are escaped."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def read_lock(path):
@@ -99,7 +100,7 @@ def number_field(lock, key):
 def current_dir():
     """The shell's logical working directory when it is the real one (keeps symlinked paths as typed)."""
     cwd = os.getcwd()
-    pwd = os.environ.get("PWD", "")
+    pwd = "" if os.name == "nt" else os.environ.get("PWD", "")  # Windows: $PWD may lack the drive
     try:
         if pwd and os.path.isabs(pwd) and os.path.samefile(pwd, cwd):
             return pwd
@@ -148,24 +149,25 @@ class Lock:
         except OSError:
             die("FAIL: cannot create %s" % self.lock_dir)
         tmp = "%s.tmp.%d" % (self.lock_file, os.getpid())
-        line = '{"owner":"%s","specPath":"%s","prefix":"%s","updatedAt":%d,"expiresAt":%d,"pid":%d,"host":"%s"}\n' % (
-            json_escape(owner), json_escape(self.spec_abs), json_escape(self.prefix), now, expires, pid, json_escape(host))
+        line = to_json({"owner": owner, "specPath": self.spec_abs, "prefix": self.prefix, "updatedAt": now,
+                        "expiresAt": expires, "pid": pid, "host": host}) + "\n"
         try:
             with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(line)
-        except OSError:
-            die("FAIL: cannot write %s" % tmp)
-        try:
             os.replace(tmp, self.lock_file)  # atomic on POSIX and Windows
         except OSError:
-            die("FAIL: cannot rename into %s" % self.lock_file)
+            try:
+                os.remove(tmp)  # leave no .tmp file behind (it would keep the lock dir from being removed)
+            except OSError:
+                pass
+            die("FAIL: cannot write %s" % self.lock_file)
 
 
 def ttl_seconds(raw):
     raw = raw or str(DEFAULT_TTL)
     if not re.fullmatch(r"[1-9][0-9]*", raw):
         die("FAIL: --ttl must be a positive integer (seconds)")
-    if int(raw) > MAX_TTL:
+    if len(raw) > len(str(MAX_TTL)) or int(raw) > MAX_TTL:  # length first: int() of a huge string can raise
         die("FAIL: --ttl must be at most %d seconds (7 days)" % MAX_TTL)
     return int(raw)
 
@@ -305,17 +307,11 @@ def cmd_status(opts):
         exp = number_field(lock, "expiresAt") or 0
         state, left = ("expired", 0) if exp <= now else ("active", (exp - now) // 1000)
         if opts["json"]:
-            try:
-                with open(path, encoding="utf-8") as fh:
-                    raw = fh.read().rstrip("\n")
-            except OSError:
-                raw = "{}"
-            entries.append('{"lockPath":"%s","prefix":"%s","state":"%s","expired":%s,"lock":%s}' % (
-                json_escape(path), json_escape(p), state, "true" if state == "expired" else "false", raw))
+            entries.append({"lockPath": path, "prefix": p, "state": state, "expired": state == "expired", "lock": lock})
         else:
             print("%-14s %-8s %-8s %-24s %s" % (p, state, "%ds" % left, text_field(lock, "owner"), text_field(lock, "specPath")))
     if opts["json"]:
-        print('{"now":%d,"docs":"%s","locks":[%s]}' % (now, json_escape(root), ",".join(entries)))
+        print(to_json({"now": now, "docs": root, "locks": entries}))
     else:
         print("")
         print("docs: %s" % root)
@@ -333,6 +329,8 @@ def cmd_gc(opts):
             continue
         try:
             os.remove(path)
+        except FileNotFoundError:
+            continue  # already gone (a concurrent release / gc), like rm -f
         except OSError:
             die("FAIL: cannot remove %s" % path)
         try:

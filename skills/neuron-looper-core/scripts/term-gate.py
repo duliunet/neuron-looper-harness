@@ -49,7 +49,7 @@ class Usage(Exception):
 
 
 def read_text(path):
-    with open(path, encoding="utf-8", errors="replace", newline="") as fh:
+    with open(path, encoding="utf-8-sig", errors="replace", newline="") as fh:  # -sig: drop a BOM
         return fh.read()
 
 
@@ -132,20 +132,21 @@ def strip_fences(text):
     return out, fence == ""
 
 
-def is_binary(data):
-    if b"\0" in data:
-        return True
+def as_text(data):
+    """The file as text, or None when it is binary (holds a NUL or is not valid UTF-8)."""
+    if data is None or b"\0" in data:
+        return None
     try:
-        data.decode("utf-8")
+        return data.decode("utf-8")
     except UnicodeDecodeError:
-        return True
-    return False
+        return None
 
 
 def walk_files(root):
     """Files under root in directory order (like grep -r): no symlinks, skip .git / node_modules."""
     try:
-        entries = list(os.scandir(root))
+        with os.scandir(root) as it:
+            entries = list(it)
     except OSError:
         return
     for entry in entries:
@@ -170,12 +171,15 @@ def grep_lines(paths, match):
         for f in files:
             try:
                 with open(f, "rb") as fh:
-                    data = fh.read()
+                    head = fh.read(8192)  # a NUL up front = binary: skip without reading the rest
+                    data = None if b"\0" in head else head + fh.read()
             except OSError:
                 continue
-            if is_binary(data):
+            text = as_text(data)
+            if text is None:
                 continue
-            for n, line in enumerate(split_lines(data.decode("utf-8")), 1):
+            for n, raw in enumerate(split_lines(text), 1):
+                line = chomp_cr(raw)
                 if match(line):
                     yield ("%s:" % f if named else ""), "%d:%s" % (n, line)
 
@@ -209,9 +213,9 @@ class Gate:
             self.row[i] = r
         dir_specs = []
         if spec_dir and os.path.isdir(spec_dir):
-            dir_specs = sorted(e.path for e in os.scandir(spec_dir)
-                               if e.is_file(follow_symlinks=False) and re.fullmatch(r"spec-.*\.md", e.name))
-            dir_specs = [os.path.join(spec_dir, os.path.basename(p)) for p in dir_specs]
+            with os.scandir(spec_dir) as it:
+                dir_specs = sorted(e.path for e in it
+                                   if e.is_file(follow_symlinks=False) and re.fullmatch(r"spec-.*\.md", e.name))
         self.all_specs, seen = [], set()
         for f in specs + dir_specs:
             k = os.path.realpath(f)
@@ -398,7 +402,7 @@ class Gate:
         deny = []
         if os.path.isfile(deny_path):
             raw = read_text(deny_path).split("\n")
-            deny = raw[:-1]  # a last line without a newline is not read
+            deny = [chomp_cr(x) for x in raw[:-1]]  # a last line without a newline is not read; CRLF ok
         for i in self.ids:
             if self.retired(i):
                 continue
@@ -530,7 +534,7 @@ class Gate:
                 count += 1
                 if count > 3000:
                     break
-                path = full.split(":", 1)[0]
+                path = prefix[:-1]  # "path:" — never split on ":" (Windows drive letters)
                 for m in see.findall(full):
                     i = m[4:]
                     if not self.known(i):
