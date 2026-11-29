@@ -145,6 +145,7 @@ At close (all done-criteria met, or the user stops the task), before the status 
 
 3. Wording scan on the spec (`references/wording.md` §3) — the record is the part later sessions quote back, so it must be clean; the one-line scan result goes into its 证据 row.
 4. Lessons that would change how someone works next time go to `📝 待整理` (doc cadence capture), not into the record.
+5. **Close self-check** (harness close and `neuron-looper-brainstorm` exit): check the result for consistency between language versions · cross-platform use · a fallback when a script cannot run · desensitization for public release · verbosity · compatibility and elegance. Any problem → ask the user now, one question stating the current situation and scenario, the difficulty, and 2–3 possible directions or ideas; none → `self-check: clean` in the 证据 row.
 
 **Recall scan** — a later session (bg-memory recall, a new task on the same topic) finds earlier work by reading head rows only, never whole files:
 

@@ -56,6 +56,7 @@ Each round:
    self-review is allowed only for docs / trivial edits and must say so. A
    subagent's clean report still needs your own check of the load-bearing claims. **After the report, ask the user before acting**: list the findings in plain words with one recommendation each, then fix only what the user approved.
    The SHIP-stage aggregate review follows the same rule (Stage 4 step 4).
+   **Assume bugs first** (once per slice, before its first independent review): assume the finished change has bugs; list the likely bug directions — where they would hide (boundaries, error and cancel paths, concurrency, state, platform differences, the parts you touched least carefully) and why. Ask the user one round with those directions, a `skip review` option and a typed-answer option; then dispatch the review with the chosen directions in the brief, or record `未评审 (user skipped)`. Under 【自动档】 take the recommended option.
    - If you want to skip a dimension at the end of a slice, you **must say "none"
      explicitly** rather than passing over it silently — that's what keeps
      "I checked it" from becoming self-deception. Follow the checklist style in

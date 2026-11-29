@@ -124,7 +124,7 @@ The genome constrains wording throughout. The loop itself, once a project instan
 3. **Spec** — a thin slice spec with its verbatim terms table.
 4. **Test** — tests first; at milestone Gate 2 `testify` sizes verification to risk, then the project's smoke skill runs.
 5. **Implement** — surgical edits, reuse first, always through `neuron-looper-engineering`.
-6. **Independent review** — a separate session reviews the diff; the main thread asks you before acting on findings.
+6. **Independent review** — the agent first assumes bugs, lists where they likely hide and asks you (review those, skip review, or type your own); a separate session then reviews the diff, and the main thread asks you before acting on findings.
 7. **Commit / SHIP** — green tests, the slice-exit checklist, a `Terms:` trailer; push is a later, explicit step.
 8. **Distill** — lessons restated as rules go back to the generic skills; incident-specific case law stays in the instance.
 

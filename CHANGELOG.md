@@ -11,6 +11,7 @@
 - Moved the OpenCode session audit and the v70→v71 migration aid out of this repository (use the v1.0 release for a v70-or-older instance).
 - Pre-push cleanup: removed the unused Remotion frames and their source (`docs/looper-flow-*.png`, `docs/diagrams/`); the plugin resolves the home directory on Windows (`USERPROFILE` / `os.homedir()`) and declares its license; Linux-only checks (`findmnt`, systemd timers) are marked with macOS / Windows equivalents; a script error is "cannot run" (do the step by hand), never a PASS or FAIL; the Chinese template headings matched by the hook are declared machine keys (`core/references/language.md`); the wireframe template uses neutral English labels.
 - Slimmer entry paths: the harness first screen, the milestone skeleton and `core/references/term-pointers.md` (lean form + `term-pointers-detail.md`) are back within their budgets; duplicated rule paragraphs keep one home; `initialize` moves its frozen version table and legacy checklist to `archive/`; two README sections are shorter in both languages.
+- New rules: a close self-check at harness close and brainstorm exit (six dimensions; any problem is asked at once with situation, difficulty and directions); an assume-bugs round before independent review in `neuron-looper-engineering` (likely bug directions, with `skip review` and typed-answer options); the script fallback is one line in `neuron-looper-core/SKILL.md`.
 
 ## v1.0 — first public release
 

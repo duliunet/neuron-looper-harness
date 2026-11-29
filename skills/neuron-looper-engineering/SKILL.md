@@ -5,7 +5,7 @@ description: "Self-driving dev loop for a repository: spec → test → implemen
 
 # Looper Engineering
 
-Purpose: self-driving loop for every repository edit — spec → reference → implement → ship → distill, gated by 10 principles, through the framework and product skill layers supplied by the calling milestone. User-facing output is Simplified Chinese; announce each stage.
+Purpose: self-driving loop for every repository edit — spec → reference → implement → ship → distill, gated by 10 principles, through the framework and product skill layers supplied by the calling milestone. User-facing output follows the user's language (`neuron-looper-core/references/language.md`); announce each stage.
 
 Fatal rules: ① Every repo edit (code, scripts, config, docs) goes through this loop — never hand-edit in the main thread, even one line. ② Code / scripts / config close on an **independent** review, never self-review; docs / trivial may self-review and must say so. ③ A process-level review finding is written back into the owning skill in the same round. ④ Never assume a framework: confirm the two skill layers before writing; read `references/code-conventions.md` before the first edit. ⑤ Delegation is free, but adjudication, receipts and gates stay on the main thread.
 Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
@@ -41,5 +41,6 @@ Rest: see the read table — on entering a row, the next tool call is a `Read` o
 
 - **change_tier**: `tweak` = one tight round (independent light review still required for code); `slice` = full Stage 3 (default); `paradigm` = full Stage 3 + independent review.
 - **Change report gate (every slice)**: before each slice's commit/push, stop and post `改动汇报 S<n>` — ① 改动 (item + why, one line each) ② `git diff --stat` verbatim ③ 关键 diff (logic hunks + why key) ④ build / vet / unit test output (+ frontend build if the frontend changed) ⑤ "未 commit、未 push，等待审核"; commit/push only after approval (`auto_push` does not waive it). Format: `references/ship.md`.
+- **Assume bugs (before independent review)**: assume the finished change has bugs; think through the likely bug directions (where they hide, why), then ask the user one round with those directions plus a `skip review` option and a typed-answer option; dispatch the review with the chosen directions in the brief, unless skipped (`未评审 (user skipped)`). Once per slice, not per inner round (`references/core-loop.md` step 3).
 - **Stages**: 1 SPEC · 2 REFERENCE · 3 core loop · 4 SHIP · 5 DISTILL — details in `references/stages.md`.
 - **Principles / hygiene / pause / exit report**: `references/conduct.md` (full: `references/principles.md`, `references/report.md`).
