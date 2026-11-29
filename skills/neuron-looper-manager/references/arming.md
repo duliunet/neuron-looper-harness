@@ -53,7 +53,7 @@ product-code edit in the main thread.
 
 A systemd user timer that starts a fresh headless OpenCode session at the given time with
 `opencode run`. The steps below are Linux / systemd. Elsewhere use the OS scheduler with the
-same name, report and stop rules; this is an untested outline, so check it once on that OS:
+same name, report and stop rules:
 put the full command (working directory, env vars, flags, log redirect) in a small wrapper
 script, then schedule the wrapper —
 - macOS: `~/Library/LaunchAgents/<unit>.plist` with `Label` = `<unit>`, `ProgramArguments` = the
