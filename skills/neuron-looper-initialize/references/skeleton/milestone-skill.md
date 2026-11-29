@@ -20,7 +20,7 @@ Purpose: `<prefix>` thin instance of the looper milestone — generic rules (lan
 5. A tier D slice exit that moves plan state rewrites the `progress_file` state head in the same pass.
 
 ## 0a Entry keyword (only when `references/project.md` sets `entry_keyword`)
-User mentions `entry_keyword` → first tool call `Read`s `pointer_table`; then list recent session docs / recorded user decisions missing from it or from `references/<prefix>.genome.md` (fallback `terms.md`) as candidates in that file's `候选与不收` (status `待问`). Never write a guessed definition; a row lands only after the user answers the model's question (`neuron-looper-core/references/term-pointers.md` §3).
+User mentions `entry_keyword` → first tool call `Read`s `pointer_table`; then list recent session docs / recorded user decisions missing from it or from `references/<prefix>.genome.md` (fallback `terms.md`) as candidates in that file's `Candidates & rejected` (`候选与不收`; status `pending` / `待问`). Never write a guessed definition; a row lands only after the user answers the model's question (`neuron-looper-core/references/term-pointers.md` §3).
 
 ## 0b Family entry (tiers X / D)
 - First screen: `neuron-looper-harness/SKILL.md` — `references/read-budget.md` first (a question one grep answers may skip it), then the one-line iron rules; a clear one-file change outside the framework base → harness `references/work-kinds.md` §2b (c), `change_tier: tweak`; lite entry (instance marks a local model · >~10 diagnosis / log rounds · handoff card · one-file small edit) → `neuron-looper-harness/references/checklist-lite.md`.

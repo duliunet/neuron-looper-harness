@@ -5,7 +5,7 @@ description: "Generic rules of every <prefix>-looper-milestone instance: lane sw
 
 # Neuron Looper Core (v77)
 
-Purpose: the single copy of the milestone loop's rules. An instance `<prefix>-looper-milestone` carries only project parameters and loads this file first. No instance for the prefix → `neuron-looper-initialize`.
+Purpose: the single copy of the milestone loop's rules. An instance `<prefix>-looper-milestone` carries only project parameters and loads this file first. No instance for the prefix → `neuron-looper-initialize`. Replies, question options and new specs or docs follow `references/language.md` (the user's current language; English and Chinese aliases are accepted equally; existing files keep theirs).
 
 | Lane (exactly one per invocation; v38 total function) | Signal | Read next |
 |---|---|---|
@@ -35,6 +35,7 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 | Gate 1 → Gate 3 | `references/gates.md` |
 | Stage 5 → Stage 9 · deploy · wrap · close | `references/ship.md` |
 | Any package / build that leaves the machine, including via a project deploy skill | `references/ship.md` Stage 5 item 2 (version) first |
+| A question, option list, new heading, or a user pick (accept / edit / gear) | `references/language.md` |
 | Writing or aligning a spec · a term is new or changes · a diff implements a defined term | `references/term-pointers.md` (entry seed: first read, re-check at gates and before a spec/code write, ask the user to keep it current); the table is `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); checker `scripts/term-gate.sh` |
 | A template / procedure behind a condensed step | `references/<x>-detail.md`, that heading only |
 | Full router text (stage chain, stop list, lane rules) | `references/router-detail.md`, that heading only |

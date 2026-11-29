@@ -73,7 +73,7 @@ parse() { awk "$PARSE"; }
 section() { # section <file> <heading-regex> : lines under the heading until the next heading
   awk -v re="$2" 'BEGIN{on=0} /^#+ /{on=($0 ~ re)?1:0; next} on{print}' "$1"
 }
-cfg() { grep -E "^>? ?$2[:：]" "$1" | head -1 | sed -E "s/^>? ?$2[:：] *//"; }
+cfg() { grep -E "^>? ?($2)[:：]" "$1" | head -1 | sed -E "s/^>? ?($2)[:：] *//"; }
 
 declare -A NAME CAT KIND PAR STATUS SRC ALIAS TEST METHOD THR DEF
 IDS=(); HASCAT=1
@@ -87,12 +87,16 @@ if [ "$HASCAT" != "1" ]; then
   echo "term-gate: SKIP (${#IDS[@]} rows; 表头无「类别」列 = 旧格式, 未做基因组升级)"; exit 0
 fi
 
-MODE=$(cfg "$TABLE" "基因闸门"); MODE=${MODE:-硬}; MODE=${MODE:0:2}
-[ "$MODE" = "宽限" ] || MODE=硬
-CAPROOT=$(cfg "$TABLE" "根词上限"); CAPROOT=${CAPROOT:-12}; CAPROOT=${CAPROOT//[^0-9]/}; CAPROOT=${CAPROOT:-12}
-CAPNAME=$(cfg "$TABLE" "名称上限"); CAPNAME=${CAPNAME:-8}; CAPNAME=${CAPNAME//[^0-9]/}; CAPNAME=${CAPNAME:-8}
+MODE_RAW=$(cfg "$TABLE" "基因闸门|Genome gate"); MODE_RAW=${MODE_RAW:-hard}
+case "$MODE_RAW" in
+  宽限|grace|Grace|GRACE) MODE=宽限 ;;
+  *) MODE=硬 ;;
+esac
+CAPROOT=$(cfg "$TABLE" "根词上限|Root cap"); CAPROOT=${CAPROOT:-12}; CAPROOT=${CAPROOT//[^0-9]/}; CAPROOT=${CAPROOT:-12}
+CAPNAME=$(cfg "$TABLE" "名称上限|Name cap"); CAPNAME=${CAPNAME:-8}; CAPNAME=${CAPNAME//[^0-9]/}; CAPNAME=${CAPNAME:-8}
 
 is_retired() { [[ "${STATUS[$1]:-}" == *retired* || "${STATUS[$1]:-}" == *作废* ]]; }
+is_reconfirm() { [[ "${STATUS[$1]:-}" == *待复核* || "${STATUS[$1]:-}" == *reconfirm* || "${STATUS[$1]:-}" == *needs-review* ]]; }
 parents_of() { grep -oE 'T[0-9]+' <<<"${PAR[$1]:-}" || true; }
 
 descendants() { # descendants <id> : all transitive children (current table), one per line
@@ -149,7 +153,7 @@ done
 ROOTS=0
 for id in "${IDS[@]}"; do
   is_retired "$id" && continue
-  case "${CAT[$id]}" in 需求|架构|算法|理论|逻辑|约束) ;; *) gene 9 "$id「${NAME[$id]}」类别「${CAT[$id]}」不在 需求/架构/算法/理论/逻辑/约束 之内" ;; esac
+  case "${CAT[$id]}" in 需求|need|Need|架构|architecture|Architecture|算法|algorithm|Algorithm|理论|theory|Theory|逻辑|logic|Logic|约束|constraint|Constraint) ;; *) gene 9 "$id「${NAME[$id]}」类别「${CAT[$id]}」不在 需求/架构/算法/理论/逻辑/约束 (need/architecture/algorithm/theory/logic/constraint) 之内" ;; esac
   mapfile -t PS < <(parents_of "$id")
   case "${KIND[$id]}" in
     根|root|Root)
@@ -162,11 +166,11 @@ for id in "${IDS[@]}"; do
         if [ -z "${NAME[$p]:-}" ]; then gene 9 "$id 的父词 $p 不存在"
         elif is_retired "$p"; then gene 9 "$id 的父词 $p 已作废"; fi
       done ;;
-    *) gene 9 "$id「根/长」列必须是 根 或 长 (现为「${KIND[$id]}」)" ;;
+    *) gene 9 "$id「根/长」列必须是 根/root 或 长/grown (现为「${KIND[$id]}」)" ;;
   esac
   # cycle: does any ancestor path return to $id ?
   for d in $(descendants "$id"); do [ "$d" = "$id" ] && { gene 9 "$id 的家谱成环"; break; }; done
-  if [ "${CAT[$id]}" = "理论" ]; then
+  if [ "${CAT[$id]}" = "理论" ] || [ "${CAT[$id]}" = "theory" ] || [ "${CAT[$id]}" = "Theory" ]; then
     if [ -z "${SRC[$id]}" ] || ! grep -qE '论文|协议|标准|RFC|文档|实测|测量|源码|代码|\.md|\.go|http|doi' <<<"${SRC[$id]}"; then
       gene 15 "理论词 $id「${NAME[$id]}」要写外部依据 (论文 / 协议文档 / 实测 / 源码), 来源列现为「${SRC[$id]}」"
     fi
@@ -179,7 +183,7 @@ PROPER=" "
 while IFS= read -r l; do
   n=$(awk -F'|' '{gsub(/^[ \t]+|[ \t]+$/,"",$2); print $2}' <<<"$l")
   case "$n" in ""|名称*|Name*|---*|:--*) ;; *) PROPER+="$n " ;; esac
-done < <(section "$TABLE" '专有名词|Proper names' | grep -E '^\|' || true)
+done < <(section "$TABLE" '专有名词|Proper names|Proper nouns' | grep -E '^\|' || true)
 DENY="$(dirname "$TABLE")/jargon-deny.txt"
 for id in "${IDS[@]}"; do
   is_retired "$id" && continue
@@ -219,15 +223,15 @@ if [ -n "$TOP" ]; then
       if [ "${ODEF[$id]}" != "${DEF[$id]}" ] || [ "${OMETH[$id]}" != "${METHOD[$id]}" ] || [ "${OTHR[$id]}" != "${THR[$id]}" ]; then
         for d in $(descendants "$id"); do
           is_retired "$d" && continue
-          [[ "${STATUS[$d]}" == *待复核* ]] || { [ "${ODEF[$d]:-}" != "${DEF[$d]}" ] && [ -n "${ODEF[$d]+x}" ]; } || \
-            gene 13 "$id 的定义 / 判法 / 阈值相对 $BASE 改了, 子孙词 $d「${NAME[$d]}」还没标「待复核」"
+          is_reconfirm "$d" || { [ "${ODEF[$d]:-}" != "${DEF[$d]}" ] && [ -n "${ODEF[$d]+x}" ]; } || \
+            gene 13 "$id 的定义 / 判法 / 阈值相对 $BASE 改了, 子孙词 $d「${NAME[$d]}」还没标「待复核」/reconfirm"
         done
       fi
     done
   fi
 fi
 for id in "${IDS[@]}"; do
-  [[ "${STATUS[$id]}" == *待复核* ]] && warn 13 "$id「${NAME[$id]}」待复核 (进入施工前须清零)"
+  is_reconfirm "$id" && warn 13 "$id「${NAME[$id]}」待复核 / reconfirm (进入施工前须清零)"
 done
 
 
@@ -245,7 +249,7 @@ basis_has_legacy_id() {
 }
 
 # #11 orphans in specs + spec-cited IDs (#14 retired) + entry-scan state
-EXEMPT='状态头|待你决定|术语与口径|目标与进度|用户既有决定|开发计划|Terms|决定清单|追记|记录'
+EXEMPT='状态头|待你决定|术语与口径|目标与进度|用户既有决定|开发计划|Terms|决定清单|追记|记录|State head|Awaiting you|Goals and progress|Standing decisions|Development plan|Decision list'
 SCANNED="$(section "$TABLE" '已扫描|Scanned' | grep -E '^- ' || true)"
 for s in "${ALLSPECS[@]}"; do
   [ -f "$s" ] || continue
@@ -268,14 +272,14 @@ for s in "${SPECS[@]}"; do
   done < <(grep -E '^## ' "$s")
   [ $orphan -gt 3 ] && gene 11 "$bn 另有 $((orphan-3)) 个章节没有「依据：」加术语名的行 (共 $orphan 个)"
   # plan table
-  hl=$(grep -nE '^\|.*功能模块' "$s" | head -1 | cut -d: -f1 || true)
+  hl=$(grep -nE '^\|.*(功能模块|Feature module)' "$s" | head -1 | cut -d: -f1 || true)
   if [ -n "$hl" ]; then
     hdrline=$(sed -n "${hl}p" "$s")
-    if ! grep -q '依据术语\|依据' <<<"$hdrline"; then gene 11 "$bn 开发计划表没有「依据术语」列"
+    if ! grep -qE '依据术语|依据|Basis terms|Terms cited|Basis' <<<"$hdrline"; then gene 11 "$bn 开发计划表没有「依据术语」/Basis terms 列"
     else
       miss=0
       while IFS= read -r prow; do
-        cell=$(awk -F'|' -v h="$hdrline" 'BEGIN{n=split(h,hs,"|");ix=0;for(i=1;i<=n;i++)if(hs[i] ~ /依据/)ix=i} {print $ix}' <<<"$prow")
+        cell=$(awk -F'|' -v h="$hdrline" 'BEGIN{n=split(h,hs,"|");ix=0;for(i=1;i<=n;i++)if(hs[i] ~ /依据|Basis|Terms cited/)ix=i} {print $ix}' <<<"$prow")
         if ! has_term_ref "$cell"; then miss=$((miss+1))
         elif basis_has_legacy_id "$cell"; then warn 16 "$bn 开发计划表有一行依据还在用编号, 请改成术语名"
         fi
@@ -309,8 +313,8 @@ for root in "${CODES[@]}"; do
 done
 
 # warnings: open candidates; rows nobody cites
-OPEN=$(section "$TABLE" '候选|Candidates' | grep -E '^\|' | awk -F'|' '$5 ~ /待问/{c++} END{print c+0}')
-[ "$OPEN" -eq 0 ] || warn 10 "候选表里有 $OPEN 条「待问」, 入口时要逐条问用户"
+OPEN=$(section "$TABLE" '候选|Candidates' | grep -E '^\|' | awk -F'|' '$5 ~ /待问|pending/{c++} END{print c+0}')
+[ "$OPEN" -eq 0 ] || warn 10 "候选表里有 $OPEN 条「待问」/pending, 入口时要逐条问用户"
 if [ ${#ALLSPECS[@]} -gt 0 ]; then
   for id in "${IDS[@]}"; do
     is_retired "$id" && continue

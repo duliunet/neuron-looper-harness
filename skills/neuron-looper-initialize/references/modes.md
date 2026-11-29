@@ -146,14 +146,14 @@ Upgrade instead:
 10. **Genome upgrade (stamp-independent, one instance at a time, on the owner's say-so).** Detect: the instance table (`references/<prefix>.genome.md`, or fallback `references/terms.md`)
    exists and its table header has no `类别` / `Category` column. Upgrade, by appending only: four columns `类别 · 根/长 · 父词 · 旧称`
    (header, separator and every row; values `待认领` unless the owner has approved a classification, then those values and the
-   former names of any renamed rows), the config lines `基因闸门: 宽限` · `根词上限: 12` · `名称上限: 8`, and the sections
-   `候选与不收` · `已扫描的 spec` · `专有名词` from `references/skeleton/genome.md`. Rules text in the file that still asks for a
+   former names of any renamed rows), the config lines `Genome gate: grace` · `Root cap: 12` · `Name cap: 8` (Chinese aliases `基因闸门: 宽限` · `根词上限: 12` · `名称上限: 8` are the same keys), and the sections
+   `Candidates & rejected` · `Scanned specs` · `Proper nouns` (`候选与不收` · `已扫描的 spec` · `专有名词`) from `references/skeleton/genome.md`. Rules text in the file that still asks for a
    cross-vendor review of terms is rewritten to the v73 wording (no independent review at term stage). Existing IDs, names,
    definitions, methods, thresholds, sources and statuses stay byte-identical (`cut -d'|' -f1-10` of the old rows before / after);
    new concepts are never added here — they go to `候选与不收` as `待问` and are asked at the next entry (`Stage 0d`).
    Case law and history notes stay byte-identical (`sha256sum` before / after); record the upgrade in the table file's closing
    note, not in history notes. Verify: `neuron-looper-core/scripts/term-gate.sh` on that file runs and ends `PASS` (warnings
-   allowed while the gate is `宽限`; the owner switches it to `硬` after confirming the roots). Then run step 11 if the file is still named `terms.md`. No `core_min` bump.
+   allowed while the gate is `grace` / `宽限`; the owner switches it to `hard` / `硬` after confirming the roots). Then run step 11 if the file is still named `terms.md`. No `core_min` bump.
 
 11. **Genome filename (stamp-independent, one instance at a time, on the owner's say-so; may run in the same pass as step 10).** Detect:
     `test -f "$SKILLS/<prefix>-looper-milestone/references/terms.md" && ! test -f "$SKILLS/<prefix>-looper-milestone/references/<prefix>.genome.md"`.

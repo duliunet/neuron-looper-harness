@@ -13,6 +13,9 @@ echo "== goal-cron =="
 echo "== spec-lock =="
 bash "$root/skills/neuron-looper-harness/scripts/spec-lock.test.sh"
 
+echo "== term-gate =="
+bash "$root/skills/neuron-looper-core/scripts/term-gate.test.sh"
+
 echo "== family lint =="
 bash "$root/skills/neuron-looper-initialize/scripts/lint-family.sh" "$root/skills"
 

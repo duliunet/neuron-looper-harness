@@ -1,13 +1,13 @@
 # Gear mode — 【自动档】 / 【手动档】
 
-> **Read when**: the user message (or the working spec's state head / standing-decisions) names a gear; on every harness / milestone entry before Gate 0 or the first question panel; when unsure whether to ask.
+> **Read when**: the user message (or the working spec's state head / standing-decisions) names a gear; on every harness / milestone entry before Gate 0 or the first question panel; when unsure whether to ask. Matching accepts every alias in `neuron-looper-core/references/language.md`; write the state-head `节奏` line in the user's current language.
 
 ## Detection (once per invoke)
 
 | Signal in the user turn or `standing-decisions` | Gear |
 |---|---|
-| `【自动档】` · `自动档` · `auto gear` · `auto-mode` · `gear=auto` | **自动档** |
-| `【手动档】` · `手动档` · `manual gear` · `manual-mode` · `gear=manual` | **手动档** |
+| `【自动档】` · `自动档` · `[auto]` · `auto` · `auto gear` · `auto-mode` · `gear=auto` | **自动档** |
+| `【手动档】` · `手动档` · `[manual]` · `manual` · `manual gear` · `manual-mode` · `gear=manual` | **手动档** |
 | Neither (and no prior gear recorded for this working spec) | **手动档** (default) |
 
 Write the resolved gear into the working spec's standing-decisions (one dated line) and the state head (`节奏: 自动档|手动档` — not `gear:`, which is the construction gear parameter tuning / pure refactor / paradigm rewrite / wrap-up, nor `change_tier`) on first detection. Later turns inherit that line until the user names the other gear. A mid-flight switch applies from the next slice boundary (finish the current slice under the old gear).

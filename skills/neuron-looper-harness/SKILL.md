@@ -1,6 +1,6 @@
 ---
 name: neuron-looper-harness
-description: "Goal-driven orchestration: goal card, ground, court, route by work kind, close. 【自动档】= minimal ask, full harness by spec order, final report; 【手动档】or unset = brainstorm + per-slice ask (default). Manual."
+description: "Goal-driven orchestration: goal card, ground, court, route by work kind, close. 【自动档】/[auto] = minimal ask, full harness by spec order, final report; 【手动档】/[manual] or unset = brainstorm + per-slice ask (default). Manual."
 ---
 
 # Neuron Looper Harness

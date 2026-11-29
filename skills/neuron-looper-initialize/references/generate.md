@@ -126,7 +126,7 @@ the generated skill: sharing it means shipping `SKILL.md` alone.
 
 **Create `references/<prefix>.genome.md` from `references/skeleton/genome.md`** (the project's entry seed; rules in
 `neuron-looper-core/references/term-pointers.md`): drop the placeholder `T01` row and **seed no row yourself** — the
-table starts empty with `基因闸门: 宽限`; root candidates (the project's starting needs and boundaries, at most 12) are put
+table starts empty with `Genome gate: grace` (`基因闸门: 宽限` is the same key); root candidates (the project's starting needs and boundaries, at most 12) are put
 to the user one at a time in the term-pointers §3 form (name · definition · parent · category) and become rows only
 after the answer. Mark it in the generated `SKILL.md` read table as the first file read at entry, before the working spec.
 Never create a `terms.md` for a new instance.
