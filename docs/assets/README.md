@@ -22,4 +22,4 @@ Each diagram ships a light and a dark file. GitHub READMEs pick the variant with
 
 Font stack: `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif`.
 
-Edit the SVG and re-check with `xmllint --noout`. The older Remotion frames `docs/looper-flow-A.png` and `docs/looper-flow-B.png` remain in the tree (source: `docs/diagrams/`) but are no longer referenced by the READMEs; the SVG diagrams above replace them.
+Edit the SVG and re-check with `xmllint --noout`.

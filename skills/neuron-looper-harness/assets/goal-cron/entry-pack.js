@@ -19,6 +19,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { basename, dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path"
 import { pathToFileURL } from "node:url"
+import { homedir } from "node:os"
 import { lockExpired, lockPathFor, ownLock, readLock, releaseLocks, touchLock } from "./spec-lock.js"
 
 export const ENTRY_SECTIONS = ["## ▶ 状态头", "## ▶ 当前切片卡", "## ⏳ 待你决定"]
@@ -251,10 +252,12 @@ export function mentionPrefix(messages) {
 const MAX_CACHE_ENTRIES = 64
 
 // Ordered skill roots a workspace resolves skills from: project-local first, then the
-// user-global OpenCode root. Kept in step with close-spec.sh and the instance SKILL.md.
+// user-global OpenCode root. Kept in step with the instance SKILL.md.
 export function skillRoots(workspace, env = process.env) {
   const roots = [join(workspace, ".vscode", "skills"), join(workspace, ".opencode", "skills")]
-  const config = env.XDG_CONFIG_HOME || (env.HOME ? join(env.HOME, ".config") : null)
+  // Windows has no HOME; an injected env (tests) never falls back to the real home.
+  const home = env.HOME || env.USERPROFILE || (env === process.env ? homedir() : "")
+  const config = env.XDG_CONFIG_HOME || (home ? join(home, ".config") : null)
   if (config) roots.push(join(config, "opencode", "skills"))
   return roots
 }
@@ -273,7 +276,7 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
     // walked in order (project .vscode/skills, .opencode/skills, then the user OpenCode
     // root); inside each root an older instance carrying its own reference beats that
     // root's core. A project-local core therefore beats a global instance copy.
-    // Same ordered skill roots as the instance SKILL.md and close-spec.sh.
+    // Same ordered skill roots as the instance SKILL.md.
     const roots = skillRoots(dirname(dirname(found.docsDir)), env)
     const candidates = roots.flatMap((root) => [
       join(root, `${found.prefix}-looper-milestone`, "references", STAGE_REFERENCES[stage]),

@@ -134,7 +134,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 
 一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
 
-**更细的图**（谁调用谁，以及从一句话到可回忆结论的一轮）。下面两张是手写 SVG，中文标注，风格与上面的插图一致。最初描述这一布局的 TypeScript 源仍在 `docs/diagrams/`（命令见 `docs/diagrams/README.md`）。旧的 Remotion 帧 `docs/looper-flow-A.png` 和 `docs/looper-flow-B.png` 还留在仓库里，但本 README 已不再引用。
+**更细的图**（谁调用谁，以及从一句话到可回忆结论的一轮）。下面两张是手写 SVG，中文标注，风格与上面的插图一致。
 
 **谁调用谁**
 

@@ -34,7 +34,7 @@ No script: run these read-only git commands yourself (any OS with git).
 
 1. Find the repositories: every `.git` at depth ≤ 4 under the scan root, skipping the pruned names in §3
    (POSIX shell: `find <root> -maxdepth 4 \( -name node_modules -o -name vendor -o -name .venv -o -name .cache -o -name __pycache__ -o -name dist -o -name out -o -name target \) -prune -o -name .git -print`;
-   PowerShell: `Get-ChildItem <root> -Recurse -Depth 3 -Force -Filter .git | Where-Object { $_.FullName -notmatch '[\\/](node_modules|vendor|\.venv|\.cache|__pycache__|dist|out|target)[\\/]' }`).
+   PowerShell, not yet verified on Windows — check its output once: `Get-ChildItem <root> -Recurse -Depth 3 -Force -Filter .git | Where-Object { $_.FullName -notmatch '[\\/](node_modules|vendor|\.venv|\.cache|__pycache__|dist|out|target)[\\/]' }`).
 2. For each repository `<r>` (the directory that holds each `.git` found above):
    - branch: `git -C <r> rev-parse --abbrev-ref HEAD`
    - HEAD: `git -C <r> rev-parse --short HEAD`

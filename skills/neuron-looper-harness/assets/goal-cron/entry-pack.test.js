@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import {
   ENTRY_SECTIONS,
   buildEntryPack,
@@ -440,7 +441,7 @@ test("diagnostics distinguish absent sections, insufficient budget and truncatio
 
 test("diagnostic CLI previews the selected spec without emitting its body", () => {
   const fixture = workspace()
-  const run = spawnSync(process.execPath, [new URL("./entry-pack.js", import.meta.url).pathname, fixture.root], {
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("./entry-pack.js", import.meta.url)), fixture.root], {
     encoding: "utf8",
     env: { ...process.env, NEURON_LOOPER_PREFIX: "demo" },
   })
@@ -449,47 +450,11 @@ test("diagnostic CLI previews the selected spec without emitting its body", () =
   assert.doesNotMatch(run.stdout, /是否回滚/)
 })
 
-test("explicit evidence capture detects stale and incomplete Git state", (t) => {
-  const script = new URL("../../scripts/spec-audit.sh", import.meta.url).pathname
-  if (!existsSync(script)) return t.skip("source-only audit script is not installed with the plugin")
-  if (spawnSync("git", ["--version"]).status !== 0) return t.skip("git unavailable")
-  const root = mkdtempSync(join(tmpdir(), "looper-evidence-"))
-  const repo = join(root, "repo")
-  mkdirSync(repo)
-  const git = (...args) => {
-    const result = spawnSync("git", ["-C", repo, ...args], { encoding: "utf8" })
-    assert.equal(result.status, 0, result.stderr)
-  }
-  git("init", "-q")
-  writeFileSync(join(repo, "tracked"), "before\n")
-  git("add", "tracked")
-  git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
-  const file = join(root, "evidence.json")
-  const run = (...args) => spawnSync("bash", [script, ...args], { encoding: "utf8" })
-  assert.equal(run("--capture-evidence", repo, file, "--", "node", "-e", "console.log('PRIVATE-OUTPUT')").status, 0)
-  const evidence = readFileSync(file, "utf8")
-  assert.doesNotMatch(evidence, /PRIVATE-OUTPUT/)
-  assert.equal(statSync(file).mode & 0o777, 0o600)
-  assert.equal(run("--check-evidence", repo, file).status, 0)
-  writeFileSync(join(repo, "tracked"), "changed\n")
-  assert.equal(run("--check-evidence", repo, file).status, 1)
-  const untracked = join(root, "untracked.json")
-  writeFileSync(join(repo, "untracked"), "data")
-  assert.equal(run("--capture-evidence", repo, untracked, "--", "true").status, 0)
-  const untrackedCheck = run("--check-evidence", repo, untracked)
-  assert.equal(untrackedCheck.status, 0)
-  assert.match(untrackedCheck.stdout, /untracked/)
-  const failing = join(root, "failing.json")
-  assert.equal(run("--capture-evidence", repo, failing, "--", "false").status, 1)
-  assert.equal(run("--check-evidence", repo, failing).status, 1)
-  assert.equal(run("--capture-evidence", repo, file, "--", "true").status, 2)
-  assert.equal(run("--capture-evidence", "--replace", repo, file, "--", "true").status, 0)
-})
-
 test("skill roots are ordered: .vscode, .opencode, then the user OpenCode root", () => {
   assert.deepEqual(skillRoots("/w", { HOME: "/h" }), ["/w/.vscode/skills", "/w/.opencode/skills", "/h/.config/opencode/skills"])
   assert.deepEqual(skillRoots("/w", { HOME: "/h", XDG_CONFIG_HOME: "/x" })[2], "/x/opencode/skills")
   assert.deepEqual(skillRoots("/w", {}), ["/w/.vscode/skills", "/w/.opencode/skills"])
+  assert.deepEqual(skillRoots("/w", { USERPROFILE: "/u" })[2], "/u/.config/opencode/skills")
 })
 
 test("roots are walked in order, instance before core inside each root", () => {

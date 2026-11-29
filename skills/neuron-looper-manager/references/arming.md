@@ -48,7 +48,9 @@ product-code edit in the main thread.
 ### 2.1 Local schedule (`schedule`)
 
 A systemd user timer that starts a fresh headless OpenCode session at the given time with
-`opencode run`.
+`opencode run`. The steps below are Linux / systemd; elsewhere use the OS scheduler with the
+same name, report and stop rules — macOS: a launchd `~/Library/LaunchAgents/<unit>.plist` with
+`StartCalendarInterval`; Windows: `schtasks /Create /TN <unit> /SC DAILY /ST 03:00 /TR "<opencode run …>"`.
 
 1. Resolve the launcher: `type -P opencode`; if it is an alias /
    function (`type opencode`), copy its env vars and flags into the unit explicitly — units see no

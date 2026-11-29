@@ -116,6 +116,8 @@ python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--tt
 - **Conflict**: another owner's live lock refuses (exit 3); do not `--force` without the user's
   word — the refusal means another session is working that spec.
 - Same owner renews; an expired lock is taken over; `--force` is the deliberate override.
+- **CLI unavailable or erroring** (no Python, exit 2, a traceback): the lock is advisory —
+  continue without it and note `lock unavailable` in the status head.
 - `heartbeat <spec>` renews with the original lease; `status [--prefix P] [--json]` lists every
   lock (expired included); `gc` drops expired ones only.
 

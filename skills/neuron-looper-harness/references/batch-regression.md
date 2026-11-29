@@ -14,7 +14,7 @@ Default (create on first append if missing):
 docs/<prefix>/👀-batch-regression.md
 ```
 
-Relative to the vscode-config / docs root that already holds `docs/<prefix>/spec-*.md` (e.g. `.vscode/docs/neuron/👀-batch-regression.md`). **Not** under `skills/<prefix>-looper-milestone/`.
+Relative to the vscode-config / docs root that already holds `docs/<prefix>/spec-*.md` (e.g. `.vscode/docs/<prefix>/👀-batch-regression.md`). **Not** under `skills/<prefix>-looper-milestone/`.
 
 Optional override in `<inst>/references/project.md` `json looper-project`:
 

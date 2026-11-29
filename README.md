@@ -134,7 +134,7 @@ On a live project the entry point is the generated `<prefix>-looper-milestone`. 
 
 People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
 
-**Detailed maps** (who calls whom, and one round from a request to a recallable conclusion). The two diagrams below are hand-written SVGs with English labels, in the same style as the artwork above. The TypeScript source that first described this layout is still in `docs/diagrams/` (see `docs/diagrams/README.md`). The older Remotion frames `docs/looper-flow-A.png` and `docs/looper-flow-B.png` remain in the tree but are no longer used in this README.
+**Detailed maps** (who calls whom, and one round from a request to a recallable conclusion). The two diagrams below are hand-written SVGs with English labels, in the same style as the artwork above.
 
 **Who calls whom**
 
@@ -293,6 +293,8 @@ The only project entry point is `<prefix>-looper-milestone`. It chooses the lane
 | "Archive" | Closed, no open questions | Move to archive; read-only afterwards |
 | "Crew on #1 #2" | Style, not a new lane | Non-overlapping claims → concurrent background agents → main thread reviews each result |
 | A timer tick | Manage (first line `[manager-tick]`) | Triage / dispatch / status write-back only; no product code, no harness |
+
+In the build lane, every 30 tool calls bring one `[checkpoint N]` self-check (goal drift / repeated collisions / repeated actions). It appears only in sessions that explicitly invoked a milestone; ordinary sessions are never interrupted.
 
 ## Artifact drawers
 

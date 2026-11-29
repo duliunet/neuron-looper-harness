@@ -152,7 +152,8 @@ Upgrade instead:
    definitions, methods, thresholds, sources and statuses stay byte-identical (`cut -d'|' -f1-10` of the old rows before / after);
    new concepts are never added here — they go to `候选与不收` as `待问` and are asked at the next entry (`Stage 0d`).
    Case law and history notes stay byte-identical (`sha256sum` before / after); record the upgrade in the table file's closing
-   note, not in history notes. Verify: `python3 neuron-looper-core/scripts/term-gate.py` on that file runs and ends `PASS` (warnings
+   note, not in history notes. Verify: `python3 neuron-looper-core/scripts/term-gate.py` on that file runs and ends `PASS` (cannot run or errors → the by-hand walk in
+   `neuron-looper-core/references/term-pointers.md` ("How to check"), recorded `by hand`; warnings
    allowed while the gate is `grace` / `宽限`; the owner switches it to `hard` / `硬` after confirming the roots). Then run step 11 if the file is still named `terms.md`. No `core_min` bump.
 
 11. **Genome filename (stamp-independent, one instance at a time, on the owner's say-so; may run in the same pass as step 10).** Detect:
@@ -161,6 +162,6 @@ Upgrade instead:
     Rewrite the instance `SKILL.md` read-table path, and any live (not case-law, not history-notes) pointer, from `references/terms.md`
     to `references/<prefix>.genome.md`. Put that row first in the read table: the entry seed, before the working spec.
     Existing IDs, names, definitions and case-law / history-notes stay byte-identical (`sha256sum` before / after).
-    Verify `python3 neuron-looper-core/scripts/term-gate.py` on the new path ends `PASS` (warnings allowed in `宽限`). No `core_min` bump.
+    Verify `python3 neuron-looper-core/scripts/term-gate.py` on the new path ends `PASS` (cannot run → the same by-hand walk; warnings allowed in `宽限`). No `core_min` bump.
 
 **Current version: v77** (the `(vNN)` in the `neuron-looper-core` title). `references/versions.md` is frozen after v76's row: generic changes from now on go into `neuron-looper-core/CHANGELOG.md` and need no instance upgrade; an instance changes only for project facts or a `core_min` bump. A v70-or-older instance is migrated, not patched: use `references/migrate-v71.md` from the v1.0 release (this edition no longer ships it), then upgrade here.

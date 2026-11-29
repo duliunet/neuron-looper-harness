@@ -67,7 +67,7 @@ Probe the remote and the API only when the network path itself is in question:
 | repos | every repo path exists as a git working tree (+ branch / dirty count) | `git clone` it at the path `repo-map.md` records |
 | remote (`--remote`) | `git ls-remote` per repo | ssh key, host, or proxy |
 | plugin | agent plugin dir has `index.js` / `entry-pack.js` / (`checkpoint.js`) | install the workspace plugin; without it the entry anchor and the 30-call self-check are inert |
-| temp | `/tmp` filesystem type, `$HOME/tmp` exists | `/tmp` on tmpfs (RAM) → keep worktrees and `TMPDIR` under `$HOME/tmp` |
+| temp | `/tmp` filesystem type (Linux `findmnt`; skip elsewhere), `$HOME/tmp` exists | `/tmp` on tmpfs (RAM) → keep worktrees and `TMPDIR` under `$HOME/tmp` |
 | API (`--api`) | `GL_API/version` returns 200 with the token | wrong port / expired token / proxy |
 
 A `WARN` on the plugin or on `/tmp` is acceptable to start with — write it into `repo-map.md` so the
