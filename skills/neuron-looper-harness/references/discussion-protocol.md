@@ -43,12 +43,11 @@ Is this direction right?  yes / no, because ___
 
 ## 2. Additional rules
 
-- **"Keep discussing" without a topic** → never pick the topic yourself; ask "which part?" with 2–3 candidates.
-- **No proposal yet, only questions** (the need itself is unclear) → before asking, say why you ask and what you will do with the answer.
-- **External-research checkpoint** — after a load-bearing research batch, use a normal ①②③ turn: a feasibility card (three lines + one table) → the existing-capability comparison → one question. Sources stay in the spec table; the card does not dump URLs.
-- **Panel vs text**: blocks ①② are always written out as text first; the question panel (`question`) carries only block ③; panel option descriptions state consequences, never jargon.
-- **Present designs in sections**: split a larger design, each section ≤ a dozen lines + a diagram, ask "is this section right?", move on only after a yes.
-- **Diagram first**: flows, before/after comparisons and data paths are drawn as ASCII diagrams before any prose; node labels in the user's language.
+- **What to ask**: artifact first (numbers, draft, verdict table); settle all you can decide. Ask only what changes the result, needs the user's preference or principle, or overturns an earlier decision (say which). Ordinary discussion turns keep one question (§1 ③); only a gate card (sign-off, verdict-table rulings, post-review leftovers) may carry up to 3. Premise first, recommendation per §2c, custom answer allowed. No proposal yet (the need itself is unclear) → say why you ask and what the answer changes.
+- **"Keep discussing" without a topic** → ask "which part?" with 2–3 candidates; never pick it yourself.
+- **External-research checkpoint** — after a load-bearing batch, a ①②③ turn: feasibility card (three lines + one table) → existing-capability comparison → one question; sources stay in the spec, no URL dump.
+- **Panel vs text**: blocks ①② as text first; the `question` panel carries only block ③; option text states consequences, never jargon.
+- **Designs in sections** (≤ a dozen lines + a diagram each): ask "is this section right?"; next only after a yes. Flows, before/after and data paths are drawn as ASCII before any prose; node labels in the user's language.
 
 ## 2b. Option card before any choice panel
 
@@ -79,7 +78,7 @@ The panel's option descriptions only repeat what the card already said; **nothin
 Binds every lane and both gears, panels and plain-text questions alike:
 
 1. **No coined code before its definition.** A short code (A/B/C, P1–P3, S1–S3, 方案一/二, 甲/乙, 路线 X …) may appear only after the same message has defined it in plain words. The user must never need the code to understand the question.
-2. **Option names describe themselves.** Each panel `label` is a short plain-words phrase saying what happens (≤ 12 汉字; recommended first, suffixed `（推荐）`), e.g. `续跑并改报告（推荐）`, not `P1+P2（推荐）`. A code may follow only as a suffix after it was defined: `只修报告口径（P2）`. A combined option spells out its parts (`任务条说明 + 对话小结卡`), never `A+B`.
+2. **Option names describe themselves.** Each panel `label` is a short plain-words phrase saying what happens (recommended first, suffixed with the recommended tag in the user's language, e.g. `（推荐）`), e.g. `续跑并改报告（推荐）`, not `P1+P2（推荐）`. A code may follow only as a suffix after it was defined: `只修报告口径（P2）`. A combined option spells out its parts (`任务条说明 + 对话小结卡`), never `A+B`.
 3. **Recommend on every option card (答题卡).** The recommended option is listed first and tagged `（推荐）`. A one-sentence plain-language reason appears in the card or immediately before the panel (`推荐 ①，因为 …`). If no option is recommendable, do not attach the tag; write `本次不做推荐，因为 <一句话>` and still list the options. Never invent a recommendation to fill the slot. Human-facing text uses the term's plain name, never a bare ID.
 4. **Four lines per option, in the chat, before the panel** (minimum form of the §2b card): 是什么 · 改了什么 (what the user sees change, or "用户无感") · 代价/风险 · 推荐与否 + one-line reason (or the no-recommendation sentence in item 3).
 5. **Diagram first when the options differ in structure or flow** (call path, states, which layer changes, before/after, screen layout): draw one option diagram (`neuron-looper-core/references/diagram.md` § Option diagram: one lane per option, lane name = the option name word for word), render it to PNG and embed it **inline** in the same chat message as `![一句话主题](/absolute/path.png)`. UI / interaction options get Remotion stills per §5. Count images against options before sending — every option must be visible. A preview pane, a tool card or a bare path is not delivery.
@@ -87,7 +86,7 @@ Binds every lane and both gears, panels and plain-text questions alike:
 7. **Self-check before any `question` call**: scan your draft and the panel for codes (`[A-Z]`, `[A-Z][0-9]`, `P[0-9]`, `S[0-9]`, `方案[A-Z一二三甲乙丙]`). Every hit needs a definition line above it, else rewrite — do not ask. A user reply such as "什么意思 / 没有释义 / 看不懂 / 图没发" means this rule broke: say so in one line, post the card + diagram, re-ask with self-describing names.
 8. **No 开工 option** while a `⏳` row is open or the user's last reply was a question. A free-text reply → restate the goal model in one line before re-asking. Domain acronyms (RPK, SKU …) get a gloss like any code.
 
-Chinese template (user-facing; fill in, keep the order):
+Card template (user-facing; fill in, keep the order). Write the filled card in the user's language. The Chinese below is one layout example, not a required language:
 
 ```text
 ━━ 选项说明（先看图）━━
@@ -203,3 +202,17 @@ Rules:
 - Every decision the user already made this round appears in the card as a settled fact ("you chose X → so Y"), not re-asked.
 - Costs are never omitted to make approval easier; if a cost is unknown, say "unknown, will measure in <proof>".
 - The card is generated from the spec's state head, decisions list and current workable item — not from memory; if the spec and the card disagree, fix the spec first.
+
+## 7. Brainstorm close: required alignment-report page
+
+**Hard rule.** A brainstorm discussion usually has several questions in one batch. When that batch has been asked and the model judges the batch can be closed, deliver one alignment-report page right away. Do not wait for the user to say the discussion is finished, to start building, or to shelve it. It is an openable Page, kept short. Write it in the user's preferred language; if none is set, use the language of the current discussion. Do not hardcode one language. A chat summary, or leaving the discussion draft only in the spec, does not replace it.
+
+Form only: an openable page, concise, with figures, and one table of settled definitions. Do not copy any project's model definitions into this generic rule.
+
+- Open with one sentence that states the aligned conclusion.
+- Prefer figures.
+- One table of settled definitions: number, definition, conclusion, status and decision time.
+- Do not list the model's own extra reading as still to be aligned. List only definitions the user has settled, and items the user named as still open.
+
+Full text lives in `neuron-looper-brainstorm/references/veto-cost-output.md` §6, "Required alignment-report page when a question batch can close". Project `<prefix>-brainstorm` instances do not restate it.
+

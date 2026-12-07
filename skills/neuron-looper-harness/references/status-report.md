@@ -75,3 +75,5 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 ## 4. Where it sits relative to other reports
 
 See `references/status-report-detail.md` §4 (always a summary on top, never a replacement for the detailed report).
+
+**Optional report page** — only when a spec has had two review rounds or the user asks: one page (or file) updated in place — conclusion · milestone position + sign-off times · three-layer goals and progress · numbers tables · hypothesis verdict · decision log · review findings and verdicts · open items · plan diagram · next step. Chat gets 2–3 lines + the link; never a new page per update.

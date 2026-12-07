@@ -9,6 +9,10 @@
 Review target: <repo> <base_sha>..<head_sha>   (incremental re-review: <reviewed_sha>..<head_sha>)
 Diff stat:     <`git diff --stat <base>..<head>` summary line>
 Scope / intent: <one or two lines: what the slice is meant to change>
+Context:       <architecture diagram: ASCII, ≤ one screen, components + data/control flow of the touched area,
+               landing sites marked> · <genome table: term ID → name → one-line meaning → where defined;
+               only terms the diff uses>; neither exists → author a minimal one for this review, never omit;
+               a `change_tier: tweak` review may give one line instead (touched component + terms used)
 Suspected bug directions: <from the assume-bugs round: where bugs likely hide and why — extra focus only;
                it never narrows or drops a named dimension; omitted in a fresh-session final review brief>
 Run tests:     <project test command(s) from repo-map>; if you cannot run them, say why.
@@ -54,7 +58,8 @@ Return, in this order:
 
 A brief that does not name **performance** and **elegance** by name (listing only correctness / races /
 regression / style / simpler-equivalent) is incomplete: do not spawn it; fix the brief first. A review
-already returned from such a brief is re-dispatched with the missing dimensions named.
+already returned from such a brief is re-dispatched with the missing dimensions named. A brief without the
+`Context:` architecture diagram and genome table (tweak: the one-line form) is incomplete too.
 
 The brief sent is this template, filled — pasted, or the file path plus the filled fields; a free-form brief is
 incomplete. The main thread never narrows it: no speed or brevity instruction ("be quick", "crisp and fast",
@@ -87,6 +92,8 @@ or the shared framework substrate (core ⑤). For such a slice:
 - Round 1 receipt marks `fresh: yes`; round 2 is a main-thread receipt `fresh: main-confirm <round-1 ses_…>` + the coordinate of the user's answer
   listing each finding → fixed at `file:line` / test, or a written "knowingly not fixing" reason.
   A resumed reviewer (`fresh: resumed <ses_…>`) cannot close the slice.
+
+A **spec** review before construction follows `neuron-looper-harness/references/spec-review.md` (full round + one delta round); the delta round never applies to code review.
 
 ## Skipping review — user choice, ordinary changes only
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — v78: independent spec review
+
+- New `neuron-looper-harness/references/spec-review.md`: independent review of a spec before construction — ask-first round, skip only for ordinary specs (core back-end algorithm or a live-mechanism change cannot skip), a fresh reviewer session with no tools, material pasted with an ASCII architecture diagram and a genome table, a verdict table with reverse check and a no-new-constant rule, at most two rounds (full, then delta), and terminal state-head values for the build gate (`open 0` / `skipped (user)` / `ruled (user)`).
+- `neuron-looper-core`: Stage 1b diagnose-before-build (falsification criteria first, baseline bit-identical, a `diagnose:` line); live-mechanism change sheet; three new build-gate items.
+- `neuron-looper-harness/references/discussion-protocol.md` §2: "What to ask" — artifact first, one question per ordinary turn (up to 3 only on a gate card), premise first, say when a decision is overturned. §7 adds the brainstorm close rule: once a batch of questions can be closed, deliver an openable alignment-report page immediately (one-sentence conclusion, figures, a table of settled definitions with number, definition, conclusion, status and decision time), in the user's language.
+- `neuron-looper-harness/references/status-report.md` §4: optional in-place report page.
+- `neuron-looper-engineering/references/review-brief.md`: the brief gains `Context:` (ASCII architecture diagram + genome table; one line for a tweak review); spec reviews follow the harness spec-review file.
+- `neuron-looper-brainstorm`: the start gate also takes the core HANDOFF conditional items; spec-heading templates stay in the spec's language.
+- Language: option-card templates and diagram labels follow the user's language; the Chinese card is one layout example, not a required language.
+
 ## Unreleased — prompt-driven slim-down
 
 - Initialize upgrade-mode stamp read (§2b) no longer matches the read-table row `骨架版本史`. It accepts `骨架版本: vNN` / `Skeleton version: vNN` / `骨架 vNN` / `Skeleton vNN`, and when SKILL.md has none (typical after v71) takes the highest token from `references/history-notes.md` (banner forms, plus restamp bullets `- vNN` and table cells `| vNN |`). Portable `grep -E`, with a no-shell reading fallback.

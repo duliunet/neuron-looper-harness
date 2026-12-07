@@ -1,6 +1,6 @@
 # Brainstorm — goals, checklist, start gate, development plan
 
-> Generic method; artifact headings stay in the spec's language (Chinese templates below are the family's standard spec headings).
+> Generic method; artifact headings stay in the spec's language (the templates below are the family's existing spec headings).
 
 ## Three layers
 

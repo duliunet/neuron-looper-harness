@@ -47,7 +47,7 @@ All user-facing output follows the user's current language (`neuron-looper-core/
 
 - **At most 2 questions per turn, ideally 1.** Offer two clearly different options instead of an open question whenever possible.
 - Open each turn with **one sentence restating the current understanding**, so the user can correct it cheaply.
-- Tables and one ASCII diagram beat paragraphs. Diagram node labels in Chinese.
+- Tables and one ASCII diagram beat paragraphs. Diagram node labels follow the user's language.
 - **Deliver prototype images in the conversation.** Embed every rendered direction in the assistant's message as a local Markdown image with an absolute path and a short caption; file paths or tool output alone are not delivery. Do not open a preview pane by default. Preview tools are a fallback only when the user asks or inline display fails; follow `references/prototype.md` §6.
 - **Every requirement / option question ships with a prototype still.** Never ask the user to choose a requirement, direction, panel or flow from text alone: render at least one still per option (or one shared key-moment still when the options differ only in behaviour) and embed it in the same message. A text-only option list is a process failure. If rendering is impossible, say why and use an ASCII wireframe marked `原型待补`; do not silently skip.
 - **Plain words.** No house jargon, no invented abbreviations. If a term is unavoidable, define it once in parentheses.

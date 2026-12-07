@@ -3,7 +3,7 @@ name: neuron-looper-brainstorm
 description: Generic "should we change this, and what" decision method for every <prefix>-brainstorm instance — the discussion-lane Gate 0 of a <prefix>-looper-milestone. Six questions, external feasibility, three-layer goals with a start gate, veto format, cost model, output contract. Loaded by a project's <prefix>-brainstorm, which adds only its domain lens. Produces decisions and spec sections, never code.
 ---
 
-# Neuron Looper Brainstorm (v77)
+# Neuron Looper Brainstorm (v78)
 
 Purpose: turn "I want to change X" into falsifiable spec sections and a go / keep-discussing / shelve choice — before any code. Instances (`<prefix>-brainstorm`) add only their domain lens (`references/project-lens.md`: six-question examples, veto table §4, domain cost line).
 
@@ -62,7 +62,7 @@ Feasibility card (can / cannot / conditional · prerequisites · verified / infe
 
 ## 2b. Three-layer goals and the start gate
 
-Short / mid / long goals in the spec head `## ▶ 目标与进度`, each with a 10-item checklist (10 % each; ★ hard items 3 方案选定 · 4 落地位置 · 5 待决清零). Each round asks the smallest unchecked short-term item. "开干" appears only when: all three goals confirmed, short-term ≥ 90 %, all ★ items checked; otherwise the panel is 继续讨论 (下一问: 第 N 项) / 搁置. Then deliver the architecture diagram + `## ▶ 开发计划` before offering 开干. Details: `references/goals-and-plan.md`.
+Short / mid / long goals in the spec head `## ▶ 目标与进度`, each with a 10-item checklist (10 % each; ★ hard items 3 方案选定 · 4 落地位置 · 5 待决清零). Each round asks the smallest unchecked short-term item. "开干" appears only when: all three goals confirmed, short-term ≥ 90 %, all ★ items checked; otherwise the panel is 继续讨论 (下一问: 第 N 项) / 搁置. The core HANDOFF's conditional items (spec review, diagnosis verdict, live-mechanism change sheet) also apply. Then deliver the architecture diagram + `## ▶ 开发计划` before offering 开干. Details: `references/goals-and-plan.md`.
 
 ## 2c. Grill-Me interview (decision-tree alignment)
 

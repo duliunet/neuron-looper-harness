@@ -2,6 +2,7 @@
 
 > Never read at runtime.
 
+- v78 (2026-12-02) spec review, diagnose-before-build, live-mechanism change sheet (`core_min` stays 71): `references/discussion.md` Stage 1b DIAGNOSE (offline evidence, falsification first, baseline bit-identical) and three build-gate items (`spec-review:` at a terminal value or `n/a`; a `diagnose:` line, `n/a — wording/config only`; live-mechanism change sheet when it applies); `discussion-detail.md` § Diagnose before build; `disciplines.md` § Live-mechanism change sheet.
 - v1.0 — first public release
 - Language rule and English/Chinese aliases: `references/language.md`; `term-gate.sh` accepts both heading and status forms.
 - Specs may cite term IDs (agent-to-agent); only words to the user must use the plain name plus an explanation. Gate item 16 is retired and `term-gate.sh` no longer flags IDs in spec prose, basis lines or plan cells; IDs of missing / retired rows still hit #14.

@@ -53,6 +53,19 @@ Diagnosis cap: seven rounds without a result or the 3rd root-cause pivot → blo
 
 Exit git sweep (开干 or 搁置; not 继续讨论): run the 3-level scan per `neuron-looper-harness/references/git-report.md`; report root / depth / per-repo branch + HEAD + uncommitted + unpushed, even when clean.
 
+### Required alignment-report page when a question batch can close (hard rule)
+
+A brainstorm discussion usually has several questions in one batch. When that batch has been asked and the model judges the batch can be closed, deliver one alignment-report page right away. Do not wait for the user to say the discussion is finished, to start building, or to shelve it. The page is an openable Page, kept short. Write it in the user's preferred language; if none is set, use the language of the current discussion. Do not hardcode one language. A chat summary, or leaving the discussion draft only in the spec, does not replace it.
+
+Form only: an openable page, concise, with figures, and one table of settled definitions. Do not copy any project's model definitions into this generic rule.
+
+- Open with one sentence that states the aligned conclusion.
+- Prefer figures.
+- One table of settled definitions, with columns: number, definition, conclusion, status and decision time.
+- Do not list the model's own extra reading as still to be aligned. List only definitions the user has settled, and items the user named as still open.
+
+Project `<prefix>-brainstorm` instances do not restate this rule. Delivery stays in this section.
+
 ## §7 Anti-patterns
 
 | Anti-pattern | Why fatal |

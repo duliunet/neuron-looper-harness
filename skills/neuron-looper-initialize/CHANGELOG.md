@@ -2,6 +2,7 @@
 
 > Never read at runtime.
 
+- 2026-12-02 v78: `references/modes.md` current version is v78; no skeleton change for instances.
 - Stamp read (§2b): the upgrade-mode command no longer matches the read-table row `骨架版本史`. It accepts banner forms `骨架版本: vNN` / `Skeleton version: vNN` / `骨架 vNN` / `Skeleton vNN`, and when SKILL.md has none (typical after v71) takes the highest token from `references/history-notes.md` (banner forms, plus restamp bullets `- vNN` and table cells `| vNN |`). `grep -E` plus a no-shell reading fallback.
 
 - Hook / migration / probe docs now describe the `opencode-context` bundle (entry pack, compaction recovery, `[checkpoint N]`, spec-lock renew / release) instead of `goal-cron`. The repo-map record line is `Context | opencode-context=...` (upgrade / re-probe replaces any `Goals | goal/cron=...` line). Current `references/` supersede archived `goal-cron` / `looper-goal-cron` install rules. Skipping the plugin does not disable OpenCode session loops (native `/automation`). Reinstalling under id `opencode-context` does not carry over 1.x `looper:active:` storage.

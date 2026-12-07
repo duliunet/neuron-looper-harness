@@ -152,7 +152,7 @@ three sections are required). Headings stay verbatim (machine keys); write the c
 <若有"核心未决项 / 硬骨头", 单独点出来——这往往是用户最该重新关注的>
 ```
 
-Label diagram nodes and transitions in Chinese (a project convention). Prefer
+Label diagram nodes and transitions in the user's language. Prefer
 ASCII box diagrams over long prose — the user has a reading difficulty, and one
 diagram beats ten sentences.
 

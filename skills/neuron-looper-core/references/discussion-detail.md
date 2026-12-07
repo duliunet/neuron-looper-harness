@@ -74,6 +74,16 @@ judges the first concrete shape the conversation happened to produce, not the
 need; a vetoed shape then reads as a vetoed need in the case law.
 
 
+### Diagnose before build
+
+**When**: Stage 1 rests on a causal claim ("X causes Y", "Z dominates the error") and the fix is costly to build or to undo. A wording / config-only spec (also outside spec review, `neuron-looper-harness/references/spec-review.md` §1) or an already-reproduced bug skips it. Either way the spec carries one line: `diagnose: confirmed | falsified | no verdict power | n/a — <reason>` (wording / config only: `diagnose: n/a — wording/config only`).
+
+1. Write the falsification criteria and each arm's predicted outcome into the spec before running anything.
+2. Existing data and read-only scratch scripts only; no product-code edit; long runs follow the instance's ignition rule.
+3. Baseline arm first: it must reproduce the recorded result bit-identically on `<domain equivalence metrics>` (same as the pure-refactor gear, `references/gates-detail.md`); a mismatch leaves every other arm without verdict power until explained.
+4. Two or more competing hypotheses → `neuron-looper-testify/references/discriminating-experiment.md`.
+5. Verdict back into the spec (confirmed / falsified / no verdict power) with evidence under `runs/<prefix>/`; a falsified claim returns to Stage 1, never into construction. Rounds count toward the diagnosis cap (`references/disciplines.md`).
+
 ### Cost-of-inaction ledger
 
 The other half of the asymmetry: the cost of breaking something is recorded as

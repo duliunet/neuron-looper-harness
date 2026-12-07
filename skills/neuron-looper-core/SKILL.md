@@ -3,7 +3,7 @@ name: neuron-looper-core
 description: "Generic rules of every <prefix>-looper-milestone instance: lane switch, stage chain, gates, slice exit, spec control. Loaded by an instance; never invoked alone."
 ---
 
-# Neuron Looper Core (v77)
+# Neuron Looper Core (v78)
 
 Purpose: the single copy of the milestone loop's rules. An instance `<prefix>-looper-milestone` carries only project parameters and loads this file first. No instance for the prefix → `neuron-looper-initialize`. Replies, question options and new specs or docs follow `references/language.md` (the user's current language; English and Chinese aliases are accepted equally; existing files keep theirs).
 

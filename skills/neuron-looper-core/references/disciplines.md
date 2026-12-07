@@ -139,6 +139,12 @@
 
 **Why**: in a real milestone session the user was asked to pick `P1+P2 / 只做 P2 / P1+P2+P3` and `A / B / C / A+B 合体` with no definitions in the chat, replied "你给我的反馈里并没有p1-p3的具体释义，我该如何理解？", and dismissed the re-asked panel; option images sent to a preview pane went missing. A blind pick is not a decision, and every misunderstood pick costs a rebuild later.
 
+## Live-mechanism change sheet (outside the 0–7 numbering)
+
+**Rule**: before a slice changes or removes a mechanism already promoted to live use (its current behavior was chosen by an earlier recorded verdict or user decision — a case-law / decision-log coordinate exists — and this slice changes that chosen behavior; restoring intended behavior after a bug, or adding behind an off-by-default switch, is not a change — turning such a switch on, or making it default-on, is), the spec carries a change sheet: ① the evidence it was promoted on (verdict / case-law coordinate) ② the live evidence for changing it now (history-only does not count) ③ who carries the risk afterwards and how to switch back. No sheet → the build gate does not hold, and the spec review cannot be skipped (`neuron-looper-harness/references/spec-review.md` §1).
+
+**Why**: a live mechanism was promoted on evidence; changing it on a fresh impression discards that evidence, and one red result judges only its own setup.
+
 ## Diagnosis cap (v38, outside the 0–7 numbering)
 
 **Rule**: in the discussion or construction lane, when the same blocker survives **seven rounds** of diagnosis / testing without a decisive result, stop at the end of round seven. Never start round eight. Write a blocker card into `⏳` and ask the user: symptom · what is excluded · current evidence (commands and numbers) · where it is stuck · two or three next options with cost and a recommendation.
