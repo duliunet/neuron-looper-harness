@@ -15,7 +15,7 @@ Usage:
   spec-lock.py gc [--prefix P] [--docs D]
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
 
-Owner: --owner > OPENCODE_SESSION_ID > NEURON_LOOPER_SESSION > <host>:<pid>.
+Owner: --owner > NEURON_LOOPER_SESSION > OPENCODE_SESSION_ID > <host>:<pid>.
 Lock file: <spec-dir>/.spec-locks/<spec-stem>.json
   owner · specPath · prefix · updatedAt (ms) · expiresAt (ms) · pid · host
 Default TTL: 1800 s (max 604800 s = 7 days). One owner per spec; same owner renews; an expired lock is
@@ -44,7 +44,7 @@ USAGE = """usage:
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
 
 advisory lock at <spec-dir>/.spec-locks/<spec-stem>.json
-owner: --owner > OPENCODE_SESSION_ID > NEURON_LOOPER_SESSION > <host>:<pid>
+owner: --owner > NEURON_LOOPER_SESSION > OPENCODE_SESSION_ID > <host>:<pid>
 exit: 0 ok · 1 error · 2 usage · 3 held by another owner · 4 no lock"""
 
 
@@ -120,8 +120,8 @@ class Lock:
         self.prefix = opts["prefix"]
 
     def resolve_owner(self):
-        owner = self.opts["owner"] or os.environ.get("OPENCODE_SESSION_ID", "") \
-            or os.environ.get("NEURON_LOOPER_SESSION", "") or "%s:%d" % (host_name(), os.getpid())
+        owner = self.opts["owner"] or os.environ.get("NEURON_LOOPER_SESSION", "") \
+            or os.environ.get("OPENCODE_SESSION_ID", "") or "%s:%d" % (host_name(), os.getpid())
         if not OWNER_RE.fullmatch(owner):
             die("FAIL: owner may use only letters, digits and . _ : @ / + - (got: %s)" % owner)
         self.owner = owner

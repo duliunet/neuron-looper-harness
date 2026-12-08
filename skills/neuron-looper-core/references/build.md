@@ -6,7 +6,9 @@
 Gate 0'  Veto already ruled and gear declared? The spec carries this slice's own Gate-0
          conclusion (the previous slice's does not count) AND its gear (parameter tuning / pure refactor / paradigm rewrite / wrap-up) → pass;
          missing conclusion → discussion lane (never invent a veto); missing gear → one question panel; no `plan-confirm` → core ⑦ first;
-         genome seed re-read; the term-pointer gate items that `references/term-pointers.md` §7 assigns to Gate 0' verified, `term-gate: PASS` recorded — FAIL → discussion lane
+         genome seed re-read; the genome-alignment preflight run and its `Genome alignment:` verdict recorded
+         (DRIFT / MISSING-TERMS / UNPARSABLE → align first or return to discussion); the term-pointer gate items that
+         `references/term-pointers.md` §7 assigns to Gate 0' verified, `term-gate: PASS` recorded — FAIL → discussion lane
 Stage 1  SPEC ≤1000 chars extracted from the working spec (never rewritten elsewhere):
          a goal-driven SLICE spec (v19) — goal / covers 1–3 items / done-when / regression-set /
          out-of-scope / gear; stride budget estimated here (≤1 module · ≤5 files · ≤~300 lines ·

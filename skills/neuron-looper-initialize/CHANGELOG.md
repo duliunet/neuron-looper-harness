@@ -2,6 +2,7 @@
 
 > Never read at runtime.
 
+- 2026-12-08 Checklist and harness-hooks require running the alignment gate on every in-flight spec; skeleton carries the phase field.
 - 2026-12-02 v78: `references/modes.md` current version is v78; no skeleton change for instances.
 - Stamp read (§2b): the upgrade-mode command no longer matches the read-table row `骨架版本史`. It accepts banner forms `骨架版本: vNN` / `Skeleton version: vNN` / `骨架 vNN` / `Skeleton vNN`, and when SKILL.md has none (typical after v71) takes the highest token from `references/history-notes.md` (banner forms, plus restamp bullets `- vNN` and table cells `| vNN |`). `grep -E` plus a no-shell reading fallback.
 

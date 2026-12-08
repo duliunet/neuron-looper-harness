@@ -33,21 +33,46 @@ nothing in the spec body overrides it:
 ```markdown
 ## ▶ 状态头 (每个阶段出口重写 —— 断点续跑与上下文压缩的唯一锚点)
 | 状态 | 讨论中 / 暂停 / 施工中 / 已收口 / 搁置 (v38: 状态不是车道; 只有 施工中 + 当前可开工项 才进施工态, 其余全走讨论态) |
+| 阶段 | brainstorm / spec / engineering / testify / gates / ship / close (只填当前一个; 旧 `阶段规则` 作别名接受) |
 | 目标进度 | 短期 x% · 中期 y% · 长期 z% (详见 ▶ 目标与进度; 短期 ≥90% 且三硬项勾上才许问开干) |
 | 当前切片 | <切片名> · 档位 · 分支 / commit |
 | 走到哪 | <阶段链位置, 例: Gate 2 冒烟两臂已跑, Gate 3 未点火> |
-| 阶段规则 | entry / discussion / build / gates / ship (只填当前一个标记) |
+| Genome alignment | OK (<n> rows) / DRIFT (<n>) / N/A / MISSING-TERMS / UNPARSABLE / MISSING · <date> (one-line verdict, see ALIGN) |
 | 下一步 | <一句话, 下一次工具调用要做什么> |
 | ⏳ 待你决定 | <n> 项 (见 ⏳ 节) / 无 |
 | 最近证据 | <runs/ 路径 · commit · 判决表所在节> |
 ```
 
-When spec writes are authorized, maintain exactly one `阶段规则` value in the state
-head on entering a phase and at its exit: `entry` = Stage 0–0c; `discussion` =
-discussion / Gate 0; `build` = Gate 0′–Stage 3; `gates` = Gates 1–3; `ship` =
-Stage 5 onward. The field is an agent-maintained routing hint, not proof a phase
-or test ran. Missing, unknown or duplicate values mean no automatic hint; never
-guess from prose. Read-only tasks must not modify the spec just to populate it.
+When spec writes are authorized, maintain exactly one `阶段` value in the state head on
+entering a phase and at its exit. `状态` is the lifecycle and the only lane-switch input;
+`阶段` is the next-action routing hint. `阶段规则` is accepted as a legacy alias on read
+and is rewritten to `阶段` on the next authorized spec write. The field is an
+agent-maintained hint, not proof a phase or test ran. Missing, unknown or duplicate
+values mean no automatic hint; derive from the spec's cards or ask, never guess from
+prose. Read-only tasks must not modify the spec just to populate it.
+
+| Phase | Enter when | Next artifact | Next call |
+|---|---|---|---|
+| `brainstorm` | Gate 0 discussion / six questions / veto | veto record + slice-spec draft | `<prefix>-brainstorm` |
+| `spec` | direction settled, writing the plan | `gate1` + `plan-confirm` + slice spec | harness `gate-contracts.md` · core `build.md` |
+| `engineering` | the `gate2` card is written | change + change report + independent review | `neuron-looper-engineering` |
+| `testify` | change is green, verification due | testify plan + smoke / regression record | `neuron-looper-testify` |
+| `gates` | smoke green, verdict due | `gate2-record` + Gate 3 verdict | core `gates.md` |
+| `ship` | verdict passed, delivery due | version / build / delivery record | core `ship.md` |
+| `close` | delivery done | conclusion record + closed + archive | core `ship.md` |
+
+**Who updates it.** Only the agent that opens a phase writes `阶段` — at phase entry and
+at its exit — and the same agent keeps `状态` in step. A reviewer never edits the spec.
+The next entering agent verifies both rows; if the marker is missing or stale, it derives
+the phase from the spec's cards or asks, and rewrites the row on its next authorized write.
+
+**Rollback.** A failed independent review, a red testify / smoke, or a red Gate 3 sends
+`阶段` back to `engineering`. A user pause or shelve keeps `阶段` and sets `状态` to
+`暂停` / `搁置`. Never advance a phase without that phase's artifact (`goal-card` /
+`gate1` / `plan-confirm` / `gate2` / `gate2-record` / verdict).
+
+Legacy mapping for reads: `entry` → `spec`, `discussion` → `brainstorm`, `build` →
+`engineering`. The entry pack resolves the alias but never writes it.
 Entry one-liner (every runtime, also in the instance entry pack): 冒烟+部署绿 → 立即填切片出口清单 → 再开下一片.
 The OpenCode entry pack may provide the matching reference path when it exists;
 the agent still checks the current phase and explicitly reads the needed rules.
@@ -112,7 +137,7 @@ Acquire at Stage 0, once the working spec is settled and before the lane switch:
 python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--ttl 1800] [--force]
 ```
 
-- **Owner**: `--owner` > `OPENCODE_SESSION_ID` > `NEURON_LOOPER_SESSION` > `<host>:<pid>`.
+- **Owner**: `--owner` > `NEURON_LOOPER_SESSION` > `OPENCODE_SESSION_ID` > `<host>:<pid>`.
 - **Conflict**: another owner's live lock refuses (exit 3); do not `--force` without the user's
   word — the refusal means another session is working that spec.
 - Same owner renews; an expired lock is taken over; `--force` is the deliberate override.

@@ -11,7 +11,7 @@
 | Web-searching a repo-local fact | Grep/read the code first; research only what the repo cannot answer |
 | Treating a web claim as ground truth | Use `references/web-research.md`: label `[EXT]`, include version/date, reproduce locally; local code wins |
 | Skipping the Stage-1 bg-memory pass and ruling from impressions | Ground before you rule — the panorama is the evidence floor |
-| Treating the entry pack / `阶段规则` hint as a completed read, including after truncation | A path is not contents and a truncated snapshot is not the source; verify the phase and read the governing reference before acting |
+| Treating the entry pack / `阶段` hint as a completed read, including after truncation | A path is not contents and a truncated snapshot is not the source; verify the phase and read the governing reference before acting |
 | Skipping Gate 1, or spawning agents before the question is grounded | No user confirmation, no agents |
 | Convening a court when the panorama shows a clean single-approach path | The ruling table has a direct-loop row for a reason — courts cost tokens |
 | Direct-looping past a drift or dispute the panorama surfaced | Drift on the touched path is a convene signal, not noise |

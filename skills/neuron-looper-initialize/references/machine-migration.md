@@ -128,7 +128,7 @@ python3 <skills>/neuron-looper-harness/scripts/spec-lock.py status [--prefix P] 
 python3 <skills>/neuron-looper-harness/scripts/spec-lock.py gc [--prefix P]                         # drop expired locks only
 ```
 
-Owner: `--owner` > `OPENCODE_SESSION_ID` > `NEURON_LOOPER_SESSION` > `<host>:<pid>`. A lock lives
+Owner: `--owner` > `NEURON_LOOPER_SESSION` > `OPENCODE_SESSION_ID` > `<host>:<pid>`. A lock lives
 at `<spec-dir>/.spec-locks/<spec-stem>.json` and is gitignored; it never blocks reading or
 editing the spec. Acquire at Stage 0, release at close / wrap; an abnormal end is covered by the
 TTL and `gc`, never by deleting another session's lock. On OpenCode the entry pack reads it

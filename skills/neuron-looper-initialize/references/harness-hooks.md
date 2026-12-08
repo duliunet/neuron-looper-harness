@@ -61,6 +61,8 @@ contract below themselves or stay on mode B.
 
 - Read the instance's pointer file; no pointer → inject nothing.
 - Read only the configured anchor sections (default: status head, slice card, pending decisions), never the whole spec.
+- Render one phase line from the state head's `阶段` value (legacy `阶段规则` accepted): phase · next artifact · reference, from a static map in the plugin. A missing, duplicate or unknown value renders no hint — never guess.
+- Render one `Genome alignment:` line per request: `alignment.js` compares the spec's Terms table with the instance genome and emits `OK` / `DRIFT` / `N/A` / `MISSING-TERMS` / `UNPARSABLE`. The Python checker stays the authority at gates; the injected line is the per-turn reminder, and a missing genome is `N/A`, never a guess. An unchanged full pack is suppressed after its first injection, but a compact `[entry-anchor]` line (spec · phase · alignment) is appended every turn.
 - Inject at most ~1 KB, labelled with its source and modification time.
 - If the spec is newer than the anchor, append one stale-warning line.
 - Fail closed: a read or parse error becomes one short line; never throw, never block the session.
@@ -148,7 +150,7 @@ makes the claim explicit without turning the spec into a locked file:
 - **Location**: `<spec-dir>/.spec-locks/<spec-stem>.json`.
 - **Fields**: `owner` · `specPath` · `prefix` · `updatedAt` (ms) · `expiresAt` (ms) · `pid` ·
   `host`.
-- **Owner resolution**: `--owner` > `OPENCODE_SESSION_ID` > `NEURON_LOOPER_SESSION` >
+- **Owner resolution**: `--owner` > `NEURON_LOOPER_SESSION` > `OPENCODE_SESSION_ID` >
   `<host>:<pid>`.
 - **Commands**: `acquire <spec> [--prefix P] [--owner O] [--ttl S] [--force]` · `release <spec>
   [--owner O] [--force]` · `heartbeat <spec> [--owner O]` · `status [--prefix P] [--json]` ·

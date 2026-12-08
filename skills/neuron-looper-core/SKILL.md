@@ -3,14 +3,14 @@ name: neuron-looper-core
 description: "Generic rules of every <prefix>-looper-milestone instance: lane switch, stage chain, gates, slice exit, spec control. Loaded by an instance; never invoked alone."
 ---
 
-# Neuron Looper Core (v78)
+# Neuron Looper Core (v79)
 
 Purpose: the single copy of the milestone loop's rules. An instance `<prefix>-looper-milestone` carries only project parameters and loads this file first. No instance for the prefix → `neuron-looper-initialize`. Replies, question options and new specs or docs follow `references/language.md` (the user's current language; English and Chinese aliases are accepted equally; existing files keep theirs).
 
 | Lane (exactly one per invocation; v38 total function) | Signal | Read next |
 |---|---|---|
 | instance reply tier Q (answer) / R (report) | handled by the instance's `## 0 Reply tier` before this file loads; loaded anyway → stop here and answer within the instance's tool-call limit, no Stage 0 | the instance `SKILL.md` § 0 |
-| every entry, before the lane (tiers X / D) | Genome (entry seed, first project file, before the spec) → Stage 0 → 0b → Gate -1 → 0c → 0d (gene scan, first entry of a session) | `<inst>/references/<prefix>.genome.md` (fallback `terms.md`), then `references/spec-control.md` |
+| every entry, before the lane (tiers X / D) | Genome (entry seed, first project file, before the spec) → alignment preflight (one command) → Stage 0 → 0b → Gate -1 → 0c → 0d (gene scan, first entry of a session) | `<inst>/references/<prefix>.genome.md` (fallback `terms.md`), then `references/spec-control.md` |
 | empty-goal bare invoke (no working spec, no named goal, no `[manager-tick]`) | Stage 0 patrol only → surface the 在办 head → one goal question (question panel) → write the `goal-card`; no read-table preload, no construction, no harness call | `references/router-detail.md` § Entry |
 | management | first line carries `[manager-tick]` | `neuron-looper-manager/references/management-lane.md` |
 | construction | spec `施工中` + a workable item + this slice's own Gate 0 + non-exploratory wording | `references/build.md` |
@@ -64,7 +64,7 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 
 Options before asking (outside the 0–7 numbering): no choice question until every option has a plain-words name, 是什么 · 改了什么 · 代价/风险 · 推荐, and — when options differ in structure or flow — an inline PNG diagram in the same message; never an undefined code (A/B/C, P1–P3, S1–S3) as an option name. Full text `references/disciplines.md` § Options explained before asking.
 
-Maintain the state-head `阶段规则` marker (`entry` / `discussion` / `build` / `gates` / `ship`) when spec writes are authorized.
+Maintain two state-head rows when spec writes are authorized: `状态` (lifecycle: 讨论中 / 暂停 / 施工中 / 已收口 / 搁置 — the only lane switch input) and `阶段` (`brainstorm` / `spec` / `engineering` / `testify` / `gates` / `ship` / `close` — the next-action input; each value's next artifact and skill: `references/spec-control-detail.md` § Phase → next action). `阶段规则` stays accepted as a legacy alias. Entry preflight: run the genome-alignment checker (`references/term-pointers.md` §1) before the first spec or code write; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` stops the slice until the rows are aligned.
 
 ## Stage chain
 

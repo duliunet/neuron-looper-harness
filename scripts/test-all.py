@@ -2,7 +2,7 @@
 """test-all.py — run every suite in this repository (Python 3.8+ stdlib, any OS).
 
 Usage: python3 scripts/test-all.py
-Runs, in order: the opencode-context plugin's `node --test`, term-gate.test.py and spec-lock.test.py,
+Runs, in order: the opencode-context plugin's `node --test`, term-gate.test.py, spec-lock.test.py and workspace-hygiene.test.py,
 each under a time limit. A suite whose interpreter is not installed (no `node`) is skipped and named
 in the last line: the scripts are optional helpers. Exit: 0 green · 1 a suite failed or timed out.
 """
@@ -17,6 +17,7 @@ SUITES = [
     ("opencode-context", [shutil.which("node"), "--test"], os.path.join(SKILLS, "neuron-looper-harness", "assets", "opencode-context"), 300),
     ("term-gate", [sys.executable, os.path.join(SKILLS, "neuron-looper-core", "scripts", "term-gate.test.py")], ROOT, 300),
     ("spec-lock", [sys.executable, os.path.join(SKILLS, "neuron-looper-harness", "scripts", "spec-lock.test.py")], ROOT, 120),
+    ("workspace-hygiene", [sys.executable, os.path.join(SKILLS, "neuron-looper-harness", "scripts", "workspace-hygiene.test.py")], ROOT, 120),
 ]
 
 

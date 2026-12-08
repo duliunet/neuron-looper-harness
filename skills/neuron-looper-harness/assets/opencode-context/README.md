@@ -5,8 +5,13 @@ recovery reminder, `[checkpoint N]`, and advisory spec-lock renew / release. `in
 `entry-pack.js` and `checkpoint.js`; `entry-pack.js` imports `spec-lock.js`. OpenCode's built-in `/goal` and `/automation`
 cover goals and scheduling; this bundle does not register those tools.
 
-- **Version**: `2.0.0` (2.0.0 drops the former `goal_*` tools, the goal continuation loop, and the
-  `Cron*` tools, and renames the bundle from `goal-cron`). Bump it when the bundle changes.
+- **Version**: `2.2.0` (2.2.0 adds the per-request `Genome alignment:` line — `alignment.js` compares the
+  spec's Terms table with `<inst>/references/<prefix>.genome.md` and renders `OK` / `DRIFT` / `N/A` /
+  `MISSING-TERMS` / `UNPARSABLE`; the `testify` phase now maps to `neuron-looper-testify/SKILL.md`).
+  2.1.0 renders the v79 phase line (`阶段: <phase> · 下一产物: <artifact> · 参考: <file>`) from the
+  state head's `阶段` value, accepts the legacy `阶段规则` alias, and normalizes the pre-v79 values
+  `entry` / `discussion` / `build`. 2.0.0 drops the former `goal_*` tools, the goal continuation loop, and the
+  `Cron*` tools, and renames the bundle from `goal-cron`. Bump it when the bundle changes.
   Reinstalling under id `opencode-context` does not carry over 1.x `looper:active:` storage;
   checkpoint and compaction-recovery stay disarmed until the milestone (or recovery) skill is
   invoked again.
@@ -32,8 +37,12 @@ cover goals and scheduling; this bundle does not register those tools.
   so a harness without the hook gets the same discipline. The lock is advisory: it never blocks
   spec reads or writes. Without a lock file (a single-session workspace) selection runs as usual.
 - **Entry pack**: status head + current slice card + pending decisions (6 KB ceiling, water-filling
-  across blocks), plus the spec path and a stage-reference hint when the state head carries a
-  unique `阶段规则` marker. A long status head or a short pending table no longer truncates the
+  across blocks), plus the spec path, a phase line when the state head carries a unique `阶段` marker
+  (`阶段规则` still accepted): phase · next artifact · reference, and one `Genome alignment:` line per
+  request (`alignment.js`; the genome is resolved from the instance references). A missing, ambiguous
+  or unknown marker renders no phase hint; a missing genome renders `N/A`. An unchanged pack is
+  suppressed after its first injection, but a compact `[entry-anchor]` line (spec · phase ·
+  `Genome alignment`) is appended every turn, so the verdict is never stale in front of the model. A long status head or a short pending table no longer truncates the
   current slice card. **Domain selection (v60)**: env pin > this turn's
   `@<prefix>-looper-milestone` mention > the session's subdirectory > the workspace default
   pointer > a lone pointer; an injected entry-pack message never counts as a mention, and the

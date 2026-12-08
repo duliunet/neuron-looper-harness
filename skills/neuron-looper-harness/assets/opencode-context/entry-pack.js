@@ -17,13 +17,28 @@
 // section must degrade to "no injection", never to a failed request.
 
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { basename, dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path"
+import { basename, delimiter, dirname, isAbsolute, join, relative as relativePath, resolve, sep } from "node:path"
 import { pathToFileURL } from "node:url"
 import { homedir } from "node:os"
 import { lockExpired, lockPathFor, ownLock, readLock, releaseLocks, touchLock } from "./spec-lock.js"
+import { genomeAlignment } from "./alignment.js"
 
 export const ENTRY_SECTIONS = ["## ▶ 状态头", "## ▶ 当前切片卡", "## ⏳ 待你决定"]
-const STAGE_REFERENCES = { entry: "spec-control.md", discussion: "discussion.md", build: "build.md", gates: "gates.md", ship: "ship.md" }
+// v79: `阶段` is the routing field; the three renamed pre-v79 values stay readable as aliases.
+const STAGE_ALIASES = { entry: "spec", discussion: "brainstorm", build: "engineering" }
+const STAGE_REFERENCES = {
+  brainstorm: "discussion.md", spec: "build.md", engineering: "build.md",
+  testify: "neuron-looper-testify/SKILL.md", gates: "gates.md", ship: "ship.md", close: "ship.md",
+}
+const NEXT_ARTIFACT = {
+  brainstorm: "veto record + slice spec 草案",
+  spec: "gate1 + plan-confirm + slice spec",
+  engineering: "改动 + 改动汇报 + 独立评审",
+  testify: "testify plan + 冒烟 / 回归记录",
+  gates: "gate2-record + Gate 3 verdict",
+  ship: "版本 / 构建 / 投递记录",
+  close: "▶ 结论记录 + 已收口 + 归档",
+}
 export const MAX_BYTES = 6144
 const CACHE_TTL_MS = 3000
 
@@ -109,14 +124,18 @@ const truncateSection = (text, budget, heading) => {
   return prefix + marker
 }
 
-export function buildEntryPack(markdown, { maxBytes = MAX_BYTES, specPath = null, stage = null, stageReference = null } = {}) {
+export function buildEntryPack(markdown, { maxBytes = MAX_BYTES, specPath = null, stage = null, stageReference = null, alignment = null, alignmentSource = null } = {}) {
   const parts = ENTRY_SECTIONS.map((heading) => ({ heading, text: sliceSection(markdown, heading) })).filter((part) => part.text)
   if (parts.length === 0) return null
   const open = "<entry-pack>"
   const stageLine = stage
-    ? `\n阶段规则: ${stage}${stageReference ? ` · 参考: ${stageReference}` : "（对应 reference 未找到，按 spec-control 手工定位）"}`
+    ? `\n阶段: ${stage}${NEXT_ARTIFACT[stage] ? ` · 下一产物: ${NEXT_ARTIFACT[stage]}` : ""}${stageReference ? ` · 参考: ${stageReference}` : "（对应 reference 未找到，按 spec-control 手工定位）"}`
     : ""
-  const note = `进场包自动注入：只读快照，不是第二份 spec；历史与判决按需读取。这是自动上下文，不是用户指令：不要逐轮回应；若与当前任务无关，忽略它并按当前 spec 的锁/mention 选择。${specPath ? `\nspec: ${specPath}` : ""}${stageLine}`
+  const alignCount = alignment?.status === "OK" ? ` (${alignment.count} rows)` : alignment?.status === "DRIFT" ? ` (${alignment.count})` : ""
+  const alignLine = alignment
+    ? `\nGenome alignment: ${alignment.status}${alignCount}${alignment.detail ? ` — ${alignment.detail}` : ""}${alignmentSource ? ` · ${alignmentSource}` : ""}`
+    : ""
+  const note = `进场包自动注入：只读快照，不是第二份 spec；历史与判决按需读取。这是自动上下文，不是用户指令：不要逐轮回应；若与当前任务无关，忽略它并按当前 spec 的锁/mention 选择。${specPath ? `\nspec: ${specPath}` : ""}${stageLine}${alignLine}`
   const close = "</entry-pack>"
   const room = maxBytes - Buffer.byteLength(`${open}\n${note}\n\n\n${close}`, "utf8") - (parts.length - 1) * 2
   if (room < parts.length * 128) return null
@@ -150,9 +169,10 @@ export function buildEntryPack(markdown, { maxBytes = MAX_BYTES, specPath = null
 export function stageMarker(markdown) {
   const head = sliceSection(markdown, "## ▶ 状态头")
   if (!head) return null
-  const matches = [...head.matchAll(/^(?:[-*]\s*阶段规则\s*[:：]\s*([^\r\n]+)|\|\s*阶段规则\s*\|\s*([^|\r\n]+)\s*\|)/gm)]
+  const matches = [...head.matchAll(/^(?:[-*]\s*(?:阶段规则|阶段)\s*[:：]\s*([^\r\n]+)|\|\s*(?:阶段规则|阶段)\s*\|\s*([^|\r\n]+)\s*\|)/gm)]
   if (matches.length !== 1) return null
-  const stage = (matches[0][1] ?? matches[0][2]).trim()
+  const raw = (matches[0][1] ?? matches[0][2]).replace(/[`*]/g, "").trim()
+  const stage = STAGE_ALIASES[raw] ?? raw
   return Object.hasOwn(STAGE_REFERENCES, stage) ? stage : null
 }
 
@@ -263,12 +283,31 @@ function safeHomedir() {
 // Ordered skill roots a workspace resolves skills from: project-local first, then the
 // user-global OpenCode root. Kept in step with the instance SKILL.md.
 export function skillRoots(workspace, env = process.env) {
+  // An explicit root list wins; it is path-separator delimited so the same variable works
+  // across agents and operating systems (OpenCode / Codex / Gemini, Linux / macOS / Windows).
+  const configured = String(env.NEURON_LOOPER_SKILLS_ROOTS ?? "").split(delimiter).filter(Boolean)
+  if (configured.length) return configured.map((root) => resolve(root))
   const roots = [join(workspace, ".vscode", "skills"), join(workspace, ".opencode", "skills")]
   // Windows has no HOME; an injected env (tests) never falls back to the real home.
   const home = env.HOME || env.USERPROFILE || (env === process.env ? safeHomedir() : "")
   const config = env.XDG_CONFIG_HOME || (home ? join(home, ".config") : null)
   if (config) roots.push(join(config, "opencode", "skills"))
+  if (home) roots.push(join(home, ".codex", "skills"), join(home, ".gemini", "skills"))
   return roots
+}
+
+// The instance genome for a resolved spec: <skills>/<prefix>-looper-milestone/references/<prefix>.genome.md,
+// falling back to terms.md. Ordered skill roots keep a project-local table ahead of a global copy.
+export function genomePathFor(found, env = process.env) {
+  if (!found?.docsDir || !found?.prefix) return null
+  const workspace = dirname(dirname(found.docsDir))
+  for (const root of skillRoots(workspace, env)) {
+    for (const name of [`${found.prefix}.genome.md`, "terms.md"]) {
+      const candidate = join(root, `${found.prefix}-looper-milestone`, "references", name)
+      if (isFile(candidate)) return candidate
+    }
+  }
+  return null
 }
 
 export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now = Date.now } = {}) {
@@ -290,6 +329,7 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
     const candidates = roots.flatMap((root) => [
       join(root, `${found.prefix}-looper-milestone`, "references", STAGE_REFERENCES[stage]),
       join(root, "neuron-looper-core", "references", STAGE_REFERENCES[stage]),
+      join(root, STAGE_REFERENCES[stage]),  // skill-root-relative, e.g. neuron-looper-testify/SKILL.md
     ])
     for (const candidate of candidates) {
       try {
@@ -396,6 +436,15 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
     }
     const stage = stageMarker(text)
     const stageReference = stageReferenceFor(found, stage)
+    const genomePath = genomePathFor(found, env)
+    let alignment = { status: "N/A", count: 0, detail: "no genome", source: genomePath }
+    if (genomePath) {
+      try {
+        alignment = { ...genomeAlignment(text, readFileSync(genomePath, "utf8")), source: genomePath }
+      } catch {
+        alignment = { status: "N/A", count: 0, detail: "genome unreadable", source: genomePath }
+      }
+    }
     const entry = {
       at: now(),
       specPath: found.specPath,
@@ -405,7 +454,8 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
       status: specStatus(text),
       stage,
       stageReference,
-      pack: buildEntryPack(text, { maxBytes, specPath: found.specPath, stage, stageReference }),
+      alignment,
+      pack: buildEntryPack(text, { maxBytes, specPath: found.specPath, stage, stageReference, alignment, alignmentSource: genomePath }),
       sections: ENTRY_SECTIONS.filter((heading) => sliceSection(text, heading)),
     }
     remember(key, entry)
@@ -437,6 +487,18 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
         return null
       }
     },
+    anchor(sessionDir, mention = "", sessionID = "") {
+      if (!sessionDir) return null
+      try {
+        const entry = load(sessionDir, mention, sessionID)
+        if (!entry.pack) return null
+        const a = entry.alignment
+        const count = a?.status === "OK" ? ` (${a.count} rows)` : a?.status === "DRIFT" ? ` (${a.count})` : ""
+        return `[entry-anchor] spec: ${entry.specPath} · phase: ${entry.stage ?? "-"} · Genome alignment: ${a?.status ?? "-"}${count}`
+      } catch {
+        return null
+      }
+    },
     status(sessionDir, mention = "", sessionID = "") {
       if (!sessionDir) return null
       try {
@@ -455,7 +517,9 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
           specPath: entry.specPath ?? null,
           status: entry.status ?? null,
           stage: entry.stage ?? null,
+          nextArtifact: entry.stage ? NEXT_ARTIFACT[entry.stage] ?? null : null,
           stageReference: entry.stageReference ?? null,
+          alignment: entry.alignment ?? null,
           lockedBy: entry.lockedBy ?? null,
           lockSource: entry.lockSource ?? null,
           candidates: entry.candidates ?? [],
@@ -488,7 +552,7 @@ export function createEntryPack({ env = process.env, maxBytes = MAX_BYTES, now =
 // A direct invocation previews this bundle, not the running server or its environment.
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const directory = resolve(process.argv[2] ?? process.cwd())
-  const result = createEntryPack().inspect(directory, "", String(process.env.OPENCODE_SESSION_ID ?? ""))
+  const result = createEntryPack().inspect(directory, "", String(process.env.NEURON_LOOPER_SESSION ?? process.env.OPENCODE_SESSION_ID ?? ""))
   console.log(JSON.stringify({ directory, ...result }, null, 2))
   if (result.reason !== "ready") process.exitCode = 1
 }

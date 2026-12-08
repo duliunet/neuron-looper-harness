@@ -202,6 +202,54 @@ test("plain session without looper docs stays silent", async () => {
   }
 })
 
+test("entry pack injects the alignment every turn (full pack, then anchor)", async () => {
+  const root = mkdtempSync(join(tmpdir(), "looper-align-"))
+  const docs = join(root, ".vscode", "docs", "demo")
+  mkdirSync(docs, { recursive: true })
+  const spec = `## ▶ 状态头
+
+- 状态: 施工中
+- 阶段: engineering
+
+## 术语与口径
+
+| ID | Term | Definition | Decision method | Thresholds | Source | Status |
+|---|---|---|---|---|---|---|
+| T01 | Deadline | Fail after the limit. | timed at caller | 3 | user | confirmed |
+
+## 做法
+
+依据：Deadline
+`
+  writeFileSync(join(docs, "spec.md"), spec)
+  writeFileSync(join(docs, ".active-spec"), "spec.md\n")
+  const refs = join(root, ".vscode", "skills", "demo-looper-milestone", "references")
+  mkdirSync(refs, { recursive: true })
+  writeFileSync(join(refs, "demo.genome.md"), `| ID | Term | Definition | Decision method | Thresholds | Source | Status | 类别 | 根/长 | 父词 |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Deadline | Fail after the limit. | timed at caller | 3 | user | confirmed | 约束 | 根 |  |`)
+  const fixture = createContext()
+  let ready
+  const delivered = new Promise((resolve) => { ready = resolve })
+  fixture.context.event.subscribe = async function* ({ signal }) {
+    yield { type: "session.tool.called", data: { sessionID: "ses_a", name: "x" }, location: { directory: root } }
+    ready()
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }))
+  }
+  const cleanup = await plugin.setup(fixture.context)
+  await delivered
+  const hook = fixture.hooks.get("context")
+  const user = [{ role: "user", content: [{ type: "text", text: "@demo-looper-milestone go" }] }]
+  const first = { sessionID: "ses_a", messages: [...user] }
+  await hook(first)
+  assert.match(JSON.stringify(first.messages), /Genome alignment: OK/)
+  const second = { sessionID: "ses_a", messages: [...user] }
+  await hook(second)
+  assert.match(JSON.stringify(second.messages), /\[entry-anchor\]/)
+  assert.match(JSON.stringify(second.messages), /Genome alignment: OK/)
+  await cleanup()
+})
+
 test("looper session warns once when the entry pack cannot be built", async () => {
   const root = mkdtempSync(join(tmpdir(), "looper-ws-"))
   const fixture = createContext()

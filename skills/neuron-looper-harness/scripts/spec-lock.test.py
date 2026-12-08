@@ -112,6 +112,8 @@ class SpecLockTest(unittest.TestCase):
         self.ok("acquire", spec_b, "--force", env={"NEURON_LOOPER_SESSION": "alt_ses"})
         self.assertEqual(self.lock(self.lock_b)["owner"], "alt_ses")
         both = {"OPENCODE_SESSION_ID": "env_ses", "NEURON_LOOPER_SESSION": "alt_ses"}
+        self.ok("acquire", spec_b, "--force", env=both)
+        self.assertEqual(self.lock(self.lock_b)["owner"], "alt_ses")
         self.ok("acquire", spec_b, "--owner", "explicit", "--force", env=both)
         self.assertEqual(self.lock(self.lock_b)["owner"], "explicit")
 

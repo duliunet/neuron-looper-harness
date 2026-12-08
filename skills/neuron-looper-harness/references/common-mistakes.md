@@ -9,7 +9,7 @@ Grounding and ruling
 - Cheap question → answer at the door; no Stage 1, no court.
 - Repo-local fact → grep the code, never the web; web claims → `references/web-research.md` (`[EXT]`, version/date, reproduce; local code wins).
 - Ruling from impressions → bg-memory first; the panorama is the evidence floor.
-- Entry pack / `阶段规则` hint or a truncated snapshot ≠ a completed read → verify the phase, read the governing reference.
+- Entry pack / `阶段` hint or a truncated snapshot ≠ a completed read → verify the phase, read the governing reference.
 - No Gate 1 confirmation → no agents.
 - Court on a clean single-approach path → use the direct-loop row; drift on the touched path → convene, not noise.
 - Chairman inference stated as fact → mark `[UNVERIFIED]`; rendered UI / stored artifacts ≠ live data → recompute on the live path.

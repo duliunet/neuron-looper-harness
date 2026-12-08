@@ -11,11 +11,16 @@ Relative to `<workspace>/.vscode/` unless noted. Paths are harness constraints; 
 | `docs/<prefix>/` | In-flight specs (`spec-*.md`), discussion notes, `👀-batch-regression.md`, project-local diagrams under this prefix | chairman / any agent on that prefix | Live; Stage 0 finds 在办 here |
 | `docs/<prefix>/archive/` | Specs that are `已收口` **and** whole-file grep shows no open `⏳` | archive action only | Read-only after move |
 | `runs/<prefix>/<date>-<topic>/` | Hard-to-regenerate evidence (logs, verdicts, screenshots, handoff briefs) + input fingerprint | whoever produced it — commit/push before report | Permanent; sibling of `docs/`, never nested under `docs/` |
+| `docs/worktrees.md` | Worktree ledger: one row per worktree (path · branch · purpose · spec · owner · created · cleanup) | whoever creates a worktree | Live; rows are closed, never deleted (`references/worktree-lifecycle.md`) |
 | `skills/` | Looper + project skills | skill authors (human / initialize) | Methodology, not run evidence |
-| `$HOME/tmp/<purpose>` | Regenerable scratch: build trees, smoke topologies, `TMPDIR`, browser profiles, caches | any agent (stated in every task brief) | Disposable; **not** an archive root |
+| `$HOME/tmp/<purpose>/<session8>` | Regenerable scratch: build trees, smoke topologies, `TMPDIR`, browser profiles, caches | any agent (stated in every task brief) | Disposable; **not** an archive root; delete only what this session owns |
 | `<code-repo>/docs/architecture/` | Module architecture notes (reconciled) | grounding / doc-cadence | Lives in the **code** repo, not under `.vscode` |
 
 Optional override: `looper-project.batch_regression` may relocate only the batch ledger; it does not move specs or `runs/`.
+
+## Worktrees and scratch
+
+A worktree is isolation, not a workspace: use it only for concurrent editors, an A/B baseline or a clean review tree, and register it in `.vscode/docs/worktrees.md` before `git worktree add`. At every exit run `scripts/workspace-hygiene.py` and report the findings; removal is a human/owner decision (full procedure: `references/worktree-lifecycle.md`). Scratch directories carry the owner suffix (`$HOME/tmp/<purpose>/<session8>`) so a sweep can tell what is disposable and what belongs to another session.
 
 ## Spec naming (under `docs/<prefix>/`)
 
@@ -44,7 +49,7 @@ Full cadence: `references/doc-cadence.md` §2b.
 |---|---|---|
 | Not regenerable (≤ threshold) | run logs, measured verdicts, handoff briefs, small screenshots | `runs/<prefix>/<date>-<topic>/` — **commit** |
 | Not regenerable (oversize / always-large) | >`evidence_max_mb` (default 5) per file; `*.dmp` / `core*` / `*.pcap` / archives / installers·binaries | same dir, **gitignore** + row in that dir's `MANIFEST.md` (`name · size · sha1 · how produced/regenerate`) — body not committed |
-| Regenerable | library copies, rebuildable intermediates, nightly binaries | `$HOME/tmp/<purpose>` only |
+| Regenerable | library copies, rebuildable intermediates, nightly binaries | `$HOME/tmp/<purpose>/<session8>` only |
 | Spec control state | status head, decisions, gate cards | the working spec under `docs/<prefix>/` |
 
 Rules: one evidence root (`runs/` beside `docs/`); fingerprint inputs next to logs; producer commits+pushes (committed files + `MANIFEST.md`) before reporting. Full text: iron-rules 「Hard-to-regenerate evidence」 §4–§5.
@@ -63,7 +68,7 @@ These may exist on disk; harness does **not** route work into them:
 
 - [ ] New spec path = `docs/<prefix>/spec-….md` (not under skills or runs)
 - [ ] New evidence path = `runs/<prefix>/…` (not under docs, not `$HOME/tmp` for permanent logs)
-- [ ] Scratch / build = `$HOME/tmp/<purpose>` (and `/tmp` avoided when tmpfs)
+- [ ] Scratch / build = `$HOME/tmp/<purpose>/<session8>` (and `/tmp` avoided when tmpfs)
 - [ ] Archive move only after `已收口` + no `⏳`
 - [ ] No second evidence root created this turn
 - [ ] Oversize / always-large evidence listed in `MANIFEST.md` and gitignored (not stuffed into the commit)

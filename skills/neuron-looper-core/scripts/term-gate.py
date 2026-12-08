@@ -3,17 +3,25 @@
 
 Python 3.8+ standard library only; runs on Linux, macOS and Windows. Reads files (and `git show`
 for the base revision); writes nothing; no network; never prints file bodies beyond path:line hits.
-Rules: neuron-looper-core/references/term-pointers.md (§7 gate items). Items 1, 2, 4–8 stay manual;
-this script covers 3, 9–15 (and the entry-scan warning). Item 16 is retired: specs are agent-to-agent
+Rules: neuron-looper-core/references/term-pointers.md (§7 gate items). Items 1, 2, 5–8 stay manual;
+this script covers 3, 4 (with --spec), 9–15 (and the entry-scan warning). Item 16 is retired: specs are agent-to-agent
 and may cite IDs.
 
 Usage: term-gate.py <prefix.genome.md|terms.md> [--spec FILE]... [--spec-dir DIR] [--code-root DIR]... [--base REV] [--impact Txx]
+       term-gate.py --workspace DIR [--prefix P] [--skills-root DIR]... [--summary]
 Callers resolve the path: prefer <inst>/references/<prefix>.genome.md, fall back to terms.md if the instance is not yet renamed.
-  --spec FILE          the working spec: checked for section basis lines (names or IDs), the plan table, IDs of missing / retired rows
+  --spec FILE          the working spec: checked for section basis lines (names or IDs), the plan table, IDs of missing / retired rows,
+                       and — item 4 — its embedded Terms table row for row against the genome
   --spec-dir DIR       every spec-*.md of the milestone: checked only for entry-scan state; used by --impact and dangling-row warnings
   --code-root DIR      code trees to check for `see Txx` pointers
   --base REV           git revision to compare the table against for propagation (default HEAD)
   --impact Txx         print the impact list of a term (descendants + every place citing them), then exit 0
+  --workspace DIR      resolve the genome from DIR/.vscode/skills (or .opencode, user root) and the working spec from
+                       DIR/.vscode/docs/<prefix>/.active-spec; --prefix defaults to DIR/.vscode/docs/.active-prefix
+  --prefix P           project prefix for --workspace
+  --skills-root DIR    skills root to search (repeatable); default: NEURON_LOOPER_SKILLS_ROOTS
+                       (os.pathsep-separated), else the workspace roots and common agent roots
+  --summary            print only the per-spec Genome alignment line and the final verdict
 Exit: 0 PASS (warnings allowed) · 1 FAIL · 2 usage error. Old-format tables (no 类别 column) → SKIP, exit 0.
 """
 import os
@@ -96,6 +104,74 @@ def section(text, heading_re):
             continue
         if on:
             out.append(line)
+    return out
+
+
+TERMS_HEADING = re.compile(r"Terms|术语与口径|术语与定义|术语表", re.I)
+
+
+def norm_cell(s):
+    """Compare cells by content, not by markdown dressing."""
+    return re.sub(r"\s+", " ", re.sub(r"[`*]", "", s or "")).strip()
+
+
+def diff_hint(a, b, span=12):
+    """A short window around the first differing character (or the common tail)."""
+    limit = min(len(a), len(b))
+    i = next((k for k in range(limit) if a[k] != b[k]), limit)
+    lo = max(0, i - span)
+    return "%s⟪%s⟫%s / %s⟪%s⟫%s" % (
+        a[lo:i], a[i:i + 1] or "∅", a[i + 1:i + 1 + span],
+        b[lo:i], b[i:i + 1] or "∅", b[i + 1:i + 1 + span])
+
+
+def table_fields(lines):
+    """Canonical fields present in a spec Terms table header (name/def/method/thr/...)."""
+    for line in lines:
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip(" \t") for c in line.replace("\\|", "\x01").split("|")]
+        if "ID" in cells:
+            return {HEADER_KEYS.get(c, "") for c in cells if HEADER_KEYS.get(c)}
+    return set()
+
+
+def terms_levels(content):
+    """(start, level, end) of the Terms section in fence-stripped lines; end is same-or-higher heading."""
+    start, level = -1, 0
+    for index, line in enumerate(content):
+        m = re.match(r"(#+)\s", line)
+        if not m:
+            continue
+        if start < 0:
+            if TERMS_HEADING.search(line):
+                start, level = index, len(m.group(1))
+        elif len(m.group(1)) <= level:
+            return start, level, index
+    return (start, level, len(content)) if start >= 0 else (-1, 0, -1)
+
+
+def terms_section(text):
+    """The Terms section body, fenced blocks blanked and sub-headings kept."""
+    content, _ = strip_fences(text)
+    start, _, end = terms_levels(content)
+    return content[start + 1:end] if start >= 0 else []
+
+
+def outside_terms(text):
+    """Lines outside the Terms section (fenced blocks blanked); sub-headings stay inside."""
+    content, _ = strip_fences(text)
+    start, level, end = terms_levels(content)
+    if start < 0:
+        return content
+    return content[:start] + content[end:]
+
+
+def ids_outside_terms(text):
+    """Term IDs cited outside the spec's Terms section."""
+    out = set()
+    for line in outside_terms(text):
+        out.update(ID_RE.findall(line))
     return out
 
 
@@ -203,8 +279,9 @@ def word_re(term_id):
 
 
 class Gate:
-    def __init__(self, table_path, specs, spec_dir, codes, base, base_set):
+    def __init__(self, table_path, specs, spec_dir, codes, base, base_set, summary=False):
         self.table_path, self.specs, self.codes, self.base, self.base_set = table_path, specs, codes, base, base_set
+        self.summary = summary
         self.text = read_text(table_path)
         self.has_cat, rows = parse_table(self.text)
         self.ids = [i for i, _ in rows]
@@ -223,6 +300,7 @@ class Gate:
                 seen.add(k)
                 self.all_specs.append(f)
         self.fails, self.warns, self.fail_items = [], [], []
+        self.align = []
 
     # -- row helpers
     def get(self, term_id, field):
@@ -471,9 +549,12 @@ class Gate:
                 self.warn(11, "入口扫描还没处理这份 spec: %s (见 spec-control Stage 0d)" % bn)
         for s in self.specs:
             if not os.path.isfile(s):
+                self.warn(4, "%s does not exist; alignment not checked" % s)
+                self.align.append((os.path.basename(s), "MISSING", 0))
                 continue
             bn = os.path.basename(s)
-            content, closed = strip_fences(read_text(s))
+            raw = read_text(s)
+            content, closed = strip_fences(raw)
             if not closed:
                 self.gene(11, "%s 有没闭合的代码围栏 (``` 或 ~~~), 之后的内容都没检查" % bn)
             orphan = 0
@@ -521,6 +602,78 @@ class Gate:
                         self.warn(14, "%s:%d 引用了表里没有的 %s" % (bn, n, i))
                     elif self.retired(i):
                         self.gene(14, "%s:%d 引用了已作废的 %s「%s」" % (bn, n, i, self.get(i, "name")))
+            self.check_alignment(s, raw)
+
+    def check_alignment(self, path, text):
+        """#4: the spec's embedded Terms table matches the genome on name/definition/method/threshold.
+
+        Source and Status stay informational (a spec may carry its own status), so they are not compared."""
+        bn = os.path.basename(path)
+        lines = terms_section(text)
+        body = "\n".join(outside_terms(text))
+        if not lines:
+            mentioned = ID_RE.findall(body)
+            if mentioned or self.has_term_ref(body):
+                self.fail(4, "%s has no Terms section but cites a term" % bn)
+                self.align.append((bn, "MISSING-TERMS", len(mentioned) or 1))
+            else:
+                self.align.append((bn, "N/A", 0))
+            return
+        _, rows = parse_table("\n".join(lines))
+        if not rows:
+            if self.ids and (ID_RE.search(body) or self.has_term_ref(body)):
+                self.fail(4, "%s Terms table is unparsable (no ID column or empty)" % bn)
+                self.align.append((bn, "UNPARSABLE", 1))
+            else:
+                self.align.append((bn, "N/A", 0))
+            return
+        present, embedded, drift = table_fields(lines), {}, 0
+        for tid, r in rows:
+            if not self.known(tid):
+                self.fail(14, "%s: %s in the Terms table is not in the genome" % (bn, tid))
+                drift += 1
+                continue
+            if self.retired(tid):
+                self.fail(14, "%s: the Terms table cites retired %s「%s」" % (bn, tid, self.get(tid, "name")))
+                drift += 1
+                continue
+            embedded[tid] = r
+            for field, label in (("name", "名称"), ("def", "定义"), ("method", "判法"), ("thr", "阈值")):
+                if field not in present:
+                    if field in ("name", "def"):
+                        self.fail(4, "%s Terms table lacks the %s column" % (bn, label))
+                        drift += 1
+                    continue
+                sv, gv = norm_cell(r.get(field, "")), norm_cell(self.get(tid, field))
+                if gv and not sv:
+                    self.fail(4, "%s %s「%s」 not copied (the genome has a value)" % (bn, tid, label))
+                    drift += 1
+                elif sv and not gv:
+                    self.fail(4, "%s %s「%s」 is empty in the genome but filled in the spec" % (bn, tid, label))
+                    drift += 1
+                elif sv != gv:
+                    self.fail(4, "%s %s「%s」 differs from the genome: %s" % (bn, tid, label, diff_hint(sv, gv)))
+                    drift += 1
+        cited_ids = ids_outside_terms(text)
+        embedded_names = [norm_cell(r.get("name", "")) for r in embedded.values()]
+
+        def cited_by_name(tid):
+            name = norm_cell(self.get(tid, "name"))
+            if not name or name not in body:
+                return False
+            # A parent name is a substring of a longer, already-copied child name (请求 ⊂ 重试请求).
+            return not any(other and other != name and name in other for other in embedded_names)
+
+        missing = [t for t in self.ids
+                   if t not in embedded and not self.retired(t)
+                   and (t in cited_ids or cited_by_name(t))]
+        if missing:
+            self.fail(4, "%s cites outside the Terms table but does not copy: %s" % (bn, ", ".join(missing[:5])))
+            drift += len(missing)
+        if drift:
+            self.align.append((bn, "DRIFT", drift))
+        else:
+            self.align.append((bn, "OK", len(rows)))
 
     def check_code(self):
         """#14 code pointers: every `see Txx` names a live row."""
@@ -543,12 +696,20 @@ class Gate:
                         self.gene(14, "代码里 see %s 指向已作废的行「%s」: %s" % (i, self.get(i, "name"), path))
 
     def report(self):
-        print("term-gate 检查: %s (模式: %s · 根词上限 %s · 名称上限 %s · %d 行 · 根词 %d)"
-              % (self.table_path, self.mode, self.cap_root_s, self.cap_name_s, len(self.ids), self.roots))
-        for w in self.warns:
-            print("  " + w)
-        for f in self.fails:
-            print("  " + f)
+        if not self.summary:
+            print("term-gate 检查: %s (模式: %s · 根词上限 %s · 名称上限 %s · %d 行 · 根词 %d)"
+                  % (self.table_path, self.mode, self.cap_root_s, self.cap_name_s, len(self.ids), self.roots))
+            for w in self.warns:
+                print("  " + w)
+            for f in self.fails:
+                print("  " + f)
+        for bn, state, n in self.align:
+            if state == "OK":
+                print("Genome alignment: %s OK (%d rows)" % (bn, n))
+            elif state == "N/A":
+                print("Genome alignment: %s N/A (no terms cited)" % bn)
+            else:
+                print("Genome alignment: %s %s (%d)" % (bn, state, n))
         if self.fails:
             items = ",".join(str(n) for n in sorted(set(int(x) for x in self.fail_items)))
             print("term-gate: FAIL #%s — %s" % (items, self.fails[0].split("] ", 1)[1]))
@@ -557,12 +718,65 @@ class Gate:
         return 0
 
 
+def resolve_skill_roots(workspace, explicit):
+    """Skill roots: --skills-root > NEURON_LOOPER_SKILLS_ROOTS > workspace + common agent roots."""
+    roots = list(explicit or [])
+    env = os.environ.get("NEURON_LOOPER_SKILLS_ROOTS", "")
+    roots += [p for p in env.split(os.pathsep) if p]
+    if not roots:
+        ws = os.path.abspath(os.path.expanduser(workspace))
+        home = os.path.expanduser("~")
+        roots = [os.path.join(ws, ".vscode", "skills"), os.path.join(ws, ".opencode", "skills"),
+                 os.path.join(home, ".codex", "skills"), os.path.join(home, ".gemini", "skills"),
+                 os.path.join(home, ".config", "opencode", "skills")]
+    return [os.path.expanduser(root) for root in roots]
+
+
+def resolve_workspace(workspace, prefix, skills_roots=None):
+    """Genome path + working spec for --workspace, using the same resolution order as the entry pack."""
+    ws = os.path.abspath(os.path.expanduser(workspace))
+    docs = os.path.join(ws, ".vscode", "docs")
+    p = (prefix or "").strip().strip("\"'`")
+    if not p:
+        try:
+            with open(os.path.join(docs, ".active-prefix"), encoding="utf-8-sig") as fh:
+                p = next((l.strip().strip("\"'`") for l in fh if l.strip()), "")
+        except OSError:
+            p = ""
+    if not p:
+        raise Usage("--workspace needs --prefix or %s" % os.path.join(docs, ".active-prefix"))
+    roots = resolve_skill_roots(ws, skills_roots)
+    table = ""
+    for root in roots:
+        for name in (p + ".genome.md", "terms.md"):
+            cand = os.path.join(root, p + "-looper-milestone", "references", name)
+            if os.path.isfile(cand):
+                table = cand
+                break
+        if table:
+            break
+    if not table:
+        raise Usage("genome not found for prefix %s (looked under %s)" % (p, ", ".join(roots)))
+    spec = ""
+    try:
+        with open(os.path.join(docs, p, ".active-spec"), encoding="utf-8-sig") as fh:
+            line = next((l.strip().strip("\"'`") for l in fh if l.strip()), "")
+        for cand in (os.path.join(ws, line), os.path.join(docs, p, line)):
+            if line and os.path.isfile(cand):
+                spec = cand
+                break
+    except OSError:
+        pass
+    return table, spec
+
+
 def parse_args(argv):
     table, specs, spec_dir, codes, base, base_set, impact = "", [], "", [], "HEAD", False, ""
+    workspace, prefix, summary, skills_roots = "", "", False, []
     i = 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--spec", "--spec-dir", "--code-root", "--base", "--impact"):
+        if a in ("--spec", "--spec-dir", "--code-root", "--base", "--impact", "--workspace", "--prefix", "--skills-root"):
             if i + 1 >= len(argv) or argv[i + 1] == "":
                 raise Usage("missing value for %s" % a)
             v = argv[i + 1]
@@ -575,8 +789,18 @@ def parse_args(argv):
                 codes.append(v)
             elif a == "--base":
                 base, base_set = v, True
+            elif a == "--workspace":
+                workspace = v
+            elif a == "--prefix":
+                prefix = v
+            elif a == "--skills-root":
+                skills_roots.append(v)
             else:
                 impact = v
+            continue
+        if a == "--summary":
+            summary = True
+            i += 1
             continue
         if a in ("-h", "--help"):
             print(__doc__.strip())
@@ -585,9 +809,7 @@ def parse_args(argv):
             raise Usage("unknown option: %s" % a)
         table = a
         i += 1
-    if not table or not os.path.isfile(table):
-        raise Usage("usage: term-gate.py <prefix.genome.md|terms.md> [options]")
-    return table, specs, spec_dir, codes, base, base_set, impact
+    return table, specs, spec_dir, codes, base, base_set, impact, workspace, prefix, summary, skills_roots
 
 
 def main(argv):
@@ -595,8 +817,23 @@ def main(argv):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
-        table, specs, spec_dir, codes, base, base_set, impact = parse_args(argv)
-        gate = Gate(table, specs, spec_dir, codes, base, base_set)
+        table, specs, spec_dir, codes, base, base_set, impact, workspace, prefix, summary, skills_roots = parse_args(argv)
+        if workspace:
+            try:
+                auto_table, auto_spec = resolve_workspace(workspace, prefix, skills_roots)
+            except Usage as exc:
+                if not table:
+                    raise
+                auto_table, auto_spec = "", ""
+                print("Genome alignment: N/A (%s)" % exc)
+            table = table or auto_table
+            if auto_spec and not specs:
+                specs.append(auto_spec)
+        if not table or not os.path.isfile(table):
+            raise Usage("usage: term-gate.py <prefix.genome.md|terms.md> [options] | --workspace DIR [--prefix P]")
+        gate = Gate(table, specs, spec_dir, codes, base, base_set, summary)
+        if workspace and not specs:
+            print("Genome alignment: N/A (no active spec resolved)")
         if not gate.has_cat:
             print("term-gate: SKIP (%d rows; 表头无「类别」列 = 旧格式, 未做基因组升级)" % len(gate.ids))
             return 0

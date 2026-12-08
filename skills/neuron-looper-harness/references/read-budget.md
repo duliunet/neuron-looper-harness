@@ -4,6 +4,8 @@
 
 Fast lanes already say what not to load (`work-kinds.md` §2a / §2b); slow paths fill context "just in case" — avoid it.
 
+**Entry preflight (before Stage 0, one command, no file reads)**: run the genome-alignment checker (`neuron-looper-core/references/spec-control.md` § ALIGN). `OK` / `N/A` → copy its `Genome alignment:` line into the state head and continue; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` → align first, no spec or code write.
+
 ## 1. Three heavy sources and their only triggers
 
 - `references/courts.md` — only after Gate 1 **ruled** a court; the ruled section only; never at Stage 0 / 1 or on a fast lane.

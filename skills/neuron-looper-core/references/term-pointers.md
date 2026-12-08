@@ -9,6 +9,7 @@ Purpose: the table is the project's **genome** and **entry seed**. Every require
 - **Authoritative table**: `<inst>/references/<prefix>.genome.md` (template `neuron-looper-initialize/references/skeleton/genome.md`; fallback `<inst>/references/terms.md` until `neuron-looper-initialize` upgrade step 11). It outlives every spec.
 - **First read, then re-check**: Read it before the working spec at milestone, harness, brainstorm, engineering and pm entry; again at every stage gate and right before any spec or code write.
 - **Talk often**: a new concept or a drifted meaning → ask the user (§3); at most 5 questions per entry, the rest stay `待问`; every status report carries a short genome line.
+- **Alignment is mechanical**: at entry and before any spec or code write run `python3 <skills>/neuron-looper-core/scripts/term-gate.py --workspace <workspace> --prefix <prefix> --summary`. Copy its one-line `Genome alignment:` verdict into the state head; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` stops the write until the spec's Terms rows match the genome (or the user answers, §3).
 - **Spec table**: every spec opens (after its state head) with `Terms & definitions` copying the rows it uses verbatim (`ID · Term · Definition · Decision method · Thresholds · Source · Status`). A spec never holds a row, wording or threshold the table lacks.
 - Columns, the candidate table and config lines (`基因闸门` · `根词上限` · `名称上限`): `term-pointers-detail.md` §1.
 
@@ -39,7 +40,7 @@ Any item → **FAIL**, no advance; items 9–15 only warn while `基因闸门: �
 | # | Fails when (short) | Checked at |
 |---|---|---|
 | 1 · 2 · 3 | spec redefines a concept · one concept, two names / definitions · `confirmed` row without source | brainstorm panel · brainstorm 开干 · Gate 0' · engineering Stage 1 |
-| 4 | spec row ≠ table, or a retired term cited | same + engineering review · Gate 1 |
+| 4 | spec row ≠ table, or a retired term cited | same + `--spec` script check · engineering review · Gate 1 |
 | 5 | a `pending user confirmation` or `待复核` row in scope at construction | brainstorm 开干 · Gate 0' · engineering Stage 1 |
 | 6 · 7 | code lacks `see Txx` · row lacks a passing check test | engineering review · Gate 1 |
 | 8 | new / changed row lacks its §3 sync or the admitting answer | Gate 0' · engineering Stage 1 |
@@ -47,6 +48,6 @@ Any item → **FAIL**, no advance; items 9–15 only warn while `基因闸门: �
 | 10 · 11 · 13 | root unconfirmed / over cap · orphans · changed row with a descendant not `待复核` | brainstorm 开干 · Gate 0' · Stage 1 (11 also when the plan is written) |
 | 14 | `see Txx` or a spec ID points to a missing or retired row | engineering review · Gate 1 |
 
-How to check: `python3 neuron-looper-core/scripts/term-gate.py <prefix.genome.md> [--spec F | --spec-dir D] [--code-root D]` covers items 3 and 9–15; items 1, 2, 4–8 by hand with `grep` (`term-pointers-detail.md` §7). Scripts are optional helpers, not requirements: when the environment cannot run one (no `python3` / `py`, `node` or `git`), walk items 3 and 9–15 in `term-pointers-detail.md` §7 by hand and record `PASS (by hand, …)`. Exit 2 (usage) → fix the call once; still failing, a traceback or no interpreter → it has not run: neither a PASS nor a FAIL — do the step by hand and say so.
+How to check: `python3 neuron-looper-core/scripts/term-gate.py <prefix.genome.md> [--spec F | --spec-dir D] [--code-root D]` covers items 3 and 9–15; `--spec` also covers item 4 (embedded Terms rows vs genome on name / definition / method / threshold, plus cited-but-not-embedded IDs; Source and Status are informational and not compared); items 1, 2, 5–8 by hand with `grep` (`term-pointers-detail.md` §7). Scripts are optional helpers, not requirements: when the environment cannot run one (no `python3` / `py`, `node` or `git`), walk items 3 and 9–15 in `term-pointers-detail.md` §7 by hand and record `PASS (by hand, …)`. Exit 2 (usage) → fix the call once; still failing, a traceback or no interpreter → it has not run: neither a PASS nor a FAIL — do the step by hand and say so.
 
 Record in the gate block: `term-gate: PASS (<n> rows, <m> cited, <w> warns)` or `term-gate: FAIL #<item> <row or path:line>` (`PASS (0 rows)` when no concepts; by hand → `PASS (by hand, …)`). A recorded PASS is re-verified at each later gate.

@@ -2,6 +2,7 @@
 
 > Never read at runtime.
 
+- 2026-12-08 State head gains the `阶段` phase field (legacy `阶段规则` accepted); term-gate.py adds the genome-alignment summary (`--summary`) and configurable skill roots.
 - v78 (2026-12-02) spec review, diagnose-before-build, live-mechanism change sheet (`core_min` stays 71): `references/discussion.md` Stage 1b DIAGNOSE (offline evidence, falsification first, baseline bit-identical) and three build-gate items (`spec-review:` at a terminal value or `n/a`; a `diagnose:` line, `n/a — wording/config only`; live-mechanism change sheet when it applies); `discussion-detail.md` § Diagnose before build; `disciplines.md` § Live-mechanism change sheet.
 - v1.0 — first public release
 - Language rule and English/Chinese aliases: `references/language.md`; `term-gate.sh` accepts both heading and status forms.

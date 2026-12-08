@@ -60,9 +60,11 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 - [ ] ⑤ 已完成 <☑数>/<总数> ≈ <p>%（剩 <□+◐数> 项，其中 ◐ <◐数>）· 下一步 <一项> — <理由>
 - [ ] receipt✓   review-receipt reviewed <base>..<head> == 最终 head (或仅差 post-review 所记的建议项, 测试已重跑绿) · 必改 n / 应修 n / 建议 n   (代码切片; 无 → 未评审 + 原因; user skip → `not reviewed (user skipped)` + answer coordinate, `neuron-looper-engineering/references/review-brief.md` § Skipping review)
 - [ ] spec✓      本片 gate1/gate2/gate2-record 卡在 spec · no_power/red 已成 ⏳ 行 · 状态头已更新 · spec + .active-spec 已 commit @<commit>
+- [ ] align✓     `term-gate.py --workspace <ws> --prefix <p> --summary` 的 verdict 与状态头 `Genome alignment` 行一致（OK / DRIFT / N/A / MISSING-TERMS / UNPARSABLE / MISSING）；未跑或不一致 → ✗。任何 agent 都执行，不依赖 OpenCode 插件
 - [ ] supersede✓ `.active-spec` names the current spec · wording this slice changed (or `wording: none`): `grep -lF '<old wording>' <spec-dir>/*.md` lists only closed or replaced specs carrying a `superseded → <row / file §>` banner (active specs are rewritten, not bannered) and the current spec, whose `grep -nF '<old wording>' <current-spec>` hits only its change record
 - [ ] leftover✓  遗留项全部落成 ⏳ / 💸 行或 GitLab issue #（不许散文遗留）
 - [ ] evidence✓  本片 `docs/` / `runs/` 产出已 commit+push；超阈值/always-large 只进 `MANIFEST.md`（name·size·sha1·再生法）并 gitignore，本体不入库
+- [ ] workspace✓ 本片用过 worktree / 本会话 temp 目录 → `workspace-hygiene.py` 已跑：unregistered <n> / dirty <n> / stale <n> / 本会话 tmp <n>，全部进报告或 ⏳（只报告不自动删）；未用 → `workspace: none`
 ```
 
 - Each `✓` carries evidence taken **this turn**; a missing item gets `✗` plus the reason, and the only allowed status is "缺 X，正在补".

@@ -7,7 +7,7 @@ description: "Goal-driven orchestration: goal card, ground, court, route by work
 
 Purpose: the orchestration entry of the neuron-looper family — goal card, grounding, court ruling, routing by kind, verification against done-criteria, closing record. Every `<prefix>-looper-milestone` ★EXPLICIT INVOKE★s it as construction Stage 3. Invoke = Stage 0.
 
-**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. The one-line iron rules below bind from turn one; other files only when their read-table row fires; courts only after Gate 1 rules one.
+**First screen.** First tool call of an entry: Read `references/read-budget.md` (a question one grep answers may skip it), then the project genome `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — the entry seed, before the working spec. Then run the genome-alignment preflight (one command; core `references/spec-control.md` § ALIGN): `OK` / `N/A` → continue and copy its `Genome alignment:` line into the state head; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` → align the spec's Terms rows first, no spec or code write. The one-line iron rules below bind from turn one; other files only when their read-table row fires; courts only after Gate 1 rules one.
 **Small-change lane.** One grep / Read answers it → answer, no stages. Clear one-file edit, no new mechanism or contract, outside the framework base → `references/work-kinds.md` §2b, `change_tier: tweak`.
 **Lite entry** — any one holds: the instance marks a local model · more than ~10 diagnosis / log-reading rounds this session · entered with a handoff card · a one-file small edit → `references/checklist-lite.md` is the whole entry.
 
@@ -28,7 +28,8 @@ Rest: on entering a read-table row, the next tool call is a `Read` of that file.
 - **Independent review + evolution** — code / scripts / config changes close on an independent reviewer; the brief (`neuron-looper-engineering/references/review-brief.md`, filled, never narrowed) names **performance and elegance** beside correctness and races; a bar-count-only review is `review✗` and blocks commit/SHIP; interrupted → re-dispatched; only the user's explicit skip waives it — ordinary changes only, never a core back-end algorithm (`review-brief.md` § Skipping review); a core back-end algorithm change gets one fresh-session review; ask the user before acting on findings.
 - **Surgical edit + framework reuse** — smallest edit that lands the slice; reuse framework / substrate before inventing; **no new exported or cross-file function / method, or signature change, in the framework base without the user's explicit approval**; private helper → new-code table, none hidden in a closure.
 - **Batch regression ledger** — human/device-only checks dual-write to `docs/<prefix>/👀-batch-regression.md` and unify after package delivery (`references/batch-regression.md`).
-- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (>5 MB or always-large → `MANIFEST.md` + gitignore), scratch `$HOME/tmp/<purpose>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
+- **Workspace layout** — specs `docs/<prefix>/`, evidence `runs/<prefix>/` (>5 MB or always-large → `MANIFEST.md` + gitignore), scratch `$HOME/tmp/<purpose>/<session8>`, archive under `docs/<prefix>/archive/` only (`references/workspace-layout.md`).
+- **Worktree & scratch lifecycle** — a worktree is isolation, not a workspace: use it only for concurrent editors, an A/B baseline or a clean review tree; register every one in `.vscode/docs/worktrees.md` before `git worktree add`; at every exit run `scripts/workspace-hygiene.py` and report unregistered / dirty / stale rows + temp-dir owners — **report only, never auto-delete** (`references/worktree-lifecycle.md`).
 - **External facts are researched, labeled and time-boxed** — local code stays the source of truth.
 - **Ground before you rule** — no restatement, Motion or convene ruling from impressions.
 - **Standing user decisions are ground** — read the spec's standing-decisions section first.
@@ -39,6 +40,7 @@ Rest: on entering a read-table row, the next tool call is a `Read` of that file.
 - **No ground truth, no Verification court** — taste disputes go to the Design court.
 - **Session handoff is a handoff, not an ending** — deployment, "wrap up / stop here", a new session, or a settled diagnosis → handoff card (`references/doc-cadence.md` §2b).
 - **Wrap-up ≠ close ≠ archive** — "wrap up" defaults to consolidate + handoff and leaves the spec in flight.
+- **Push scope** — before pushing, list `@{u}..HEAD` and verify every commit belongs to this batch; a foreign commit is named first or separated, never pushed silently (`references/git-report.md` §6).
 - **Workspace git sweep at every exit** — a discussion-lane exit (start building / shelve) and a harness exit (Gate 2 handoff / Verdict-only stop / …
 - **Process narration — the user only sees your text** — reasoning and tool calls are invisible.
 - **Wording check, before and after** — specs and code text are written in neutral engineering vocabulary from the first line (platform-internals …
@@ -61,6 +63,7 @@ Rest: on entering a read-table row, the next tool call is a `Read` of that file.
 | `references/gear-mode.md` | user names 【自动档】/【手动档】 · harness / milestone entry before Gate 0 or the first question panel · standing-decisions lacks a `节奏` line |
 | `references/batch-regression.md` | writing `👀 人工复看` · package/build/release delivery · user says 统一回归 / 真机回归 |
 | `references/workspace-layout.md` | creating a spec / evidence / archive path · unsure which `.vscode` store to use · a nested `runs/` under `docs/` appears |
+| `references/worktree-lifecycle.md` | creating or removing a worktree · closing a slice / session / handoff · temp dirs accumulate · the workspace feels cluttered |
 | `references/status-report.md` | any milestone exit report · "where are we" |
 | `references/git-report.md` | leaving the discussion lane (start building / shelve) · closing / handing off the harness |
 | `references/ground-and-rule.md` | Stage 1 + Gate 1 (before invoking bg-memory) |

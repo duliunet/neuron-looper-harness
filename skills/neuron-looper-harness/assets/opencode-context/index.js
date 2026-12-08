@@ -126,6 +126,11 @@ export default {
         if (packsInjected.get(event.sessionID) !== signature) {
           injectTail(event, pack, "system")
           packsInjected.set(event.sessionID, signature)
+        } else {
+          // The full pack is unchanged; still inject the compact anchor every turn so the
+          // phase and the genome-alignment verdict are always in front of the model.
+          const anchor = entryPack.anchor(sessionDir, mention, event.sessionID)
+          if (anchor) injectTail(event, anchor, "system")
         }
       } else if (sessionDir) {
         const skipped = inspectSkip.get(event.sessionID)

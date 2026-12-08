@@ -77,3 +77,4 @@ Rules:
 - **No upstream** → report it; a repository that cannot push is a fact the user may want to fix, not a zero.
 - **Drift beyond dirty/unpushed** — also name the docs repo's untracked count, `git worktree list` entries marked prunable, and main checkouts not on their default dev branch; each becomes a `⏳` claim/backfill row, never deleted or pruned in the sweep.
 - The sweep never changes state by itself: no `git add`, no `git restore`, no stash, no branch switch.
+- **Batch scope before push**: run `git log --oneline @{u}..HEAD` and check every commit belongs to this batch. A commit from another session, or one touching a file this batch did not change, is named in the report first; if it is not yours, separate it (cherry-pick this batch onto a clean base, or let its owner push) — never push a foreign commit silently. `053be32b5` is the worked example: it was another session's spec commit, not part of this batch.

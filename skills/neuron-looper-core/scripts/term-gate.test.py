@@ -2,6 +2,7 @@
 """term-gate.test.py — regression cases for term-gate.py (Python 3.8+ stdlib, any OS).
 
 Run: python3 term-gate.test.py   (exit 0 = all cases pass). Fixtures live in a temp directory only.
+Linux verified; Windows and macOS are unverified in this batch (see the milestone spec).
 """
 import os
 import shutil
@@ -133,13 +134,14 @@ class TermGate(unittest.TestCase):
             fh.write(text)
         return path
 
-    def gate(self, *args):
+    def gate(self, *args, env=None):
+        merged = dict(os.environ, **(env or {}))
         proc = subprocess.run([sys.executable, GATE] + list(args), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=60)
+                              timeout=60, env=merged)
         return proc.returncode, proc.stdout.decode("utf-8", "replace")
 
-    def expect(self, args, rc, *contains, absent=()):
-        code, out = self.gate(*args)
+    def expect(self, args, rc, *contains, absent=(), env=None):
+        code, out = self.gate(*args, env=env)
         self.assertEqual(code, rc, out)
         for text in contains:
             self.assertIn(text, out)
@@ -219,11 +221,129 @@ class TermGate(unittest.TestCase):
     # --- an option without its value is a usage error
     def test_option_without_value_is_usage_error(self):
         g, _ = self.en()
-        for opt in ("--spec", "--spec-dir", "--code-root", "--base", "--impact"):
+        for opt in ("--spec", "--spec-dir", "--code-root", "--base", "--impact", "--workspace", "--prefix"):
             self.expect([g, opt], 2)
         self.expect([g, "--spec", ""], 2)
         self.expect([g, "--frob"], 2)
         self.expect([os.path.join(self.dir, "missing.md")], 2)
+
+    # --- item 4: the spec's embedded Terms table must match the genome
+    def test_alignment_matching_row_prints_ok(self):
+        g, s = self.en()
+        self.expect([g, "--spec", s], 0, "Genome alignment: spec-en.md OK (1 rows)")
+
+    def test_alignment_definition_drift_fails_4(self):
+        spec = EN_SPEC.replace("Fail and do not retry after the wall-clock limit.", "Fail immediately.")
+        g, s = self.en("spec-drift.md", spec, mode="hard")
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "Genome alignment: spec-drift.md DRIFT")
+
+    def test_alignment_missing_terms_section_fails_when_citing(self):
+        spec = "## ▶ State head\n\n- Status: construction\n\n## Approach\n\nBasis: Deadline\n\nHonor it.\n"
+        g, s = self.en("spec-noterms.md", spec, mode="hard")
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "MISSING-TERMS")
+
+    def test_alignment_no_terms_and_no_citation_is_na(self):
+        spec = "## ▶ 状态头\n\n- 状态: 施工中\n\n## 目标与进度\n\n工具链改动，不引用领域术语。\n"
+        g = self.write("zh-n/genome.md", ZH_GENOME.replace("spec-zh.md @", "spec-tool.md @"))
+        s = self.write("zh-n/spec-tool.md", spec)
+        self.expect([g, "--spec", s], 0, "Genome alignment: spec-tool.md N/A")
+
+    def test_alignment_cited_row_not_embedded_fails_4(self):
+        genome = en_genome(mode="hard", scanned="spec-norow.md").replace(
+            "\n\n## Candidates",
+            "\n| T02 | Retry cap | Retry at most three times. Example: none. | counted per attempt | 3 | user:test "
+            "| Approach | n/a | confirmed | constraint | root |  |  |\n\n## Candidates")
+        g = self.write("en/demo.genome.md", genome)
+        s = self.write("en/spec-norow.md", EN_SPEC + "\nImplements T02.\n")
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "cites outside the Terms table but does not copy")
+
+    def test_alignment_ignores_fenced_template_and_keeps_subheadings(self):
+        spec = ("## ▶ 状态头\n\n- 状态: 施工中\n\n"
+                "```md\n## Terms & definitions\n| ID | Term | Definition |\n|---|---|---|\n| T01 | Deadline | wrong |\n```\n\n"
+                "## 术语与口径\n\n| ID | Term | Definition | Decision method | Thresholds | Source | Status |\n"
+                "|---|---|---|---|---|---|---|\n"
+                "| T01 | Deadline | Fail and do not retry after the wall-clock limit. Example: measured at the caller. "
+                "| timed at the caller | set per RPC | user:test | confirmed |\n\n"
+                "### 说明\n正文提到 Deadline, 表里已抄。\n\n## 做法\n\n依据：Deadline\n")
+        g, s = self.en("spec-fence-terms.md", spec, mode="hard")
+        self.expect([g, "--spec", s], 0, "Genome alignment: spec-fence-terms.md OK (1 rows)")
+
+    def test_alignment_unparsable_terms_table_fails_4(self):
+        spec = ("## ▶ 状态头\n\n- 状态: 施工中\n\n## 术语与口径\n\n"
+                "| 术语 | 定义 |\n|---|---|\n| 请求时限 | 超时后失败且不重试。 |\n\n## 做法\n\n依据：请求时限\n")
+        g = self.write("zh-u/genome.md", ZH_GENOME.replace("spec-zh.md @", "spec-unparsable.md @"))
+        s = self.write("zh-u/spec-unparsable.md", spec)
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "UNPARSABLE")
+
+    def test_alignment_name_cited_outside_terms_must_be_embedded(self):
+        genome = en_genome(mode="hard", scanned="spec-namerow.md").replace(
+            "\n\n## Candidates",
+            "\n| T02 | Retry cap | Retry at most three times. Example: none. | counted per attempt | 3 | user:test "
+            "| Approach | n/a | confirmed | constraint | root |  |  |\n\n## Candidates")
+        g = self.write("en/demo.genome.md", genome)
+        s = self.write("en/spec-namerow.md", EN_SPEC + "\nHonor Retry cap at the caller.\n")
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "cites outside the Terms table but does not copy")
+
+    def test_alignment_spec_cell_missing_when_genome_has_value_fails(self):
+        spec = EN_SPEC.replace("| timed at the caller |", "|  |")
+        g, s = self.en("spec-emptycell.md", spec, mode="hard")
+        self.expect([g, "--spec", s], 1, "[FAIL #4]", "not copied")
+
+    def test_alignment_parent_name_inside_copied_child_is_not_drift(self):
+        genome = ZH_GENOME.replace(
+            "\n\n## 候选",
+            "\n| T02 | 请求时限上限 | 上限到点即失败。例：调用方墙钟。 | 在调用方计时 | 按 RPC 设定 | user:test | 做法 | n/a | confirmed | 约束 | 长 | T01 |  |\n\n## 候选")
+        g = self.write("zh-p/demo.genome.md", genome)
+        spec = ("## ▶ 状态头\n\n- 状态: 施工中\n\n## 术语与口径\n\n"
+                "| ID | Term | Definition | Decision method | Thresholds | Source | Status |\n"
+                "|---|---|---|---|---|---|---|\n"
+                "| T02 | 请求时限上限 | 上限到点即失败。例：调用方墙钟。 | 在调用方计时 | 按 RPC 设定 | user:test | confirmed |\n\n"
+                "## 做法\n\n依据：请求时限上限\n")
+        s = self.write("zh-p/spec-parent.md", spec)
+        self.expect([g, "--spec", s], 0, "Genome alignment: spec-parent.md OK (1 rows)")
+
+    def test_alignment_missing_spec_file_warns(self):
+        g, _ = self.en()
+        missing = os.path.join(self.dir, "no-such-spec.md")
+        self.expect([g, "--spec", missing], 0, "alignment not checked", "Genome alignment: no-such-spec.md MISSING")
+
+    def test_workspace_resolves_genome_and_active_spec(self):
+        ws = os.path.join(self.dir, "ws")
+        self.write("ws/.vscode/skills/demo-looper-milestone/references/demo.genome.md",
+                   en_genome(scanned="spec-ws.md"))
+        self.write("ws/.vscode/docs/demo/spec-ws.md", EN_SPEC)
+        self.write("ws/.vscode/docs/demo/.active-spec", "spec-ws.md\n")
+        self.expect(["--workspace", ws, "--prefix", "demo", "--summary"], 0,
+                    "Genome alignment: spec-ws.md OK (1 rows)", "term-gate: PASS")
+
+    def test_workspace_skills_root_argument(self):
+        ws = os.path.join(self.dir, "ws-root")
+        custom = os.path.join(ws, "custom-skills")
+        self.write("ws-root/custom-skills/demo-looper-milestone/references/demo.genome.md",
+                   en_genome(scanned="spec-root.md"))
+        self.write("ws-root/.vscode/docs/demo/spec-root.md", EN_SPEC)
+        self.write("ws-root/.vscode/docs/demo/.active-spec", "spec-root.md\n")
+        self.expect(["--workspace", ws, "--prefix", "demo", "--skills-root", custom, "--summary"], 0,
+                    "Genome alignment: spec-root.md OK")
+
+    def test_workspace_skills_root_env(self):
+        ws = os.path.join(self.dir, "ws-env")
+        custom = os.path.join(ws, "env-skills")
+        self.write("ws-env/env-skills/demo-looper-milestone/references/demo.genome.md",
+                   en_genome(scanned="spec-env.md"))
+        self.write("ws-env/.vscode/docs/demo/spec-env.md", EN_SPEC)
+        self.write("ws-env/.vscode/docs/demo/.active-spec", "spec-env.md\n")
+        self.expect(["--workspace", ws, "--prefix", "demo", "--summary"], 0,
+                    "Genome alignment: spec-env.md OK", env={"NEURON_LOOPER_SKILLS_ROOTS": custom})
+
+    def test_workspace_falls_back_to_active_prefix(self):
+        ws = os.path.join(self.dir, "ws2")
+        self.write("ws2/.vscode/skills/demo-looper-milestone/references/demo.genome.md",
+                   en_genome(scanned="spec-ws2.md"))
+        self.write("ws2/.vscode/docs/demo/spec-ws2.md", EN_SPEC)
+        self.write("ws2/.vscode/docs/demo/.active-spec", "spec-ws2.md\n")
+        self.write("ws2/.vscode/docs/.active-prefix", "demo\n")
+        self.expect(["--workspace", ws, "--summary"], 0, "Genome alignment: spec-ws2.md OK")
 
     # --- specs are agent-to-agent: IDs in spec prose are fine, a retired ID still fails
     def test_ids_in_spec_prose_pass_and_retired_id_fails(self):

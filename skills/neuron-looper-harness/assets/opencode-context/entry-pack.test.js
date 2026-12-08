@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, unlinkSync, utimesSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { delimiter, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import {
   ENTRY_SECTIONS,
@@ -20,11 +20,26 @@ import {
 } from "./entry-pack.js"
 
 test("stage marker is read only from the state head and rejects ambiguity", () => {
-  assert.equal(stageMarker("## ▶ 状态头\n| 阶段规则 | build |\n"), "build")
+  assert.equal(stageMarker("## ▶ 状态头\n| 阶段规则 | build |\n"), "engineering")
   assert.equal(stageMarker("## ▶ 状态头\n- 阶段规则: gates\n"), "gates")
+  assert.equal(stageMarker("## ▶ 状态头\n- 阶段: brainstorming\n"), null)
+  assert.equal(stageMarker("## ▶ 状态头\n| 阶段 | engineering |\n"), "engineering")
+  assert.equal(stageMarker("## ▶ 状态头\n- 阶段: testify\n"), "testify")
+  assert.equal(stageMarker("## ▶ 状态头\n| 阶段 | **engineering** |\n"), "engineering")
+  assert.equal(stageMarker("## ▶ 状态头\n- 阶段: entry\n"), "spec")
+  assert.equal(stageMarker("## ▶ 状态头\n- 阶段: engineering\n- 阶段规则: build\n"), null)
+  assert.equal(stageMarker("## ▶ 状态头\n- 阶段: 施工中\n"), null)
   assert.equal(stageMarker("## ▶ 状态头\n- 状态: 施工中\n## 其他\n- 阶段规则: build\n"), null)
   assert.equal(stageMarker("## ▶ 状态头\n- 阶段规则: build\n- 阶段规则: ship\n"), null)
   assert.equal(stageMarker("## ▶ 状态头\n- 阶段规则: ../../other\n"), null)
+})
+
+test("phase marker renders the v79 next-artifact line", () => {
+  const fixture = workspace(SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段: testify"))
+  const pack = createEntryPack({ env: {} })
+  assert.equal(pack.inspect(fixture.root).stage, "testify")
+  assert.equal(pack.inspect(fixture.root).nextArtifact, "testify plan + 冒烟 / 回归记录")
+  assert.match(pack.render(fixture.root), /阶段: testify · 下一产物:/)
 })
 
 test("entry pack hints only an existing stage reference for the selected project", () => {
@@ -34,9 +49,10 @@ test("entry pack hints only an existing stage reference for the selected project
   const reference = join(refs, "build.md")
   writeFileSync(reference, "stage reference content must not be injected")
   const pack = createEntryPack({ env: {} })
-  assert.equal(pack.inspect(fixture.root).stage, "build")
+  assert.equal(pack.inspect(fixture.root).stage, "engineering")
   assert.equal(pack.inspect(fixture.root).stageReference, reference)
   assert.ok(pack.render(fixture.root).includes(reference))
+  assert.match(pack.render(fixture.root), /阶段: engineering · 下一产物:/)
   assert.doesNotMatch(pack.render(fixture.root), /stage reference content/)
   writeFileSync(fixture.spec, SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段规则: gates"))
   pack.reset()
@@ -112,6 +128,54 @@ const SPEC = `# 在办 spec
 
 历史正文, 不该被注入。
 `
+
+test("testify phase maps to the testify skill", () => {
+  const fixture = workspace(SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段: testify"))
+  const skill = join(fixture.root, ".vscode", "skills", "neuron-looper-testify", "SKILL.md")
+  mkdirSync(dirname(skill), { recursive: true })
+  writeFileSync(skill, "testify rules")
+  const pack = createEntryPack({ env: {} })
+  assert.equal(pack.inspect(fixture.root).stageReference, skill)
+  assert.match(pack.render(fixture.root), /neuron-looper-testify\/SKILL\.md/)
+})
+
+const GENOME = `| ID | Term | Definition | Decision method | Thresholds | Source | Status | 类别 | 根/长 | 父词 |
+|---|---|---|---|---|---|---|---|---|---|
+| T01 | Deadline | Fail after the limit. | timed at caller | 3 | user:test | confirmed | 约束 | 根 |  |`
+
+const ALIGNED_SPEC = SPEC.replace("## 切片 1", `## 术语与口径
+
+| ID | Term | Definition | Decision method | Thresholds | Source | Status |
+|---|---|---|---|---|---|---|
+| T01 | Deadline | Fail after the limit. | timed at caller | 3 | user:test | confirmed |
+
+## 做法
+
+依据：Deadline
+
+## 切片 1`)
+
+test("entry pack injects the genome-alignment verdict", () => {
+  const fixture = workspace(ALIGNED_SPEC)
+  const genome = join(fixture.root, ".vscode", "skills", "demo-looper-milestone", "references", "demo.genome.md")
+  mkdirSync(dirname(genome), { recursive: true })
+  writeFileSync(genome, GENOME)
+  const pack = createEntryPack({ env: {} })
+  assert.equal(pack.inspect(fixture.root).alignment.status, "OK")
+  const rendered = pack.render(fixture.root)
+  assert.match(rendered, /Genome alignment: OK \(1 rows\)/)
+  assert.ok(rendered.includes(genome))
+})
+
+test("entry pack reports drift from the genome", () => {
+  const fixture = workspace(ALIGNED_SPEC.replace("Fail after the limit.", "Fail immediately."))
+  const genome = join(fixture.root, ".vscode", "skills", "demo-looper-milestone", "references", "demo.genome.md")
+  mkdirSync(dirname(genome), { recursive: true })
+  writeFileSync(genome, GENOME)
+  const pack = createEntryPack({ env: {} })
+  assert.equal(pack.inspect(fixture.root).alignment.status, "DRIFT")
+  assert.match(pack.render(fixture.root), /Genome alignment: DRIFT \(1\)/)
+})
 
 function workspace(specText = SPEC) {
   const root = mkdtempSync(join(tmpdir(), "entry-pack-"))
@@ -274,7 +338,7 @@ test("diagnostics list candidates for an ambiguous pointer and readPointer rejec
 test("stage hint names the stage and warns when its reference is missing", () => {
   const fixture = workspace(SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段规则: build"))
   const rendered = createEntryPack({ env: {} }).render(fixture.root)
-  assert.match(rendered, /阶段规则: build/)
+  assert.match(rendered, /阶段: engineering/)
   assert.match(rendered, /reference 未找到/)
 })
 
@@ -453,10 +517,11 @@ test("diagnostic CLI previews the selected spec without emitting its body", () =
 
 test("skill roots are ordered: .vscode, .opencode, then the user OpenCode root", () => {
   const local = [join("/w", ".vscode", "skills"), join("/w", ".opencode", "skills")]
-  assert.deepEqual(skillRoots("/w", { HOME: "/h" }), [...local, join("/h", ".config", "opencode", "skills")])
+  assert.deepEqual(skillRoots("/w", { HOME: "/h" }), [...local, join("/h", ".config", "opencode", "skills"), join("/h", ".codex", "skills"), join("/h", ".gemini", "skills")])
   assert.deepEqual(skillRoots("/w", { HOME: "/h", XDG_CONFIG_HOME: "/x" })[2], join("/x", "opencode", "skills"))
   assert.deepEqual(skillRoots("/w", {}), local)
   assert.deepEqual(skillRoots("/w", { USERPROFILE: "/u" })[2], join("/u", ".config", "opencode", "skills"))
+  assert.deepEqual(skillRoots("/w", { NEURON_LOOPER_SKILLS_ROOTS: ["/a", "/b"].join(delimiter) }), ["/a", "/b"])
 })
 
 test("roots are walked in order, instance before core inside each root", () => {

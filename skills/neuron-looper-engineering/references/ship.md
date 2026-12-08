@@ -62,7 +62,7 @@ The report has exactly these five parts:
    trailers — check `git log` and project rules). Commit the work, nothing
    incidental. If the change is user-facing, consider running the project's
    changelog skill to update the version log first.
-3. **push** — governed by `auto_push` in the active milestone's `json looper-project`
+3. **push** — first check the batch scope: `git log --oneline @{u}..HEAD`; every commit must belong to this batch, and a foreign commit is named or separated (never pushed silently; harness `references/git-report.md` §6). Then push, governed by `auto_push` in the active milestone's `json looper-project`
    block (`<prefix>-looper-milestone/references/project.md`): `true` → push without asking;
    `false`, block absent, or no active milestone → ask the user before pushing (the commit
    stays local until they answer). The value is per person and never hardcoded here.
