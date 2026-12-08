@@ -38,7 +38,7 @@ Before writing `已收口`, read the spec once and tick each line; a missing key
 4. [ ] no open `⏳` row (answered / decided / struck-through rows excluded).
 5. [ ] a `corpus-out` anchor names where the lesson went (skill / case law).
 6. [ ] at least one `goal-card` and one `gate2-record`, both passing `references/gate-contracts.md` § Self-check.
-7. [ ] every slice record passes the slice-exit checklist (`references/status-report.md` §3): `testify✓` with coordinate, review evidence (review file path or `ses_…`) plus a current review receipt for code slices, and `已完成 x/y ≈ p%` with p = round(x/y·100) ±1 (legacy `剩余` / `Spec remaining` still accepted).
+7. [ ] every slice record passes the slice-exit checklist (`references/status-report.md` §3): `testify✓` with a `Skill(neuron-looper-testify)` coordinate + plan card + evidence tier (`receipt-check.py --phase` OK), review evidence (review file path or `ses_…`) plus a current review receipt for code slices, and `已完成 x/y ≈ p%` with p = round(x/y·100) ±1 (legacy `剩余` / `Spec remaining` still accepted).
 8. [ ] every `切片出口 S<n>` has a matching `改动汇报 S<n>`.
 9. [ ] prose receipts outside `gate2-record` use `role✓@<coordinate>`: search the spec for `✓` and fix any bare one (`references/error-classes.md` § Prose receipt coordinates).
 10. [ ] optional, GitLab only: each pipeline / MR cited as proof is looked up (`references/error-classes.md` § CI read-back).

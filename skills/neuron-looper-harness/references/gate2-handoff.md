@@ -43,6 +43,10 @@ Every green return carries one fenced `json engineering-testify-handoff` block b
 
 Before a new Test plan card: read the latest handoff for this `slice_id` → seed the card (`Changed symbols` · `Already verified` (not re-run) · `Routed suites` · `Independent cells` from `uncovered`) → `smoke_skipped=true` means no invented T2/T3 plan (record `receipt.smoke=n/a` + reason) → tier still per testify §1 → `gate2-record.receipt.testify` cites the Gate 2 card. Numbered steps → detail § Consumer.
 
+### Testify second leg — hard trigger (never optional)
+
+On engineering's green return the **next tool call is `Skill(neuron-looper-testify)`** — before the slice-exit checklist, a `gate2-record`, or "已收口". Skipping it = `testify✗ not invoked`; a work-session coordinate, "已调入" prose or engineering's own run is not a receipt. Testify returns the plan card and the evidence tier; harness writes `gate2-record` (`receipt.testify` = coordinate (`ses_…@HH:MM` or commit hash) + `plan_card`, `evidence_kind` + `evidence_reason`, `screenshot` / `diagram`) and runs `scripts/receipt-check.py <spec> --phase` (strict turns on by itself at `阶段` gates / ship / close) (manual fallback: check the same fields by hand, § gate2-record). Missing receipt or a non-zero exit blocks slice exit and close. Evidence tiers: `real` (real-device / production screenshot) is required only for a front-end/back-end integrated, user-visible surface that can be exercised (`gate2` `integration: true`); a backend-only, library, framework or not-yet-wired slice uses `diagram` (architecture / flow diagram, e.g. mermaid, plus the test results). A `real` item that cannot be captured → `screenshot_gap {item, reason, fallback}`; the user accepts the gap.
+
 ### Harness relay
 
 Harness as caller copies the handoff block next to the slice's `🏗 奠基记录` in the same round; Gate 2 reads it from the spec, never from chat memory.

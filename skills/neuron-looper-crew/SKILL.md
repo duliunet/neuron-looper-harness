@@ -5,7 +5,7 @@ description: "Multi-agent work in three modes — crew: split work into roles wi
 
 # Neuron Looper Crew
 
-Purpose: an execution style, not a gate — split a batch of independent issues (or one slice) into roles, write non-overlapping claims, dispatch background subagents in one message, then adjudicate. Harness, testify, gates and the construction report all still run.
+Purpose: an execution style, not a gate — split a batch of independent issues (or one slice) into roles, write non-overlapping claims, dispatch background subagents in one message, then adjudicate. Harness, testify, gates and the construction report all still run. A batch of ≥ 3 independent issues fires it automatically (`goal-card.batch`; receipt `crew✓@<coordinate>` or `crew n/a: <reason>`, checked by `receipt-check.py --phase`).
 
 | Moment | Read |
 |---|---|

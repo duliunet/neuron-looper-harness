@@ -34,9 +34,9 @@ const NEXT_ARTIFACT = {
   brainstorm: "veto record + slice spec 草案",
   spec: "gate1 + plan-confirm + slice spec",
   engineering: "改动 + 改动汇报 + 独立评审",
-  testify: "testify plan + 冒烟 / 回归记录",
-  gates: "gate2-record + Gate 3 verdict",
-  ship: "版本 / 构建 / 投递记录",
+  testify: "Skill(testify) 坐标 + 测试计划卡 + 证据档 + 冒烟 / 回归记录",
+  gates: "gate2-record（含 testify 回执）+ receipt-check --strict + Gate 3 verdict",
+  ship: "gate3 pass（docs/config/tweak 可走捷径）+ 版本 / 构建 / 投递记录",
   close: "▶ 结论记录 + 已收口 + 归档",
 }
 export const MAX_BYTES = 6144
@@ -130,7 +130,7 @@ export function buildEntryPack(markdown, { maxBytes = MAX_BYTES, specPath = null
   const open = "<entry-pack>"
   const stageLine = stage
     ? `\n阶段: ${stage}${NEXT_ARTIFACT[stage] ? ` · 下一产物: ${NEXT_ARTIFACT[stage]}` : ""}${stageReference ? ` · 参考: ${stageReference}` : "（对应 reference 未找到，按 spec-control 手工定位）"}`
-    : ""
+    : "\n阶段: 缺失或未知 → 设为 brainstorm，回讨论态重新开始（receipt-check.py --phase 会警告）"
   const alignCount = alignment?.status === "OK" ? ` (${alignment.count} rows)` : alignment?.status === "DRIFT" ? ` (${alignment.count})` : ""
   const alignLine = alignment
     ? `\nGenome alignment: ${alignment.status}${alignCount}${alignment.detail ? ` — ${alignment.detail}` : ""}${alignmentSource ? ` · ${alignmentSource}` : ""}`

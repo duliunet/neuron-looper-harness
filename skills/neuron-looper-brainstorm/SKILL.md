@@ -5,7 +5,7 @@ description: Generic "should we change this, and what" decision method for every
 
 # Neuron Looper Brainstorm (v78)
 
-Purpose: turn "I want to change X" into falsifiable spec sections and a go / keep-discussing / shelve choice — before any code. Instances (`<prefix>-brainstorm`) add only their domain lens (`references/project-lens.md`: six-question examples, veto table §4, domain cost line).
+Purpose: turn "I want to change X" into falsifiable spec sections and a go / keep-discussing / shelve choice — before any code. Instances (`<prefix>-brainstorm`) add only their domain lens (`references/project-lens.md`: six-question examples, veto table §4, domain cost line). On entry write `阶段: brainstorm`; "go" hands over with `阶段: spec`. A spec whose `阶段` is missing or unknown restarts here. A `paradigm` slice leaves a `brainstorm✓@<coordinate>` receipt.
 
 | Moment | Do |
 |---|---|

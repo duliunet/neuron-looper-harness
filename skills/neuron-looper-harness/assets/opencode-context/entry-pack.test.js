@@ -38,7 +38,7 @@ test("phase marker renders the v79 next-artifact line", () => {
   const fixture = workspace(SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段: testify"))
   const pack = createEntryPack({ env: {} })
   assert.equal(pack.inspect(fixture.root).stage, "testify")
-  assert.equal(pack.inspect(fixture.root).nextArtifact, "testify plan + 冒烟 / 回归记录")
+  assert.equal(pack.inspect(fixture.root).nextArtifact, "Skill(testify) 坐标 + 测试计划卡 + 证据档 + 冒烟 / 回归记录")
   assert.match(pack.render(fixture.root), /阶段: testify · 下一产物:/)
 })
 
@@ -554,4 +554,15 @@ test("roots are walked in order, instance before core inside each root", () => {
   pack.reset()
   // no project-local copy left: the global instance beats the global core
   assert.equal(pack.inspect(fixture.root).stageReference, join(inst, "gates.md"))
+})
+
+test("a missing or unknown stage marker renders the restart line", () => {
+  const pack = createEntryPack({ env: {} })
+  for (const spec of [SPEC, SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段: building")]) {
+    const fixture = workspace(spec)
+    assert.equal(pack.inspect(fixture.root).stage, null)
+    assert.match(pack.render(fixture.root), /阶段: 缺失或未知 → 设为 brainstorm/)
+  }
+  const ok = workspace(SPEC.replace("- 状态: 施工中", "- 状态: 施工中\n- 阶段: testify"))
+  assert.doesNotMatch(pack.render(ok.root), /缺失或未知/)
 })

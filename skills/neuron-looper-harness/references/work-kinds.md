@@ -20,8 +20,9 @@ goal card ─► ground ─► Gate 1 ─► Gate 2 ─► route by kind ─► 
 Every request that is not a cheap question (one grep / one Read settles it) gets a goal card **in the working spec's head** before Gate 1 asks anything. No working spec → create `spec-<YYYY-MM-DD>-<topic>.md` in the project's spec directory (the milestone's doc placement rule; default `.vscode/docs/<prefix>/`; full store map `references/workspace-layout.md`) with this head:
 
 ```markdown
-## ▶ 状态头 (每个阶段出口重写 —— 断点续跑与上下文压缩的唯一锚点)
+## ▶ 状态头 (每个 `阶段` 值的进入与出口都重写 —— 断点续跑与上下文压缩的唯一锚点)
 | 状态 | 讨论中 / 暂停 / 施工中 / 已收口 / 搁置 |
+| receipt-schema | v81 (新 spec 必带; 缺此行且文件日期早于 2026-12-08 的旧 spec, receipt-check 只警告) |
 | 类型 | 代码 / 设计 / 运维 / 调研 / 文档 (混合 → 按类型切片, 写当前片) |
 | 目标 | <一句话: 做完之后什么变了, 用户看得见的> |
 | 完成标准 | <1–3 条, 每条可观测: 跑出某数 / 用户签字某节 / 某探测返回某值> |

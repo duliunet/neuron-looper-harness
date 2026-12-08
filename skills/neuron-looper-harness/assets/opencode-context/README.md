@@ -5,7 +5,7 @@ recovery reminder, `[checkpoint N]`, and advisory spec-lock renew / release. `in
 `entry-pack.js` and `checkpoint.js`; `entry-pack.js` imports `spec-lock.js`. OpenCode's built-in `/goal` and `/automation`
 cover goals and scheduling; this bundle does not register those tools.
 
-- **Version**: `2.2.0` (2.2.0 adds the per-request `Genome alignment:` line — `alignment.js` compares the
+- **Version**: `2.3.0` (2.3.0: a missing or unknown `阶段` renders a restart line — set `brainstorm`, back to the discussion lane; the `ship` line names `gate3`. 2.2.1: the `testify` / `gates` next-artifact lines name the testify Skill-call coordinate, plan card, evidence tier and `receipt-check.py --strict`. 2.2.0 adds the per-request `Genome alignment:` line — `alignment.js` compares the
   spec's Terms table with `<inst>/references/<prefix>.genome.md` and renders `OK` / `DRIFT` / `N/A` /
   `MISSING-TERMS` / `UNPARSABLE`; the `testify` phase now maps to `neuron-looper-testify/SKILL.md`).
   2.1.0 renders the v79 phase line (`阶段: <phase> · 下一产物: <artifact> · 参考: <file>`) from the

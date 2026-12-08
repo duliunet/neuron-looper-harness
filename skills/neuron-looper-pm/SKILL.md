@@ -9,7 +9,9 @@ description: "Discussion-lane product manager: turns a fuzzy idea into a clear n
 > `<prefix>-brainstorm`: PM opens the idea up, brainstorm decides whether it lives.
 > Added as skeleton v22 by `neuron-looper-initialize`; every
 > `<prefix>-looper-milestone` ★EXPLICIT INVOKE★s it when the discussion lane opens on a
-> fuzzy idea. It never runs in the construction lane.
+> fuzzy idea. It never runs in the construction lane. It keeps `阶段: brainstorm`; for a
+> new user-visible surface (`gate2` `integration: true`) it leaves `pm✓@<coordinate>` (checked by
+> `receipt-check.py --phase`) or the spec records `pm n/a: <reason>`.
 
 ```
 fuzzy idea ──► neuron-looper-pm ──► <prefix>-brainstorm ──► spec "讨论中" ──► (user: 开干) ──► construction lane

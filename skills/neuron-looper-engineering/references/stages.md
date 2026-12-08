@@ -37,7 +37,7 @@ When the calling harness / Gate 2 spec carries `change_tier:`:
                no artifact → report `review✗`, and Stage 4 refuses to commit.
 4. SHIP        pre-ship checks by change type → wording scan of slice diff + spec to zero → .gitignore check → commit → push (per `auto_push`, below) → **open the MR when a forge is bound** → aggregate review across all commits (main thread).
                Hook rejects → stop and report; failed push is not a ship failure. User-WIP files: back up, never stash, replay only your hunks.
-5. DISTILL     capture ≤3 one-line lessons into the spec's `📝 待整理` block per slice; write them into <prefix>-frame / -frame-<module>
+5. DISTILL     (skip for docs / config / tweak) record `gate2-record.distill` = `<n> lessons → <where>` or `none: <reason>` — checked by `receipt-check.py`; capture ≤3 one-line lessons into the spec's `📝 待整理` block per slice; write them into <prefix>-frame / -frame-<module>
                / -frame-test / -frontend only on a consolidation trigger (neuron-looper-harness/references/doc-cadence.md).
                neuron-looper-* skills stay generic: no dates, no project names.
 ```

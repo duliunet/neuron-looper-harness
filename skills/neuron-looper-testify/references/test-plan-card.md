@@ -16,6 +16,7 @@ When this is the **second leg** (milestone Gate 2 after engineering green), seed
 - Budget: <wall-time cap> · <max invalid runs = 2>
 - Screenshots: <run dir> — every phase transition + every 20 s during waits; paths listed with the verdicts
 - Screenshot-green cells: <which integration cells must be proven by a screenshot showing back-end data, and the source label (real process / local binary / mock)>
+- Evidence tier: real (real-device / production screenshot — front-end/back-end integrated, user-visible, exercisable) | diagram (+ test results) · reason · any `screenshot_gap {item, reason, fallback}`
 - Done when: <pre-registered pass criteria, including at least one explicit counter-example>
 - Evidence coordinates: <repository and revision, relevant uncommitted changes, command or tool,
   result or exit status, and artifact path when available; mark unavailable values explicitly>

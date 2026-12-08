@@ -38,3 +38,15 @@ records the missing environment as a `👀 manual review` line instead of a `PAS
 self-verification (T0/T1) invokes this skill to pick the tier and write the card before
 running; tester smoke (T2/T3) invokes it again for the independent cells. A slice that
 skipped the card records `testify✗` and cannot close.
+
+### 1f. Evidence tier and the receipt
+
+Every green Gate 2 names its evidence tier and why (`gate2-record` `evidence_kind` + `evidence_reason`):
+
+- **`real`** — a real-device / production screenshot. **Required only** when the slice joins a front-end surface to a back-end interface, is user-visible, and can actually be exercised (§1e; `gate2` `integration: true`). Engineering's own screenshots are self-test only, never the acceptance evidence; this leg produces and judges it.
+- **`diagram`** — an architecture / flow diagram (e.g. mermaid) plus the test results, for backend-only, library, framework or not-yet-wired slices (`diagram` path + `evidence`). State why no screenshot applies.
+- **Gap** — a `real` item that cannot be captured: `screenshot_gap {item, reason, fallback}`; the fallback is the best remaining evidence; the user accepts or rejects the gap. A prototype or mock never closes a functional cell.
+
+A transcript used as evidence carries response bodies (error code, body, audit line), not status codes alone. Security / permission slices give the denial result and its audit record.
+
+Real-device checklist (generic): build the real binary from source on a fixed port with its own data dir · use real identity material, not a stub issuer · drive requests from a non-loopback source when the product trusts loopback · for browser-visible matrices run one same-origin page that performs the real calls and shows expected / actual / result, keep secrets out of URLs that leak via Referer · keep screenshot + body-bearing transcript + audit text together · clean up processes, credentials, policies and network namespaces afterwards.

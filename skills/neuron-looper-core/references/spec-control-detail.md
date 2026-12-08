@@ -48,8 +48,8 @@ entering a phase and at its exit. `状态` is the lifecycle and the only lane-sw
 `阶段` is the next-action routing hint. `阶段规则` is accepted as a legacy alias on read
 and is rewritten to `阶段` on the next authorized spec write. The field is an
 agent-maintained hint, not proof a phase or test ran. Missing, unknown or duplicate
-values mean no automatic hint; derive from the spec's cards or ask, never guess from
-prose. Read-only tasks must not modify the spec just to populate it.
+values mean no automatic hint and a restart: set `阶段: brainstorm` and re-enter the discussion lane
+(`neuron-looper-harness/scripts/receipt-check.py <spec> --phase` warns); never guess from prose. Read-only tasks must not modify the spec just to populate it.
 
 | Phase | Enter when | Next artifact | Next call |
 |---|---|---|---|
@@ -58,7 +58,7 @@ prose. Read-only tasks must not modify the spec just to populate it.
 | `engineering` | the `gate2` card is written | change + change report + independent review | `neuron-looper-engineering` |
 | `testify` | change is green, verification due | testify plan + smoke / regression record | `neuron-looper-testify` |
 | `gates` | smoke green, verdict due | `gate2-record` + Gate 3 verdict | core `gates.md` |
-| `ship` | verdict passed, delivery due | version / build / delivery record | core `ship.md` |
+| `ship` | `gate3` pass, or the docs / config / tweak shortcut from `engineering` (`testify n/a` + reason) | version / build / delivery record | core `ship.md` |
 | `close` | delivery done | conclusion record + closed + archive | core `ship.md` |
 
 **Who updates it.** Only the agent that opens a phase writes `阶段` — at phase entry and
@@ -69,7 +69,7 @@ the phase from the spec's cards or asks, and rewrites the row on its next author
 **Rollback.** A failed independent review, a red testify / smoke, or a red Gate 3 sends
 `阶段` back to `engineering`. A user pause or shelve keeps `阶段` and sets `状态` to
 `暂停` / `搁置`. Never advance a phase without that phase's artifact (`goal-card` /
-`gate1` / `plan-confirm` / `gate2` / `gate2-record` / verdict).
+`gate1` / `plan-confirm` / `gate2` / `gate2-record` / `gate3`); `receipt-check.py --phase` checks the chain.
 
 Legacy mapping for reads: `entry` → `spec`, `discussion` → `brainstorm`, `build` →
 `engineering`. The entry pack resolves the alias but never writes it.

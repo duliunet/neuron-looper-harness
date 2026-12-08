@@ -2,6 +2,7 @@
 
 > Never read at runtime.
 
+- 2026-12-08 Gate 2 hard trigger and receipt check: Stage table names its phase values; `references/gate2-handoff.md` § Testify second leg; `gate2-record` gains `evidence_kind` / `evidence_reason` / `diagram` / `screenshot_gap` / `receipt.testify.plan_card` / `receipt.review` / `distill`; new `gate3` card; `goal-card.batch`, `gate2.remote_node`, `gate1.grounding`; new `scripts/receipt-check.py` (+ test); slice exit adds `distill✓` / `phase✓`; plugin 2.3.0.
 - 2026-12-08 New `references/worktree-lifecycle.md` and `scripts/workspace-hygiene.py` (report-only, never deletes); opencode-context 2.1.0 injects the phase line and genome alignment (`alignment.js`); owner resolution prefers `NEURON_LOOPER_SESSION`; push-scope rule in common mistakes.
 - 2026-12-04 `references/discussion-protocol.md` §2c: the option-card template is a layout example, filled in the user's language; the option-label length limit no longer counts 汉字.
 - 2026-12-04 `references/discussion-protocol.md` §7: when one batch of brainstorm questions has been asked and the model judges that batch can be closed, deliver an alignment-report Page right away, in the user's preferred language or the language of the current discussion, without waiting for the user to say the discussion is finished, to start building, or to shelve it. Form reference only; no project model definitions. Full text is in `neuron-looper-brainstorm/references/veto-cost-output.md` §6. Project brainstorm instances do not restate it.

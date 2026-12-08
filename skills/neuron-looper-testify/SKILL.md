@@ -5,14 +5,14 @@ description: "Test economy for the neuron-looper family: size verification to ri
 
 # Neuron Looper Testify
 
-Purpose: how much to test and what a test report hands back — the first call of every milestone Gate 2 (main thread or dispatched tester). English only; user-facing text in the user's language.
+Purpose: how much to test and what a test report hands back — the first call of every milestone Gate 2 (main thread or dispatched tester). English only; user-facing text in the user's language. On entry write `阶段: testify`; on a green receipt hand over with `阶段: gates`; red → back to `engineering`.
 
 | Moment | Do / read |
 |---|---|
-| Gate 2 entry (every slice) | pick tier T0–T3 below → write the plan card (`references/test-plan-card.md`) → next tool call = the project's smoke skill |
+| Gate 2 entry (every slice) | this skill is invoked by a real `Skill` call (hard trigger from harness / engineering / core) → pick tier T0–T3 below → write the plan card (`references/test-plan-card.md`) → choose the evidence tier (`references/screenshots.md` §1f) → next tool call = the project's smoke skill |
 | End of every test report | findings table (`references/findings.md`, §6) + status-flow ⑤ |
 
-Fatal rules: ① self-verification (units, developer runs) never closes Gate 2 — only a T0 card or a justified `smoke_skipped`. ② The routed recipe runs by invoking the smoke skill, never a hand-written script. ③ Every cell is a determinate verdict with proof; hedged = `NOT RUN`. ④ No second measurement without added independence; T3 at most once per close. ⑤ Receipt `testify✓ smoke✓` or the honest `✗`.
+Fatal rules: ① self-verification (units, developer runs) never closes Gate 2 — only a T0 card or a justified `smoke_skipped`. ② The routed recipe runs by invoking the smoke skill, never a hand-written script. ③ Every cell is a determinate verdict with proof; hedged = `NOT RUN`. ④ No second measurement without added independence; T3 at most once per close. ⑤ Receipt `testify✓ smoke✓` carries this call's coordinate, the plan card path and the evidence tier — or the honest `✗`; no receipt blocks slice exit and close. ⑥ Real-device / production screenshots are required only for a front-end/back-end integrated, user-visible surface that can be exercised; otherwise a diagram + test results, with the reason stated.
 Rest: see the read table below — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
 
 ## Depth ladder (full text and rules: `references/depth-ladder.md`)
@@ -36,7 +36,7 @@ Escalate on doubt, never on comfort; batch T2 for neighbouring slices; the tier 
 | Deciding whether a second party re-measures | `references/independence.md` (§3) |
 | Writing the report's findings table | `references/findings.md` (§6) |
 | Developer self-verification (engineering) | `references/developer-side.md` (§8) |
-| A screenshot-bearing run · integration acceptance | `references/screenshots.md` (§1d · §1e) |
+| A screenshot-bearing run · integration acceptance · choosing the evidence tier for the receipt | `references/screenshots.md` (§1d · §1e · §1f) |
 | Writing any cell's verdict, the Gate 2 receipt or the tally | `references/verdicts.md` (§1c) |
 | A red cell after a design change · a baseline mismatch · an invalid run · a task-shaped run starts · before reading an A/B number | `references/stop-rules.md` (§4 · §4b · §5 · §5b · §5c) |
 | A root cause is unreproduced or contested · the 2nd root-cause pivot on one symptom | `references/discriminating-experiment.md` (§5d) |
@@ -44,7 +44,7 @@ Escalate on doubt, never on comfort; batch T2 for neighbouring slices; the tier 
 | Closing a tester round · picking a tier for an area with history | `references/yield-ledger.md` (§7) |
 | Before dispatching a tester · before declaring Gate 2 closed | `references/anti-patterns.md` (§9) |
 | A frontend module hands over or is tested | `references/ui-smoke-handles.md` |
-| A run needs cross-machine diagnosis, remote commands, a persistent terminal or a desktop session | `neuron-looper-debug/SKILL.md` (execution extension; enter from the routed smoke skill when §1b's next-call rule applies) |
+| A run needs cross-machine diagnosis, remote commands, a persistent terminal or a desktop session (a `gate2` `smoke_recipe` naming a remote node → mandatory: `debug✓@<coordinate>`) | `neuron-looper-debug/SKILL.md` (execution extension; enter from the routed smoke skill when §1b's next-call rule applies) |
 | A verified path will be repeated, a bug fix needs its reproduction kept, or the user asks to make a click a regression | `<prefix>-testcase` (this project's coordinates; method in `neuron-looper-testify/references/testcase.md`) |
 
 

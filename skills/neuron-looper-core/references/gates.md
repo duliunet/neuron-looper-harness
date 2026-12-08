@@ -17,9 +17,9 @@ Gate 3   DOMAIN VERDICT by gear (the reason this skill exists): parameter tuning
 ```
 
 Hard rules (one-line form):
-- Gate 2 closes only with this round's testify receipt + smoke receipt and a `json gate2-record` block (template: detail § Gate 2). Compile, unit tests or main-thread self-runs never close Gate 2.
+- Gate 2 closes only with this round's testify receipt (a real `Skill(neuron-looper-testify)` call coordinate + plan card + evidence tier; `neuron-looper-harness/scripts/receipt-check.py <spec> --phase` OK; real-device screenshot only for an exercisable front-end/back-end integrated surface, else diagram + test results) + smoke receipt and a `json gate2-record` block (template: detail § Gate 2). Compile, unit tests or main-thread self-runs never close Gate 2.
 - Gate 1 re-reads the genome seed (`<prefix>.genome.md`, fallback `terms.md`) before judging. Green includes every in-scope code-used term row's passing check test, and the term-pointer gate items that `references/term-pointers.md` §7 assigns to engineering review · Gate 1, on the diff; a FAIL is a red Gate 1.
-- Gate 3 follows the declared gear; component vetoes are leads, every number carries its coordinates (detail § Verdict discipline).
+- Gate 3 writes a `json gate3` card (`verdict` · `gear` · `coordinate`); `阶段: ship` needs `pass`. Gate 3 follows the declared gear; component vetoes are leads, every number carries its coordinates (detail § Verdict discipline).
 - Order (pre-v71 v66 slice-exit rule): Gate 2 smoke + build/deploy green → `gate2-record` → slice-exit checklist (`neuron-looper-harness/references/status-report.md` §3) copied verbatim → Gate 3 verdict by gear → next slice. Every report opens with the status flow.
 
 Sections in `references/gates-detail.md`:

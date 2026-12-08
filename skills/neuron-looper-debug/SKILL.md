@@ -5,7 +5,7 @@ description: "Distributed remote diagnosis and test execution for the neuron-loo
 
 # Neuron Looper Debug
 
-Purpose: execution extension of `neuron-looper-testify` for diagnosis or verification that crosses machines, processes, versions or desktop sessions — reach the right target and collect remote proof. Testify owns depth, verdicts and findings.
+Purpose: execution extension of `neuron-looper-testify` for diagnosis or verification that crosses machines, processes, versions or desktop sessions — reach the right target and collect remote proof. Testify owns depth, verdicts and findings. A `gate2` whose `smoke_recipe` names a remote node (`remote_node`) fires it automatically (`debug✓@<coordinate>` or `debug n/a: <reason>`, checked by `receipt-check.py --phase`).
 
 Fatal rules: ① Invoke testify first and consume its plan card; never repeat completed cells. ② Bind the target identity (process, flags, PID, endpoint) before any probe. ③ Product verification runs through the project's smoke skill; a successful remote command is not a verdict. ④ A timeout may follow success — inspect effects, never blind replay. ⑤ Project recipes live only in gitignored `<system>.local.md`; never invent or commit one.
 Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).

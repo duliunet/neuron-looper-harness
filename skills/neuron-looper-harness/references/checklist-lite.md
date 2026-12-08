@@ -14,5 +14,5 @@
 10. Before commit / push post `改动汇报 S<n>` and wait for approval.
 11. Two sources contradict → stop, Contradiction Interrupt (`references/contradiction.md`). Same blocker seven rounds → blocker card, ask.
 12. Diagnosis settled → handoff card, construction in a fresh session (`references/doc-cadence.md` §2b).
-13. Every exit: slice-exit checklist (`references/status-report.md` §3) + workspace git sweep (`references/git-report.md`).
+13. Gate 2 = `Skill(neuron-looper-testify)` after engineering returns green, then `scripts/receipt-check.py <spec> --phase`; docs / config / tweak may record `testify n/a` + reason; no call or non-zero exit blocks the exit. Every exit: slice-exit checklist (`references/status-report.md` §3) + workspace git sweep (`references/git-report.md`).
 14. User-facing text in the user's language; skills stay project-agnostic.
