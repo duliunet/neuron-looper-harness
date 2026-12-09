@@ -4,7 +4,7 @@
 
 **Skeleton version table** (append a row whenever the skeleton itself changes):
 
-> Historical rows may name scripts this edition no longer ships; see the root `CHANGELOG.md` (Unreleased).
+> Historical rows may name scripts this edition no longer ships; see the root `CHANGELOG.md` (v1.1).
 
 > **Frozen after v76.** Generic changes are recorded in `neuron-looper-core/CHANGELOG.md`; instances no longer carry skeleton deltas. Exceptions: the v73 row (term table → project genome, upgrade step 10), the v74 row (file name `<prefix>.genome.md` + entry-seed rule, upgrade step 11), the v75 row (name cap 8; human-facing text uses plain names, never IDs), and the v76 row (option cards mark a recommendation and reason, or say none is recommendable).
 

@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="许可证：Apache 2.0"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.0-informational.svg" alt="版本 v1.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.1-informational.svg" alt="版本 v1.1"></a>
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="欢迎拉取请求">
 </p>
 
@@ -29,9 +29,9 @@
 
 这里收录的是 **12 个通用件**——不绑定任何具体业务仓库。v71 起通用规则集中在 `neuron-looper-core`（milestone 共享核心）与 `neuron-looper-brainstorm`（通用决策法）。各项目自己的 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase` 是只放项目路由与项目事实的薄实例，由 `neuron-looper-initialize` 在项目里现场生成，不在本仓。
 
-neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里只带一个裁判脚本（`term-gate.py`，只用 Python 3 标准库）负责给词条表打分；另外附一个可选的锁工具（`spec-lock.py`，多 AI 并行时才用），和一个可选的 OpenCode 插件。这些脚本都是可选的辅助工具。
+neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里带几个可选的辅助脚本（只用 Python 3 标准库）：给词条表打分、并输出基因对齐结论的 `term-gate.py`，回执检查脚本 `receipt-check.py`，多会话共用工作区时才用的咨询性 spec 锁 `spec-lock.py`，以及只读的 worktree / 临时目录盘点脚本 `workspace-hygiene.py`。另外还有一个可选的 OpenCode 插件 `opencode-context` 2.3.0。
 
-版本以 `neuron-looper-core` 标题里的 `(vNN)` 为准。实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
+对外发布版本是 **v1.1**。内部骨架版本以 `neuron-looper-core` 标题里的 `(vNN)` 为准，本版是 `(v80)`。新 spec 的状态头还要带一行 `receipt-schema: v81`。实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
 
 ## 目录
 
@@ -121,14 +121,16 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 
 1. **目标卡** — 先在 spec 写「目标 · 完成标准 · 类型 · 不做」，再进施工闸门。
 2. **Brainstorm** — 讨论道 Gate 0：六问、否决庭、输出契约；不写代码。
-3. **Spec** — 薄切片 spec，带整行照抄的词条表。
-4. **测试** — 先写或先跑测试；里程碑 Gate 2 由 `testify` 按风险定档，再交给项目的冒烟 skill。
+3. **Spec** — 薄切片 spec，带整行照抄的词条表。第一次「开干」之前，spec 要过一次独立 spec 评审（`neuron-looper-harness/references/spec-review.md`）；切片全是 tweak 的 spec，以及只改措辞 / 配置的 spec 不在范围内（`spec-review: n/a`）。
+4. **测试** — 先写或先跑测试；里程碑 Gate 2 强制调入 `neuron-looper-testify`：`engineering` 返回全绿后，下一个调用就是 `Skill(neuron-looper-testify)`，由它按风险定档，再交给项目的冒烟 skill。Gate 2 只有在这次真实调用成立、且只读回执检查 `skills/neuron-looper-harness/scripts/receipt-check.py <spec> --phase` 无误时才算关闭。
 5. **实现** — 外科手术式修改、优先复用，一律走 `neuron-looper-engineering`。
 6. **独立评审** — 先假定一定有 bug，列出最可能藏 bug 的方向问你（按这些审、跳过评审，或自己写）；再由单独的会话审 diff，主线程先问你再动手改。
 7. **提交 / SHIP** — 测试绿、切片出口清单、引用了基因行时加 `Terms:` 尾注；推送是之后单独确认的一步。
 8. **蒸馏** — 能写成规则的教训回写通用件；点名事故的判例留在项目实例。
 
-落到项目里，入口是生成出来的 `<prefix>-looper-milestone`：它把每轮分到管理、讨论或施工道，并串起四道闸（施工：目标卡 → `bg-memory` 全景 → 你确认需求重述 → `engineering` 跑到全绿，Gate 1 → Gate 2 `testify` + 冒烟 → Gate 3 → 回写）。
+**阶段行（v79）。** spec 状态头有两个字段：`状态`（生命周期）和 `阶段`（v79 新增）。当前阶段只填一个：`brainstorm` → `spec` → `engineering` → `testify` → `gates` → `ship` → `close`。它指向下一份产物，但本身不证明某个阶段已经跑过。独立评审不过、testify / 冒烟判红或 Gate 3 判红时，`阶段` 退回 `engineering`。`阶段` 缺失或取值不明时：写 `阶段: brainstorm`，回到讨论道重来。`receipt-check.py --phase` 检查这条阶段链和每个阶段需要的卡，其中包括轻量的 `gate3` 卡（`verdict` · `gear` · `coordinate`）：`阶段: ship` 需要 `gate3` 为 pass，文档 / 配置 / tweak 的捷径除外。新 spec 带 `receipt-schema: v81`；没有这一行、且文件名日期早于 2026-12-08 的 spec 算旧 spec，只给警告。可选插件 2.3.0 会渲染阶段行，阶段缺失或不明时渲染重启提示行。
+
+落到项目里，入口是生成出来的 `<prefix>-looper-milestone`：它把每轮分到管理、讨论或施工道，并串起四道闸（施工：目标卡 → `bg-memory` 全景 → 你确认需求重述 → `engineering` 跑到全绿，Gate 1 → Gate 2 `testify` + 冒烟，由 `receipt-check.py --phase` 检查 → Gate 3 `gate3` 卡 → 回写）。
 
 一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
 
@@ -165,15 +167,15 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 |---|---|---|
 | **core** | milestone 共享核心 | 所有 `<prefix>-looper-milestone` 薄实例先调入它：管理 / 讨论 / 施工三道路由、spec-control、阶段链、四道闸、交付、纪律、编队与工单约定。入口只放精简版，细则在 `references/*-detail.md`。 |
 | **brainstorm** | 通用决策法 | 讨论道 Gate 0「该不该改」：目标与计划、否决与代价、输出契约。各项目 `<prefix>-brainstorm` 只带 `references/project-lens.md`。 |
-| **harness** | 核心入口 | 先写目标卡（目标 · 完成标准 · 类型 · 不做）→ 按类型接地 → 裁决要不要开庭 → 按工作类型分流（代码交 engineering；设计 / 运维 / 调研 / 文档在主线程）→ 对照完成标准验收 → 写「▶ 结论记录」。档位、证据分流、git 巡检和七轮诊断上限见它的 references。 |
+| **harness** | 核心入口 | 先写目标卡（目标 · 完成标准 · 类型 · 不做）→ 按类型接地 → 裁决要不要开庭 → 按工作类型分流（代码交 engineering；设计 / 运维 / 调研 / 文档在主线程）→ 对照完成标准验收 → 写「▶ 结论记录」。进场先跑基因对齐预检（把一行 `Genome alignment:` 抄进状态头）。档位、spec 评审、证据分流、git 巡检和七轮诊断上限见它的 references。 |
 | **bg-memory** | 阶段 1 · 接地 | 重建模块全景（在仓库哪、内部数据流、进度路线），并与架构笔记对账，标出漂移。 |
 | **engineering** | 工程循环 | 测 → 改（优先外科手术式；能复用框架则复用）→ 独立 code-review → SHIP。任何仓库改动都走本循环，一行修复也不例外。 |
 | **pm** | 讨论态引子 | 想法说不清时先进场：挖出真实需求、边界，发散 2–3 个方向加 1 个激进方向，每个方向配一张原型静帧。产出需求确认单写进 spec。不投否决票、不写代码。 |
 | **initialize** | 骨架生成器 | 为项目生成或升级 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase`。v71 起生成薄实例（SKILL ≤ 60 行），通用规则不复制。另附可选 OpenCode 插件的手动安装步骤（不带安装脚本）。 |
 | **gitlab** | 任务源适配 | 解析凭据、列 issue、选一个、路由给所属 milestone。自身从不写业务代码。 |
-| **testify** | 测试经济学 | 每个切片 Gate 2 的第一步：按改动风险定测试档位、写测试计划卡，再交给项目的冒烟 skill。 |
-| **debug** | testify 执行延伸 | 诊断或验证要跨机器、进程或桌面会话时进场。项目配方留在项目里。 |
-| **crew** | 编队派工 | 仅当本轮你开口时才进。先写互不重叠的认领，再并发拉起分身。不减任何一道闸。三种模式：派工、交叉验证、对辩。 |
+| **testify** | 测试经济学 | 每个切片 Gate 2 强制的第一个调用：按改动风险定测试档位、写测试计划卡、写明证据档（`real` 真实截图，或 `diagram` 图 + 测试结果），再交给项目的冒烟 skill。它的回执由 `receipt-check.py --phase` 检查。 |
+| **debug** | testify 执行延伸 | 诊断或验证要跨机器、进程或桌面会话时进场。`gate2` 的冒烟配方点名远端节点（`remote_node`）时自动触发（`debug✓@<coordinate>` 或 `debug n/a: <reason>`）。项目配方留在项目里。 |
+| **crew** | 编队派工 | 一种执行风格，不是一道闸。一批 ≥ 3 个相互独立的 issue 会自动触发它（`goal-card.batch`；`crew✓@<coordinate>` 或 `crew n/a: <reason>`，由 `receipt-check.py --phase` 检查）。先写互不重叠的认领，再并发拉起分身。不减任何一道闸。三种模式：派工、交叉验证、对辩。 |
 | **manager** | 定时与派单 | 只能由你手动触发。开 / 列 / 停本会话循环或本机定时。每轮只做分诊和回写，不写产品代码，也不跑 harness。 |
 
 ## 这套东西给你什么
@@ -184,8 +186,8 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | 只有你点头，词条才进表。Spec 整行照抄，代码用 `see Txx` 指回来。 | 目标卡、评审、测试和回写都写在纸面上。人只在闸口确认，不必每步都问。 | 通用规则留在本仓。`initialize` 在*你的*仓库里生成短路由，不会把业务事实拷回来。 |
 | **代码写完再独立审** | **测试经济学** | **可选的 OpenCode hook** |
 | 词条入表不开评审庭。diff 出来之后，另开一个会话审。 | `testify` 按风险定档，再交给项目自己的冒烟 skill。 | 每轮提醒一次；只在真正跑 milestone 的会话里，每 30 次工具调用自检一次。 |
-| **你开口才编队** | **不绑具体业务** | **Apache-2.0** |
-| 派工、交叉验证或对辩，仅限本轮，不减闸。 | 通用件里没有产品名、主机或公司身份。 | 按 [Apache License 2.0](LICENSE) 使用、修改和再分发。 |
+| **成批自动编队** | **不绑具体业务** | **Apache-2.0** |
+| 一批 ≥ 3 个相互独立的 issue 会自动触发编队。派工、交叉验证或对辩，不减闸。 | 通用件里没有产品名、主机或公司身份。 | 按 [Apache License 2.0](LICENSE) 使用、修改和再分发。 |
 
 ## 三条铁律（贯穿全家族）
 
@@ -235,9 +237,9 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 ### 装 hook（可选，推荐）
 
-可选的 `opencode-context` 插件只用于 OpenCode。它每轮注入进场包（状态头、当前切片卡、待你决定），在上下文压缩后补一条一次性提醒，在 milestone 会话里发出 `[checkpoint N]` 自检，并续期或释放本会话的咨询性 spec 锁。不装它时，harness 仍按文字规则运行；目标续跑和定时调度已改用 OpenCode 自带的 `/goal` 与 `/automation`；复制步骤见 `skills/neuron-looper-harness/assets/opencode-context/README.md`。
+可选的 `opencode-context` 插件（2.3.0）只用于 OpenCode。它每轮注入进场包（状态头、当前切片卡、待你决定），加入阶段行（`阶段: <阶段> · 下一产物 · 参考`，v79）和每次请求一行的 `Genome alignment:`（2.2.0），`阶段` 缺失或不明时渲染重启提示行（2.3.0），在上下文压缩后补一条一次性提醒，在 milestone 会话里发出 `[checkpoint N]` 自检，并续期或释放本会话的咨询性 spec 锁。不装它时，harness 仍按文字规则运行；目标续跑和定时调度已改用 OpenCode 自带的 `/goal` 与 `/automation`；复制步骤见 `skills/neuron-looper-harness/assets/opencode-context/README.md`。
 
-本仓的 `python3 scripts/test-all.py` 会跑 JavaScript 单测、词条闸门测试和 spec-lock 测试；机器上没有对应解释器（比如没装 `node`）的那组会跳过，并在结尾点名。
+本仓的 `python3 scripts/test-all.py` 会跑插件的 JavaScript 单测，以及 term-gate、spec-lock、receipt-check、workspace-hygiene 的测试；机器上没有对应解释器（比如没装 `node`）的那组会跳过，并在结尾点名。
 
 ## 首次生成（initialize）
 
@@ -253,7 +255,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 装完先按 `skills/neuron-looper-initialize/references/toolchain-probes.md` §3 的清单逐项检查这台机器（解释器、工作区、凭据文件、仓库、插件、临时目录）。`FAIL` 必须修好；`WARN`（常见于「还没有 .active-spec 指针」或「插件缺件」）要记下来。
 
-检查之后把「这台机器」也记下来：把 `Machine`、`Harness hook`、`Goals`、`Toolchain` 四行写进实例的 `repo-map.md`。换机器时按 `skills/neuron-looper-initialize/references/machine-migration.md` 的顺序重放。
+检查之后把「这台机器」也记下来：把 `Machine`、`Harness hook`、`Context`（`opencode-context=...`）、`Toolchain` 这几行写进实例的 `repo-map.md`。换机器时按 `skills/neuron-looper-initialize/references/machine-migration.md` 的顺序重放。
 
 ## 怎么用
 
@@ -269,7 +271,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 也可以显式点名：`@neuron-looper-pm 我有个模糊的想法`。
 
-`/goal`、`/loop` 这类斜杠命令由可选的工作区插件注册，不属于本 skill 家族。`/neuron-looper-xxx` 这种写法在 OpenCode 里不是 skill 调用。是否开分身只由你本轮决定——「这看着能并行」不算授权。`manager` 只能由你触发。
+`/goal`、`/automation` 这类斜杠命令是 OpenCode 自带的，不属于本 skill 家族。`/neuron-looper-xxx` 这种写法在 OpenCode 里不是 skill 调用。是否开分身只由你本轮决定——「这看着能并行」不算授权。`manager` 只能由你触发。
 
 ### 日常操作（说这些话就行）
 
@@ -314,13 +316,13 @@ skill 文件正文、触发词、引用裁决一律英文（对模型更稳，�
 
 **模型会自己加词条吗？** 不会。它可以建议名称、定义、父词和类别。只有你的回答才能写入、修改或退役一行。
 
-**必须用 OpenCode 吗？** skill 文件任何 agent 都可以当文档读。真正的 skill 调用、可选的 hook 安装器，以及每轮入场包，是按 OpenCode 做的。安装器对其他 agent 会明确 `SKIP`，不假装成功。
+**必须用 OpenCode 吗？** skill 文件任何 agent 都可以当文档读。真正的 skill 调用和可选的 `opencode-context` 插件（手动复制安装，不带安装脚本）是按 OpenCode 做的。其他 agent 不装它，记为 `opencode-context=skipped` 或 `not applicable`，按文字规则运行。
 
 **这是绑死某一个产品的吗？** 不是。本仓是通用家族。项目路由和项目事实放在 `initialize` 在你仓库里生成的薄实例里。
 
-**版本号看哪里？** 看 `neuron-looper-core` 标题里的 `(vNN)`。实例用 `core_min` 记录它要求的最低版本，core 缺失或过旧即停。
+**版本号看哪里？** 对外发布 tag 是 v1.1。内部骨架版本看 `neuron-looper-core` 标题里的 `(vNN)`（本版是 v80）；新 spec 带 `receipt-schema: v81`。实例用 `core_min` 记录它要求的最低版本，core 缺失或过旧即停。
 
-**`/goal`、`/loop` 是这套 skill 吗？** 不是。它们属于可选的工作区插件。skill 靠自然语言调用，或用 `@…` 点名。
+**`/goal`、`/automation` 是这套 skill 吗？** 不是。它们是 OpenCode 自带的；可选的 `opencode-context` 插件不注册它们。skill 靠自然语言调用，或用 `@…` 点名。
 
 **我的基因表已经是中文标题了，要改成英文吗？** 不用。中文别名仍然有效，不必只为了对齐英文规范名去改已经写好的标题。
 
@@ -329,7 +331,7 @@ skill 文件正文、触发词、引用裁决一律英文（对模型更稳，�
 欢迎拉取请求。请：
 
 - 通用件保持**不绑定具体业务**：不写产品名、主机、IP 或聊天编号。
-- 提交前跑 `python3 scripts/test-all.py`（JavaScript 单测、词条闸门、spec-lock）。
+- 提交前跑 `python3 scripts/test-all.py`（插件 JavaScript 单测、term-gate、spec-lock、receipt-check、workspace-hygiene）。
 - 共享规则放到 `neuron-looper-core`，并守住 `SKILL.md` 的体积预算。
 - 同一说法已有中英两种形式时，两种都要认，不要再造第三种。
 - 不要添加本仓实际上没有的 CI 徽章或用量数字。

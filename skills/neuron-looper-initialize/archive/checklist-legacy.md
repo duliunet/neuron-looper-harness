@@ -1,7 +1,7 @@
 # Legacy post-generation checklist (v27–v70, frozen)
 
 > Moved verbatim at v71. Applies only to un-migrated fat instances.
-> Historical rows may name scripts this edition no longer ships; see the root `CHANGELOG.md` (Unreleased).
+> Historical rows may name scripts this edition no longer ships; see the root `CHANGELOG.md` (v1.1).
 
 # §3 Post-generation checklist (the generator's own gate)
 

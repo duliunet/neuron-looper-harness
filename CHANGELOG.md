@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased — v78: independent spec review
+## v1.1 — 2026-12-09 (internal v81)
+
+Public release tag `v1.1`, covering everything since v1.0. Internal versions: the skeleton stamp is the `(vNN)` in the `neuron-looper-core` title, `(v80)` in this release (`neuron-looper-initialize/references/modes.md`, "Current version: v80"; upgrade steps 12 = v79 phase state machine, 13 = v80 restart rule + `--phase` exit check). Internal v81 is the receipt schema: new specs carry the state-head row `receipt-schema: v81`, and specs without that row dated before 2026-12-08 are legacy (warnings only).
 
 - 2026-12-08 Gate 2 now forces `neuron-looper-testify` and checks its receipt: after engineering returns green the next call is `Skill(neuron-looper-testify)`; new read-only `neuron-looper-harness/scripts/receipt-check.py` (stdlib, with tests and a manual fallback) checks `gate2-record` receipts (Skill-call or commit coordinate, plan card, evidence tier `real` screenshot / `diagram` + test results, `screenshot_gap`), `receipt.review`, `distill`, the new lightweight `gate3` card, the state-head `阶段` chain (`--phase`; strict turns on by itself at gates / ship / close or 状态 已收口; docs / config / tweak slices may go engineering → ship with `testify n/a` + reason), tweak size limits, `pm` / `brainstorm` / `crew` / `debug` receipts, and a legacy exemption (no `receipt-schema: v81` row + a file date before 2026-12-08 → warnings only). A batch of ≥ 3 independent issues fires `neuron-looper-crew`; a smoke recipe naming a remote node fires `neuron-looper-debug`. A missing or unknown `阶段` means: set `brainstorm`, restart in the discussion lane. Plugin 2.3.0 renders that restart line. Real-device screenshots are required only for an exercisable front-end / back-end integrated surface.
 - 2026-12-08 Sync from the internal source: two-field state head (lifecycle `状态` + phase `阶段` with next artifact and rollback rules), genome-alignment check in term-gate.py with a matching opencode-context injection (alignment.js, parity-tested), worktree lifecycle rules plus the read-only `workspace-hygiene.py`, session id `NEURON_LOOPER_SESSION` first, configurable skill roots, push-scope rule. opencode-context 2.1.0.
@@ -12,7 +14,7 @@
 - `neuron-looper-brainstorm`: the start gate also takes the core HANDOFF conditional items; spec-heading templates stay in the spec's language.
 - Language: option-card templates and diagram labels follow the user's language; the Chinese card is one layout example, not a required language.
 
-## Unreleased — prompt-driven slim-down
+### Prompt-driven slim-down
 
 - Initialize upgrade-mode stamp read (§2b) no longer matches the read-table row `骨架版本史`. It accepts `骨架版本: vNN` / `Skeleton version: vNN` / `骨架 vNN` / `Skeleton vNN`, and when SKILL.md has none (typical after v71) takes the highest token from `references/history-notes.md` (banner forms, plus restamp bullets `- vNN` and table cells `| vNN |`). Portable `grep -E`, with a no-shell reading fallback.
 
