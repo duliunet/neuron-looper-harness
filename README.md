@@ -271,7 +271,7 @@ what tasks are open                               (hits gitlab)
 
 You can also name the skill: `@neuron-looper-pm I have a fuzzy idea`.
 
-Slash commands such as `/goal` and `/automation` are OpenCode built-ins, not part of this skill family. A path like `/neuron-looper-xxx` is not an OpenCode skill invoke. Whether to spawn subagents is the user's decision this turn — "this looks parallelizable" is not authorization. `manager` is user-triggered only.
+Slash commands such as `/goal` and `/automation` are OpenCode built-ins, not part of this skill family. A path like `/neuron-looper-xxx` is not an OpenCode skill invoke. Spawning subagents needs no authorization: subagents may be spawned for any work whenever they help, and a batch of ≥ 3 independent issues fires `neuron-looper-crew` automatically. `manager` is user-triggered only.
 
 ### Everyday phrases
 

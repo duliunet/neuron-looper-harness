@@ -271,7 +271,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 也可以显式点名：`@neuron-looper-pm 我有个模糊的想法`。
 
-`/goal`、`/automation` 这类斜杠命令是 OpenCode 自带的，不属于本 skill 家族。`/neuron-looper-xxx` 这种写法在 OpenCode 里不是 skill 调用。是否开分身只由你本轮决定——「这看着能并行」不算授权。`manager` 只能由你触发。
+`/goal`、`/automation` 这类斜杠命令是 OpenCode 自带的，不属于本 skill 家族。`/neuron-looper-xxx` 这种写法在 OpenCode 里不是 skill 调用。开分身不需要授权：任何工作只要有帮助都可以开分身；一批 ≥ 3 个相互独立的 issue 会自动触发 `neuron-looper-crew`。`manager` 只能由你触发。
 
 ### 日常操作（说这些话就行）
 

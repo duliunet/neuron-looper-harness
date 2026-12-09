@@ -39,8 +39,8 @@ cover goals and scheduling; this bundle does not register those tools.
 - **Entry pack**: status head + current slice card + pending decisions (6 KB ceiling, water-filling
   across blocks), plus the spec path, a phase line when the state head carries a unique `阶段` marker
   (`阶段规则` still accepted): phase · next artifact · reference, and one `Genome alignment:` line per
-  request (`alignment.js`; the genome is resolved from the instance references). A missing, ambiguous
-  or unknown marker renders no phase hint; a missing genome renders `N/A`. An unchanged pack is
+  request (`alignment.js`; the genome is resolved from the instance references). A missing, duplicate
+  or unknown `阶段` renders the restart line instead (`阶段: 缺失或未知 → 设为 brainstorm，回讨论态重新开始`, 2.3.0); a missing genome renders `N/A`. An unchanged pack is
   suppressed after its first injection, but a compact `[entry-anchor]` line (spec · phase ·
   `Genome alignment`) is appended every turn, so the verdict is never stale in front of the model. A long status head or a short pending table no longer truncates the
   current slice card. **Domain selection (v60)**: env pin > this turn's

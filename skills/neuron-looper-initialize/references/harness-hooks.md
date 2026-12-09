@@ -61,7 +61,7 @@ contract below themselves or stay on mode B.
 
 - Read the instance's pointer file; no pointer → inject nothing.
 - Read only the configured anchor sections (default: status head, slice card, pending decisions), never the whole spec.
-- Render one phase line from the state head's `阶段` value (legacy `阶段规则` accepted): phase · next artifact · reference, from a static map in the plugin. A missing, duplicate or unknown value renders no hint — never guess.
+- Render one phase line from the state head's `阶段` value (legacy `阶段规则` accepted): phase · next artifact · reference, from a static map in the plugin. A missing, duplicate or unknown value renders the restart line (`阶段: 缺失或未知 → 设为 brainstorm，回讨论态重新开始`, plugin 2.3.0) — never guess a phase.
 - Render one `Genome alignment:` line per request: `alignment.js` compares the spec's Terms table with the instance genome and emits `OK` / `DRIFT` / `N/A` / `MISSING-TERMS` / `UNPARSABLE`. The Python checker stays the authority at gates; the injected line is the per-turn reminder, and a missing genome is `N/A`, never a guess. An unchanged full pack is suppressed after its first injection, but a compact `[entry-anchor]` line (spec · phase · alignment) is appended every turn.
 - Inject at most ~1 KB, labelled with its source and modification time.
 - If the spec is newer than the anchor, append one stale-warning line.
