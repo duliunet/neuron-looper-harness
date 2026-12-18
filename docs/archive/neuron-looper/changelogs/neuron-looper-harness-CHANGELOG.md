@@ -32,12 +32,12 @@
   - goal-cron: the entry pack resolves the home directory on Windows (`USERPROFILE`, then `os.homedir()`, which may fail and is then skipped) and the package declares its license.
   - Close self-check at harness close (`references/work-kinds.md` §3 item 1, run first, before anything is marked closed): language-version consistency, cross-platform use, script fallback, desensitization, verbosity, compatibility and elegance; a problem is asked at once with situation, difficulty and directions. In 【自动档】 the engineering assume-bugs question takes the recommended option (review) and never the skip; a close self-check problem or a design-changing review finding still stops and asks.
   - Review receipts accept `not reviewed (user skipped)` for an ordinary change the user chose not to review; the PowerShell git sweep strips the root prefix before filtering; Windows scratch uses `TEMP` / `TMP` and `$env:USERPROFILE`.
-- 2026-11-28 v77 review fix · the v77 construction-gear-rename changelog entry is rewritten in English. (t463u).
-- 2026-11-28 v77 · `gear-mode.md` / `discussion-protocol.md` / `gate2-handoff-detail.md` · the construction gear formerly called tweak is renamed parameter tuning (single-variable A/B), so it no longer shares a name with `change_tier: tweak`; the `gear-mode.md` gloss of `gear:` is corrected. (t463u).
-- 2026-11-28 v76 · `discussion-protocol.md` §2c · 答题卡须把推荐项放在第一并标「推荐」，用一句话说明理由；若没有可推荐项，写「本次不做推荐，因为 …」，不得虚构推荐. (t659u)。
-- 2026-11-27 v75 · `discussion-protocol.md` / `status-report.md` · 面向人的文字只用术语的大白话名称, 不用编号. (t655u)。
-- 2026-11-27 v74 · `SKILL.md` first screen / `status-report.md` / `discussion-protocol.md` · 入场先读 `<prefix>.genome.md`（进场种子, 先于 spec）; 状态表的基因行改为每份报告都写; 讨论里冒出新概念或口径漂移则停下问用户 (每轮最多 5 问)。(t652u–t654u)。
-- 2026-11-27 v73 · `discussion-protocol.md` §3 / `status-report.md` §2 / `contradiction.md` / `SKILL.md` + `orchestration.md` · 术语表是名字的来源 (无行的概念不自起名, 问用户); 状态表多一行「基因表」计数; 术语冲突按「来源对来源」矛盾处理; 独立评审报告后先问用户再动手 (t649u)。
+- 2026-11-28 v77 review fix · the v77 construction-gear-rename changelog entry is rewritten in English.
+- 2026-11-28 v77 · `gear-mode.md` / `discussion-protocol.md` / `gate2-handoff-detail.md` · the construction gear formerly called tweak is renamed parameter tuning (single-variable A/B), so it no longer shares a name with `change_tier: tweak`; the `gear-mode.md` gloss of `gear:` is corrected.
+- 2026-11-28 v76 · `discussion-protocol.md` §2c · 答题卡须把推荐项放在第一并标「推荐」，用一句话说明理由；若没有可推荐项，写「本次不做推荐，因为 …」，不得虚构推荐.
+- 2026-11-27 v75 · `discussion-protocol.md` / `status-report.md` · 面向人的文字只用术语的大白话名称, 不用编号.
+- 2026-11-27 v74 · `SKILL.md` first screen / `status-report.md` / `discussion-protocol.md` · 入场先读 `<prefix>.genome.md`（进场种子, 先于 spec）; 状态表的基因行改为每份报告都写; 讨论里冒出新概念或口径漂移则停下问用户 (每轮最多 5 问)。
+- 2026-11-27 v73 · `discussion-protocol.md` §3 / `status-report.md` §2 / `contradiction.md` / `SKILL.md` + `orchestration.md` · 术语表是名字的来源 (无行的概念不自起名, 问用户); 状态表多一行「基因表」计数; 术语冲突按「来源对来源」矛盾处理; 独立评审报告后先问用户再动手。
 - 2026-11-23 v72 #30 (Gemini 起草, Grok Bot 修正) 第一屏顺序不变 (首调读 read-budget), 只在 L10 加半句「一个 grep 就能答的问题可不读」; Gemini 提出的「快/精简出口挪到前面、read-budget Read-when 改为仅完整入口」已回退 (用户明确不对调, 且会削弱 #26 弱模型先读预算的修复)。
 - 2026-11-23 v72 #29b read-budget-detail §6: 通用 SKILL ≤120 行 / ≤2.5k token 不变, 单列例外 —— harness 入口 SKILL 只受裸路径上限 (≤3.5k) 约束。
 - 2026-11-23 v72 #29 常驻上限放宽: 入口裸路径 (bare, 即 harness `SKILL.md` 常驻) 由 ≤3k 放宽到 ≤3.5k token (read-budget §40 · read-budget-detail §6); SKILL.md 第 12 行精简入口与第 30 行一行铁律恢复 #28 压缩前的清楚措辞。为什么: #28 后常驻正好 3000, 为压线牺牲了可读性。

@@ -45,5 +45,5 @@ means the case author's input changed.
 
 References:
 
-- `references/case-schema.md` — full field and verb conventions
-- `references/anchor-contract.md` — anchor naming and governance
+- [`case-schema.md`](case-schema.md) — full field and verb conventions
+- [`anchor-contract.md`](anchor-contract.md) — anchor naming and governance

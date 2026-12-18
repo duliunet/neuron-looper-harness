@@ -246,6 +246,8 @@ ls ~/.config/opencode/skills | wc -l
 ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 ```
 
+如果生成的项目实例也放在 OpenCode 的技能目录，运行 `term-gate.py --workspace` 时要用 `--skills-root <目录>` 指定实例所在的技能根目录，或设置 `NEURON_LOOPER_SKILLS_ROOTS`。
+
 ### 归档与验证
 
 升级时按仓库布局保留 `docs/archive/neuron-looper/`。若按上方示例复制了技能，请将归档目录也复制到 `~/.config/opencode/docs/archive/neuron-looper/`。使用符号链接时，从链接目标定位仓库根目录。

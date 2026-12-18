@@ -246,6 +246,8 @@ If the skills root does not exist yet, a symlink keeps one copy in sync:
 ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 ```
 
+If you also store generated project instances in an OpenCode skills directory, pass `--skills-root <directory>` to `term-gate.py --workspace` or set `NEURON_LOOPER_SKILLS_ROOTS` to that directory.
+
 ### Archives and verification
 
 For upgrades, keep `docs/archive/neuron-looper/` beside the skills tree. If you copied the skills, also copy that directory to `~/.config/opencode/docs/archive/neuron-looper/`. If you linked the skills, resolve the repository root from the link target.
