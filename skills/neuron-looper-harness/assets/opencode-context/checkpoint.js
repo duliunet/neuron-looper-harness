@@ -139,7 +139,7 @@ export function createCompactionRecovery() {
 }
 
 export function compactionRecoveryText() {
-  return "[上下文恢复] 压缩已完成：从当前 spec 核对目标、切片、决定、未验证项和下一步；进入当前阶段前重新读取所需 skill / reference。进场包缺失或截断时回读原文，不把未读当成不存在。"
+  return "[上下文恢复] 压缩已完成：从当前 spec 核对目标、切片、决定、未验证项和下一步；进入当前阶段前重新读取所需 skill / reference。进场包缺失或截断时回读原文，不把未读当成不存在。切片出口清单（含截图行）与证据档要求不随压缩丢失：下一次切片出口前重读 status-report §3。"
 }
 
 // What to do with an armed checkpoint: none (nothing armed) / drop (wrong scope or state) /

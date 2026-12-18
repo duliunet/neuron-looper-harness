@@ -27,7 +27,7 @@ First milestone invocation per session (`spec-control.md` Stage 0d): concepts th
 
 ## 5. Change discipline
 
-A semantic row change lands in one pass (table · every spec still stating the old wording, rewritten or bannered · locked-rules file · README) by whoever lands it; show the impact list first (`python3 neuron-looper-core/scripts/term-gate.py <prefix.genome.md> --impact Txx`); descendants become `待复核`; retired IDs stay as tombstones. Independent review belongs to code, not terms. `term-pointers-detail.md` §5.
+A semantic row change lands in one pass (table · every active / in-flight spec still stating the old wording, rewritten or bannered · locked-rules file · README; closed or archived specs are not rewritten — they are checked on reopen by the Gate 1 old-spec drift repair) by whoever lands it; show the impact list first (`python3 neuron-looper-core/scripts/term-gate.py <prefix.genome.md> --impact Txx`); descendants become `待复核`; retired IDs stay as tombstones. Independent review belongs to code, not terms. `term-pointers-detail.md` §5.
 
 ## 6. Tracing
 

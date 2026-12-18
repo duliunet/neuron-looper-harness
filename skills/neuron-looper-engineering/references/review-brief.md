@@ -17,7 +17,7 @@ Suspected bug directions: <from the assume-bugs round: where bugs likely hide an
                it never narrows or drops a named dimension; omitted in a fresh-session final review brief>
 Run tests:     <project test command(s) from repo-map>; if you cannot run them, say why.
 Named dimensions (all required): semantic correctness · concurrency/races · boundaries and safety ·
-               **performance** · **elegance** · comments/wording · test coverage.
+               **performance** · **elegance** · comments/wording · test coverage · **genome fidelity**.
 Before reviewing, Read `neuron-looper-engineering/references/code-review-fallback.md`
                § Backend: elegance and § Backend: performance (other stacks: the matching
                elegance/performance sections) and `references/anti-patterns.md`; naming the file is not reading it.
@@ -40,6 +40,7 @@ Term pointers: when the spec has a Terms & Definitions section or the diff touch
                units, decision method) and has a passing check test; a redefinition, a second name for a row, a
                row-code mismatch, a missing `see Txx`, a missing / failing check test or a false `n/a: no code use`
                is 必改 (each is a gate FAIL, never deferrable as debt). Tracing: a new function, plan row or diagram box that traces to no term row is an orphan (应修); a `see Txx` pointing at a retired or missing row is 必改; the commit message may end with a `Terms:` trailer for tooling. Findings written for the user use the term's plain name only, never a bare ID.
+Genome fidelity: does the change follow the matched genome rows' definition, decision method, thresholds and parent-chain invariant (the Gate 1 `genome_seed`)? An approach that departs from the genome, or re-derives a core rule without it, is 必改 (P0).
 Reuse check:   check the author's 复用表 / 新造表 against the diff — every new non-test symbol has a row;
                for each new-code row, search the places it names (and the framework base) yourself and
                say whether an existing capability already covers it. A missing row, an unchecked row, or
@@ -48,7 +49,7 @@ Reuse check:   check the author's 复用表 / 新造表 against the diff — eve
 Return, in this order:
 1. Verdict line: 必改 n / 应修 n / 建议 n
 2. Each finding: [必改|应修|建议] path:line — problem — suggested fix
-   Then one line per dimension (concurrency · boundaries/safety · performance · elegance · wording · tests · term pointers when the spec has terms): findings or "checked, none"
+   Then one line per dimension (concurrency · boundaries/safety · performance · elegance · wording · tests · term pointers when the spec has terms · genome fidelity): findings or "checked, none"
 3. Tests: each command run, with its result (pass/fail counts or the failing lines),
    or the reason it could not run
 4. Reviewed head: <head_sha> (the exact state you read)
@@ -59,7 +60,7 @@ Return, in this order:
 A brief that does not name **performance** and **elegance** by name (listing only correctness / races /
 regression / style / simpler-equivalent) is incomplete: do not spawn it; fix the brief first. A review
 already returned from such a brief is re-dispatched with the missing dimensions named. A brief without the
-`Context:` architecture diagram and genome table (tweak: the one-line form) is incomplete too.
+`Context:` architecture diagram and genome table (tweak: the one-line form) is incomplete too. A brief that does not name genome fidelity is incomplete the same way.
 
 The brief sent is this template, filled — pasted, or the file path plus the filled fields; a free-form brief is
 incomplete. The main thread never narrows it: no speed or brevity instruction ("be quick", "crisp and fast",

@@ -35,6 +35,7 @@ trip the validator.
 | `pending` | object[] | each `{question, options[2..3], status}` |
 | `pending[].status` | enum | `open` / `answered`; an `open` row is a warning |
 | `grounding` | string | the `Skill(neuron-looper-bg-memory)` call coordinate (`ses_…@HH:MM` / commit), or `n/a: <reason>` (fast lane, cheap question) |
+| `genome_seed` | object | `{matched, lineage, impact, relation, drift?}` — the four Genome seed lines of `ground-and-rule.md` § Gate 1 (`drift` when an older spec is cited or reopened). Required by rule on every lane; checked by reading and review, no script |
 
 **Re-entry when a session turns to construction.** A session that began as discussion,
 diagnosis or read-only inspection and then turns to code ("implement plan X") must
@@ -103,7 +104,7 @@ Cross-field rules:
   may use `smoke.status=n/a` plus a reason.
 - `status=✓` without `coordinate` is a blocking error — a bare `✓` counts as `✗`. A coordinate is a real tool call (`ses_…@HH:MM`) or commit; "已调入 / 已加载" prose is none. Same for slice-record `harness✓` / `engineering✓`.
 - `status=n/a` requires `reason`; testify `n/a` only for a docs / config / tweak slice, never an `integration` one.
-- A backend-only / library / framework slice (`integration` false) passes `--strict` with `diagram` + `evidence_reason` + test results; it is never asked for a screenshot or `screenshot_gap`. `integration=true` (front-end/back-end integrated UI) → `evidence_kind=real` + an existing `screenshot`, or a complete `screenshot_gap`; a diagram alone is `✗`. Any other green slice → `real` or `diagram`, with its reason.
+- A backend-only / library / framework slice (`integration` false) passes `--strict` with `diagram` + `evidence_reason` + test results; it is never asked for a screenshot or `screenshot_gap` (its slice record still writes `screenshot N/A <reason>`), unless its card or record names a frontend path — then `integration` must be true and a screenshot or gap is required. `integration=true` (front-end/back-end integrated UI) → `evidence_kind=real` + an existing `screenshot`, or a complete `screenshot_gap`; a diagram alone is `✗`. Any other green slice → `real` or `diagram`, with its reason.
 - `scripts/receipt-check.py <spec> [--slice <id>] --phase` (read-only, stdlib) checks all of the above, the `阶段` chain (each phase's cards; `gate2-record` before gates, `gate3 pass` before ship), `Genome alignment`, prose `role✓` coordinates (testify · smoke · harness · engineering · pm · brainstorm · crew · testcase · debug · grounding), `workspace✓` counts and `align✓` verdicts. Strict turns on at `阶段` gates / ship / close or `状态` 已收口 (or `--strict`); default mode only warns on older specs. Non-zero blocks slice exit and close. Missing / unknown `阶段` → WARN: set `brainstorm`, restart in the discussion lane. Manual fallback: walk the same fields by hand.
 - **Legacy exemption**: a spec with no `receipt-schema: v81` state-head row whose file name carries a date before 2026-12-08 gets warnings only (`[legacy]`), even in auto-strict phases; new specs carry the row; `--no-legacy` overrides.
 - An `integration` slice needs `pm✓@<coordinate>` (or `pm n/a: <reason>`); a `paradigm` slice needs `brainstorm✓@<coordinate>`.
@@ -181,6 +182,10 @@ A slice record (the slice-exit checklist of `references/status-report.md` §3) o
 
 The heading exists because the record exists; never add a bare heading without the record.
 
+Screenshot viewing: with image input available, the screenshot is loaded into the session and viewed before `screenshot✓` is claimed; without vision, the path is enough and is marked `(no-vision)` (`references/status-report.md` §3).
+
+Every such record — a `gate2-record` or a prose record, whatever its heading calls it — carries the checklist `screenshot` line (`screenshot ✓ <path>` · `screenshot_gap: …` · `screenshot N/A <reason>`, or `evidence_kind: diagram` + `evidence_reason`). `receipt-check.py` reads it: a record naming a frontend path (default globs; extend with `--frontend-glob` or a state-head `frontend-globs` row) or opening a `前端 / Frontend / UI` bullet cannot close on N/A or a diagram.
+
 ## Self-check (read-and-follow; no script)
 
 Before the first tool call of the next stage, re-read the spec's blocks and tick each line; any unticked line → fix the block first, never advance with a known-bad card.
@@ -198,5 +203,6 @@ For every block checked:
 - [ ] every required field is present with the type and enum above, and every cross-field / cross-block rule holds;
 - [ ] no placeholder value (`<...>`, `TODO`, `TBD`, `待填`, `-`); semantic strings (`proof`, `undo`, `recipe`, `evidence`, `coordinate`) are ≥ 3 chars;
 - [ ] every `status: ✓` carries a `coordinate` (a bare `✓` is `✗`), every `n/a` a `reason`.
+- [ ] `gate1` carries `genome_seed` with `matched`, `lineage`, `impact` and `relation` filled (rule-checked, not script-checked).
 
 A tag is required only at the stage that needs it: an older spec without blocks is not retroactively blocked. Failure labels: `references/error-classes.md`. Close self-check: `references/gate-contracts-detail.md` § Close self-check.

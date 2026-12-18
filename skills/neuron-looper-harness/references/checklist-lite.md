@@ -6,6 +6,7 @@
 2. Any repository edit goes through `neuron-looper-engineering`; never edit in the main thread.
 3. Small edit (one file, no new mechanism or contract, outside the framework base) → `references/work-kinds.md` §2b, `change_tier: tweak`. Anything bigger → normal stages.
 4. Before the first edit the spec holds `goal-card`, `gate1`, `gate2`; the user's "ok" is not a card.
+4a. `gate1` carries `genome_seed`: matched genome row (name search incl. former names) · its invariant · spec-vs-genome conflict? Missing → no edit.
 5. Framework base: no new exported or cross-file function / method and no signature change without the user's approval → list it `status: open` and ask. A same-file private helper → a new-code table row (signature, call sites, why no reuse), reviewed at delivery. Never hide a helper in a nested closure.
 6. Smallest edit that lands the slice; reuse before inventing. The exit report carries the reuse table and the new-code table.
 7. Tests: only the changed packages, race detector on where the stack has one.

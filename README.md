@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.1-informational.svg" alt="Version v1.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.2-informational.svg" alt="Version v1.2"></a>
   <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome">
 </p>
 
@@ -31,7 +31,17 @@ This repository ships **12 generic skills**. They are not tied to any one produc
 
 neuron-looper-harness is prompt-driven: the skills and checklists are the framework. It ships a few optional helper scripts (Python 3 stdlib): the term-table checker `term-gate.py` (which also prints the genome-alignment verdict), the receipt checker `receipt-check.py`, the advisory spec lock `spec-lock.py` for multi-session work, and the read-only worktree / scratch inventory `workspace-hygiene.py`. There is also an optional OpenCode plugin, `opencode-context` 2.3.0.
 
-The public release is **v1.1**. The internal skeleton stamp is the `(vNN)` in the `neuron-looper-core` title, `(v80)` in this release. New specs also carry a state-head row `receipt-schema: v81`. An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
+The public release is **v1.2**. The internal skeleton stamp is the `(vNN)` in the `neuron-looper-core` title, `(v80)` in this release. New specs also carry a state-head row `receipt-schema: v81`. The harness rule revisions since v1.1 are v83–v83d.
+
+**Since v1.1** (public v1.2):
+
+- **Genome-first reasoning** — Gate 1 records a four-line `genome_seed` (matched rows · lineage · impact · spec-vs-genome relation) on every lane, fast lanes and bugfixes included; the Gate 2 handoff opens with those rows copied verbatim ("Genome Slice"); engineering declares `long-term:` / `short-term:` alignment before each slice spec and code edit; code review adds a **genome fidelity** dimension (a departure from the genome is blocking). A discussion requirement that contradicts a genome row pauses and asks you: update the row, or adjust the requirement.
+- **Old-spec drift** — a cited or reopened older spec is checked against the current genome before its wording is reused; closed or archived specs are not rewritten when a row changes.
+- **Screenshot exit gate** — a slice that changes a visible surface lists a real-device screenshot path (or a `screenshot_gap` you accept) in its own exit report, per slice, batches included; when the model can read images it loads the screenshot into the session and views it before ticking `screenshot✓`. `receipt-check.py` scans every slice record, not only `gate2-record` blocks.
+- **Auto mode estimate** — 【自动档】 / [auto] prints one 【剩余估算】 / [remaining estimate] block (slices left · ids and names · rough effort or time) before each next slice it takes without asking.
+- **Design + alignment on every report** — every progress report and confirmation ask carries 2–4 short lines: what is being built and how, and whether it still serves the agreed goal. Never a bare "next step?" / "start?".
+
+An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
 
 ## Contents
 
@@ -104,7 +114,7 @@ Once a term is accepted, it is frozen and everything else points at it:
 
 - A spec copies the rows it uses **verbatim** into `Terms & definitions` (`术语与口径`); its body cites them by name or ID, with a `Basis:` (`依据：`) line per section and a `Basis terms` (`依据术语`) plan column.
 - The user only sees plain names with a short explanation, never a bare ID and never a name followed by an ID in parentheses; IDs stay in the genome, specs, `see Txx` code comments and the `Terms: T03,T05` commit trailer.
-- A wording change is cleaned up in **one pass** by whoever lands it: the genome, every spec still using the old wording, the locked-rules file when named, and the README. Descendants become `reconfirm` (`待复核`) until the user confirms; `supersede✓` at slice exit means zero leftovers.
+- A wording change is cleaned up in **one pass** by whoever lands it: the genome, every active / in-flight spec still using the old wording (closed or archived specs keep their historical wording and are checked when reopened), the locked-rules file when named, and the README. Descendants become `reconfirm` (`待复核`) until the user confirms; `supersede✓` at slice exit means zero leftovers.
 
 `term-gate.py` runs at the discussion panel, the start of construction and review gates. Redefining a term instead of citing it fails; a recorded PASS is re-checked at later gates. Headless timer ticks never scan or ask.
 
@@ -125,7 +135,7 @@ The genome constrains wording throughout. The loop itself, once a project instan
 4. **Test** — tests first; milestone Gate 2 forces `neuron-looper-testify`: after `engineering` returns green, the next call is `Skill(neuron-looper-testify)`, which sizes verification to risk and hands off to the project's smoke skill. Gate 2 closes only on that real call plus a clean read-only receipt check, `skills/neuron-looper-harness/scripts/receipt-check.py <spec> --phase`.
 5. **Implement** — surgical edits, reuse first, always through `neuron-looper-engineering`.
 6. **Independent review** — the agent first assumes bugs, lists where they likely hide and asks you (review those, skip review, or type your own); a separate session then reviews the diff, and the main thread asks you before acting on findings.
-7. **Commit / SHIP** — green tests, the slice-exit checklist, a `Terms:` trailer when the change cites genome rows; push is a later, explicit step.
+7. **Commit / SHIP** — green tests, the slice-exit checklist (with its own `screenshot` line for a visible-surface slice), a `Terms:` trailer when the change cites genome rows; push is a later, explicit step.
 8. **Distill** — lessons restated as rules go back to the generic skills; incident-specific case law stays in the instance.
 
 **Phase line (v79).** The spec state head has two fields: `状态` (lifecycle) and `阶段` (phase, v79). Exactly one phase is current: `brainstorm` → `spec` → `engineering` → `testify` → `gates` → `ship` → `close`. It routes to the next artifact; it is not proof that a phase ran. A failed review, a red testify / smoke or a red Gate 3 sends it back to `engineering`. A missing or unknown `阶段` means: set `阶段: brainstorm` and restart in the discussion lane. `receipt-check.py --phase` checks the chain and the cards each phase needs, including the lightweight `gate3` card (`verdict` · `gear` · `coordinate`): `阶段: ship` needs a `gate3` pass, except the docs / config / tweak shortcut. New specs carry `receipt-schema: v81`; a spec without that row whose file name is dated before 2026-12-08 is legacy and gets warnings only. The optional plugin 2.3.0 renders the phase line and, for a missing or unknown phase, the restart line.
@@ -167,13 +177,13 @@ People are asked to decide in four places: the start-work panel, the long-run ig
 |---|---|---|
 | **core** | Shared milestone core | Every thin `<prefix>-looper-milestone` loads it first: manage / discuss / build routing, spec control, the stage chain, four gates, ship, discipline, crew and ticket conventions. The entry file is short; details are in `references/*-detail.md`. |
 | **brainstorm** | Generic decision method | Discussion-lane Gate 0: should we change this, and what? Goals, veto, cost, output contract. A project `<prefix>-brainstorm` adds only `references/project-lens.md`. |
-| **harness** | Orchestrator | Goal card → ground by kind → decide whether to open a court → route (code goes to engineering; design / ops / research / docs stay on the main thread) → accept against the card → write `▶ 结论记录`. Entry runs the genome-alignment preflight (one `Genome alignment:` line copied into the state head). Gear modes, spec review, evidence split, git inventory, and the seven-round diagnosis cap are in its references. |
+| **harness** | Orchestrator | Goal card → genome seed → ground by kind → decide whether to open a court → route (code goes to engineering; design / ops / research / docs stay on the main thread) → accept against the card → write `▶ 结论记录`. Entry runs the genome-alignment preflight (one `Genome alignment:` line copied into the state head). Gear modes, spec review, evidence split, git inventory, and the seven-round diagnosis cap are in its references. Its reports and asks carry the Design + Alignment lines. |
 | **bg-memory** | Stage 1 grounding | Rebuild a module panorama (where it lives, data flow, progress) and flag drift against the architecture note. |
-| **engineering** | Engineering loop | Test → edit (surgical first; reuse a framework when one exists) → independent code review → SHIP. Every repository edit uses this loop, including a one-line fix. |
+| **engineering** | Engineering loop | Test → edit (surgical first; reuse a framework when one exists) → independent code review (including genome fidelity) → SHIP. Every repository edit uses this loop, including a one-line fix. |
 | **pm** | Discussion-lane lead-in | When the idea is still fuzzy: a real need, boundaries, 2–3 directions plus one aggressive direction, each with a prototype still. Writes a need card into the spec. No veto, no code. |
 | **initialize** | Skeleton generator | Generates or upgrades `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase`. From v71 the instances are thin (SKILL ≤ 60 lines); generic rules are not copied. Also documents the optional OpenCode plugin install (copy steps, no installer script). |
 | **gitlab** | Task-source adapter | Credentials → project → list issues → pick one → route to the owning milestone. Never writes product code. |
-| **testify** | Test economy | Forced first call of every slice's Gate 2: size verification to risk, write a test-plan card, name the evidence tier (`real` screenshot, or `diagram` + test results), then hand off to the project's smoke skill. Its receipt is checked by `receipt-check.py --phase`. |
+| **testify** | Test economy | Forced first call of every slice's Gate 2: size verification to risk, write a test-plan card, name the evidence tier (`real` real-device screenshot, viewed in-session when the model can read images, or `diagram` + test results), then hand off to the project's smoke skill. Its receipt is checked by `receipt-check.py --phase`. |
 | **debug** | Testify, extended | When diagnosis or verification must cross machines, processes, or desktop sessions. A `gate2` whose smoke recipe names a remote node (`remote_node`) fires it automatically (`debug✓@<coordinate>` or `debug n/a: <reason>`). Project recipes stay in the project. |
 | **crew** | Multi-agent dispatch | An execution style, not a gate. A batch of ≥ 3 independent issues fires it automatically (`goal-card.batch`; `crew✓@<coordinate>` or `crew n/a: <reason>`, checked by `receipt-check.py --phase`). Non-overlapping claims, then concurrent subagents. Adds no skipped gates. Modes: dispatch, crosscheck, debate. |
 | **manager** | Timers and dispatch | User-triggered only. Arms, lists, or stops session loops and local schedules. A tick triages and writes back; it does not write product code or run harness. |
@@ -280,6 +290,7 @@ The only project entry point is `<prefix>-looper-milestone`. It chooses the lane
 | You say | Lane | What happens |
 |---|---|---|
 | "Is this idea worth doing?" | Discuss | PM directions → six-question veto court → spec (goals / assumptions / falsifiers / startable items) → handoff panel |
+| "【自动档】" / "[auto]" | Build, self-driving | Minimal questions; before each next slice it takes without asking, one 【剩余估算】 / [remaining estimate] block (slices left · ids and names · rough effort or time · one alignment line) |
 | "Start work" (spec is in construction and startable) | Build | Slice spec → pull and pin a baseline → harness foundation → engineering (edit + independent review) → Gate 1 → Gate 2 testify / smoke → Gate 3 → SHIP |
 | "Wrap up / stop here / open a new session" | Any | Corpus + rewritten status head + git inventory + a one-screen handoff card; the spec stays in progress |
 | "Close it out" | Milestone close | Wording scan to 0 → write `▶ 结论记录` → mark closed |
@@ -320,7 +331,7 @@ Runtime output still follows `AGENTS.md` when that file sets a language, unless 
 
 **Is this tied to one product?** No. This repository is a generic family. Project routing and project facts live in the thin instance `initialize` generates inside your repo.
 
-**How is the version stamped?** The public release tag is v1.1. The internal skeleton stamp is the `(vNN)` in the `neuron-looper-core` title (v80 in this release); new specs carry `receipt-schema: v81`. An instance records the minimum it needs as `core_min`. If the core is missing or older than that, the instance stops.
+**How is the version stamped?** The public release tag is v1.2. The internal skeleton stamp is the `(vNN)` in the `neuron-looper-core` title (v80 in this release); new specs carry `receipt-schema: v81`. An instance records the minimum it needs as `core_min`. If the core is missing or older than that, the instance stops.
 
 **Are `/goal` and `/automation` part of this family?** No. They are OpenCode built-ins; the optional `opencode-context` plugin does not register them. Skills are invoked in natural language, or by naming the skill with `@…`.
 

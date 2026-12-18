@@ -35,6 +35,7 @@ per slice, newest last). Nothing else is written for documentation purposes at s
 - lesson → <target tier>: <one line: what to do differently next time, and why>
 - arch: <one line: what moved — symbol / data path / ownership — or "none">
 - readme: yes (<which section>) | no
+- genome: <new concept candidate | minor code↔genome drift | stale old spec noticed | none>
 ```
 
 - **Lessons**: at most 3 per slice, one line each, already tagged with the tier that will
@@ -44,6 +45,7 @@ per slice, newest last). Nothing else is written for documentation purposes at s
 - **arch**: a single line. No diagram, no note edit.
 - **readme**: `yes` only when something a newcomer reads changed — public usage, a capability,
   the architecture picture, a flag. Internal refactors and bug fixes are `no`.
+- **genome**: one line, capture only — a concept the genome lacks, a small code-vs-genome drift, or a stale old spec seen in passing. Nothing is written to the genome or to old specs here.
 - The spec's own control state (status header, decisions, change ledger, gate evidence, veto
   records with coordinates, cost-of-inaction rows) is **not** documentation in this sense — it
   is written every slice exactly as before.
@@ -186,6 +188,13 @@ Delta grounding still produces the grounding record the pipeline expects; it rec
    run, it consumes the architecture diff from step 5 and does not re-scan.
 7. **Close the block**: after a consolidation, collapse the consolidated sub-lists to one line
    each (`<slice id> · consolidated @<commit>`) and rewrite the header.
+8. **Genome memory**: collect the `genome:` lines. New-concept candidates go to the user for admission
+   (`neuron-looper-core/references/term-pointers.md` §3; the model never writes the genome itself).
+   List for the user, without changing them: stale `待问` candidates in the genome's candidates section, and
+   zombie specs still in `docs/<prefix>/` that are `已收口` with no open `⏳`. Only after the user confirms,
+   move a listed spec to `docs/<prefix>/archive/` and prepend one watermark line
+   `> Historical snapshot — not current truth; re-check against the genome and current code before reuse.`
+   Never move or archive automatically; archived files stay read-only.
 
 ## 6. What this does not change
 

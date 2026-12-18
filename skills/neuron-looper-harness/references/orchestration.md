@@ -58,7 +58,7 @@ Named in the user turn or the working spec's standing-decisions. Full contract: 
 
 | Gear | Behaviour |
 |---|---|
-| **【自动档】** | Minimal chat questions; skip the brainstorm refinement when a workable plan exists; auto-accept recommended Gate 1 / diagram / next-item / 改动汇报 approvals (still write every gate artifact); run slices in spec order; one closing status-flow report. |
+| **【自动档】** | Before each auto-continued next slice: print one 【剩余估算】 / [remaining estimate] block (remaining count · ids and names · rough effort / time, plus one Alignment line per `status-report.md` §2b), then continue. Minimal chat questions; skip the brainstorm refinement when a workable plan exists; auto-accept recommended Gate 1 / diagram / next-item / 改动汇报 approvals (still write every gate artifact); run slices in spec order; one closing status-flow report. |
 | **【手动档】** or unset | Default: brainstorm refinement when needed; discussion-protocol panels; per-slice summary + recommend/ask. |
 
 Still ask under 自动档 for: empty goal with no demand text · Contradiction Interrupt · diagnosis cap · irreversible/live-interrupt with no standing decision · demand too thin to invent a plan.

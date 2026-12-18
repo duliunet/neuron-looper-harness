@@ -43,6 +43,8 @@ It is the discussion-lane Gate 0 of `<prefix>-looper-milestone`: six questions +
 
 External facts: research per web-research; label `[EXT]` + source/version/date into the spec's `## 外部资料` table; they never override code facts — conflicts go to Contradiction Interrupt.
 
+**Requirement vs genome (discussion lane).** When a user or requirement description in discussion contradicts an existing row of `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — its definition, decision method, threshold or parent invariant — pause and proactively ask the user, in plain words by term name, to choose: ① update the genome row (`neuron-looper-core/references/term-pointers.md` §5 change discipline), or ② adjust the requirement wording / scope to stay aligned with the genome. Never resolve the conflict silently and never proceed before the user decides.
+
 ## 2. Six questions (domain examples in the instance lens)
 
 | # | Question |

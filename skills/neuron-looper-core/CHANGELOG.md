@@ -2,6 +2,10 @@
 
 > Never read at runtime.
 
+- 2026-12-18 Stage chain paragraph: every progress report and confirmation ask carries the Design + Alignment lines of harness `status-report.md` §2b (harness v83d); never a bare "next step?" / "start?".
+- 2026-12-15 fatal ③: the slice-exit checklist now names `screenshot`, and a compaction summary / handoff card must keep the checklist and the evidence-tier requirement; the first harness call after a compaction re-reads `status-report.md` §3 (companion of harness v83).
+- 2026-12-11 `term-pointers.md` §5 and `term-pointers-detail.md` §5: a semantic row change syncs only active / in-flight specs; closed or archived specs are not rewritten or bannered and are checked on reopen by the harness Gate 1 old-spec drift repair.
+
 - 2026-12-08 Gate 2 needs a real testify call and `receipt-check.py --phase`; missing / unknown `阶段` → `brainstorm` and restart; `ship` needs a `gate3` pass or the docs / config / tweak shortcut; a batch of ≥ 3 independent issues makes `neuron-looper-crew` mandatory.
 - 2026-12-08 State head gains the `阶段` phase field (legacy `阶段规则` accepted); term-gate.py adds the genome-alignment summary (`--summary`) and configurable skill roots.
 - v78 (2026-12-02) spec review, diagnose-before-build, live-mechanism change sheet (`core_min` stays 71): `references/discussion.md` Stage 1b DIAGNOSE (offline evidence, falsification first, baseline bit-identical) and three build-gate items (`spec-review:` at a terminal value or `n/a`; a `diagnose:` line, `n/a — wording/config only`; live-mechanism change sheet when it applies); `discussion-detail.md` § Diagnose before build; `disciplines.md` § Live-mechanism change sheet.

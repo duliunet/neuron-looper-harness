@@ -2,6 +2,12 @@
 
 > Never read at runtime.
 
+- 2026-12-18 v83d Design + goal alignment on reports and asks: `references/status-report.md` §2b; pointers in `SKILL.md`, `gear-mode.md` 5b, `orchestration.md` and `discussion-protocol.md` §6.
+- 2026-12-15 v83c Screenshot viewing + body evidence: in-session viewing before `screenshot✓`, `(no-vision)` otherwise; `receipt-check.py` accepts an existing screenshot directory or image path in the record body.
+- 2026-12-15 v83b Auto-mode remaining estimate 【剩余估算】 (`SKILL.md`, `gear-mode.md` 5b, `orchestration.md`, `status-report.md` §3); sibling evidence headings count for batch records in `receipt-check.py`.
+- 2026-12-15 v83 Screenshot exit gate: fatal rule ⑧, mandatory `screenshot` checklist line, `receipt-check.py` scans every slice-record heading; compaction-recovery text keeps the checklist.
+- 2026-12-11 Genome-first reasoning + old-spec drift lifecycle: Gate 1 `genome_seed`, Gate 2 Genome Slice, `doc-cadence.md` genome capture and consolidation, requirement-vs-genome pause in discussion.
+
 - 2026-12-08 Gate 2 hard trigger and receipt check: Stage table names its phase values; `references/gate2-handoff.md` § Testify second leg; `gate2-record` gains `evidence_kind` / `evidence_reason` / `diagram` / `screenshot_gap` / `receipt.testify.plan_card` / `receipt.review` / `distill`; new `gate3` card; `goal-card.batch`, `gate2.remote_node`, `gate1.grounding`; new `scripts/receipt-check.py` (+ test); slice exit adds `distill✓` / `phase✓`; plugin 2.3.0.
 - 2026-12-08 New `references/worktree-lifecycle.md` and `scripts/workspace-hygiene.py` (report-only, never deletes); opencode-context 2.1.0 injects the phase line and genome alignment (`alignment.js`); owner resolution prefers `NEURON_LOOPER_SESSION`; push-scope rule in common mistakes.
 - 2026-12-04 `references/discussion-protocol.md` §2c: the option-card template is a layout example, filled in the user's language; the option-label length limit no longer counts 汉字.

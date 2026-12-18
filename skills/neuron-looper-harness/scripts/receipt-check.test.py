@@ -37,6 +37,7 @@ class Base(unittest.TestCase):
         self.dir = self.tmp.name
         for name in ("plan.md", "shot.png", "flow.md"):
             open(os.path.join(self.dir, name), "w").close()
+        os.makedirs(os.path.join(self.dir, "runs", "screenshots-s7"))
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -342,6 +343,139 @@ class LegacyAndTriggerTest(Base):
         self.assertNotIn("neuron-looper-debug", self.run_check(ok, "--phase")[1])
         self.assertNotIn("neuron-looper-debug", self.run_check(full("engineering", g2=dict(GATE2, smoke_recipe="go test ./...")), "--phase")[1])
         self.assertEqual(self.run_check(full("gates", g2=g2) , "--phase")[0], 1)
+
+
+class SliceRecordShotTest(Base):
+    """A prose slice record (any heading with a slice id + a record word) is a close record: it needs its screenshot line."""
+
+    def rec(self, body, title="## S7 list page · 记录"):
+        return "# spec\n\n" + fence("gate2-record", record(slice_id="S99-base")) + "\n" + title + "\n\n" + body + "\n"
+
+    def test_s01_frontend_record_without_screenshot_is_error(self):
+        code, out = self.run_check(self.rec("- changed `web/src/List.tsx`; build and unit tests green"), "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("touches the frontend", out)
+
+    def test_s02_frontend_bullet_label_counts_without_a_path(self):
+        code, out = self.run_check(self.rec("- 前端: list page filters\n- tests green"), "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("touches the frontend", out)
+
+    def test_s03_screenshot_line_passes_and_missing_file_is_a_gap(self):
+        ok = self.rec("- changed `web/List.tsx`\n- screenshot ✓ shot.png")
+        self.assertEqual(self.run_check(ok, "--strict")[0], 0)
+        bad = self.rec("- changed `web/List.tsx`\n- screenshot ✓ nope.png")
+        code, out = self.run_check(bad, "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("not found", out)
+        self.assertEqual(self.run_check(bad)[0], 0)  # default mode: a WARN, not an error
+
+    def test_s04_image_path_in_the_record_counts(self):
+        self.assertEqual(self.run_check(self.rec("- 前端 page\n![list](shot.png)"), "--strict")[0], 0)
+
+    def test_s05_na_with_reason_passes_only_without_a_frontend_touch(self):
+        self.assertEqual(self.run_check(self.rec("- backend only\n- screenshot N/A no visible surface changed"), "--strict")[0], 0)
+        code, out = self.run_check(self.rec("- changed `web/List.tsx`\n- screenshot N/A skipped"), "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertEqual(self.run_check(self.rec("- backend only\n- screenshot N/A <reason>"), "--strict")[0], 1)
+
+    def test_s06_record_with_no_screenshot_line_at_all_is_a_gap(self):
+        body = self.rec("- backend only; tests green")
+        code, out = self.run_check(body, "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("screenshot", out)
+        self.assertEqual(self.run_check(body)[0], 0)
+
+    def test_s07_gap_line_is_a_warning_the_user_accepts(self):
+        code, out = self.run_check(self.rec("- changed `web/List.tsx`\n- screenshot_gap: list page · no display on the node · run on the dev laptop"), "--strict")
+        self.assertEqual(code, 0, out)
+        self.assertIn("gap accepted only by the user", out)
+
+    def test_s08_diagram_tier_with_a_reason_passes_for_backend(self):
+        body = self.rec("- backend only\n- evidence_kind: diagram\n- evidence_reason: no visible surface")
+        self.assertEqual(self.run_check(body, "--strict")[0], 0)
+
+    def test_s09_range_heading_expands_and_a_gate2_record_covers_its_slice(self):
+        body = "## S3 smoke · 记录\n\n" + fence("gate2-record", record(slice_id="S3-smoke")) + "\n" + self.rec("- 前端 x", "## S4–S5 batch · 记录")
+        code, out = self.run_check(body, "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("S4–S5", out)
+        self.assertNotIn("S3 smoke", out)
+
+    def test_s10_heading_without_a_record_word_or_slice_id_is_ignored(self):
+        for title in ("## S7 design notes", "## 产品评审记录", "## S<n> template · 记录"):
+            self.assertEqual(self.run_check(self.rec("- 前端 x", title), "--strict")[0], 0, title)
+
+    def test_s11_custom_frontend_glob_and_state_head_row(self):
+        body = self.rec("- changed `pages/home.mdx`; green")
+        self.assertEqual(self.run_check(body, "--strict")[0], 1)  # no screenshot / N/A line at all
+        na = self.rec("- changed `pages/home.mdx`\n- screenshot N/A docs page")
+        self.assertEqual(self.run_check(na, "--strict")[0], 0)
+        self.assertEqual(self.run_check(na, "--strict", "--frontend-glob", "pages/*")[0], 1)
+        head = "## ▶ 状态头\n\n| 项 | 值 |\n|---|---|\n| frontend-globs | pages/* |\n\n"
+        self.assertEqual(self.run_check(head + na, "--strict")[0], 1)
+
+    def test_s12_legacy_spec_only_warns(self):
+        code, out = self.run_check(self.rec("- 前端 x"), "--strict", name="spec-2026-12-01-old.md")
+        self.assertEqual(code, 0, out)
+        self.assertIn("[legacy]", out)
+
+
+class IntegrationFalseFrontendTest(Base):
+    def run_card(self, integ, **rec_over):
+        card = {"slice_id": "S1", "change_tier": "slice", "integration": integ, "slice": {"module": "web/src/List.tsx list page"},
+                "smoke_recipe": "npm run build"}
+        return self.run_check(fence("gate2", card) + fence("gate2-record", record(**rec_over)), "--strict")
+
+    def test_f01_integration_false_with_a_frontend_path_and_no_shot_is_error(self):
+        code, out = self.run_card(False)
+        self.assertEqual(code, 1, out)
+        self.assertIn("marked integration false", out)
+
+    def test_f02_screenshot_or_gap_clears_it(self):
+        self.assertEqual(self.run_card(False, screenshot="shot.png")[0], 0)
+        gap = {"item": "list page", "reason": "no display", "fallback": "dom dump"}
+        self.assertEqual(self.run_card(False, screenshot_gap=gap)[0], 0)
+
+    def test_f03_integration_true_keeps_its_own_rule(self):
+        self.assertEqual(self.run_card(True, evidence_kind="real", evidence_reason="r", screenshot="shot.png")[0], 0)
+        self.assertEqual(self.run_card(True)[0], 1)
+
+    def test_f04_backend_only_record_is_untouched(self):
+        card = {"slice_id": "S1", "change_tier": "slice", "integration": False, "slice": {"module": "internal/store"}}
+        self.assertEqual(self.run_check(fence("gate2", card) + fence("gate2-record", record()), "--strict")[0], 0)
+
+
+class SiblingEvidenceTest(Base):
+    def spec(self, sib_title="## S7-S9 real-device screenshot evidence", sib_body="- evidence dir: runs/screenshots-s7/\n",
+             rec="## S7-S9 batch record\n\n- backend only; tests green\n"):
+        return "# spec\n\n" + fence("gate2-record", record(slice_id="S99-base")) + "\n" + sib_title + "\n\n" + sib_body + "\n" + rec
+
+    def test_e01_sibling_evidence_heading_with_a_screenshot_dir_counts(self):
+        code, out = self.run_check(self.spec(), "--strict")
+        self.assertEqual(code, 0, out)
+
+    def test_e02_sibling_without_any_screenshot_path_does_not_count(self):
+        code, out = self.run_check(self.spec(sib_body="- verified by hand, nothing saved\n"), "--strict")
+        self.assertEqual(code, 1, out)
+
+    def test_e03_sibling_of_another_slice_does_not_count(self):
+        code, out = self.run_check(self.spec(sib_title="## S3 screenshot evidence"), "--strict")
+        self.assertEqual(code, 1, out)
+
+
+class BodyDirEvidenceTest(Base):
+    def rec(self, body):
+        return "# spec\n\n" + fence("gate2-record", record(slice_id="S99-base")) + "\n## S5 list page record\n\n" + body + "\n"
+
+    def test_d01_existing_screenshot_dir_in_the_record_body_counts(self):
+        code, out = self.run_check(self.rec("- frontend list page\n- evidence: runs/screenshots-s7/ (2 shots + transcript)"), "--strict")
+        self.assertEqual(code, 0, out)
+
+    def test_d02_missing_screenshot_dir_in_the_record_body_is_an_error(self):
+        code, out = self.run_check(self.rec("- frontend list page\n- evidence: runs/screenshots-nope/"), "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertIn("not found", out)
 
 
 if __name__ == "__main__":

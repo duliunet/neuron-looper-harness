@@ -55,7 +55,9 @@ cover goals and scheduling; this bundle does not register those tools.
   body. It previews this bundle, not the running server or its deployed version.
 - **Compaction recovery**: recognizes summary and native checkpoints and successful
   `session.compaction.ended` events, deduplicates the signals for the same compaction, and
-  appends one one-shot reminder. It consumes the newest checkpoint, so a second compaction is not
+  appends one one-shot reminder. Since 2.3.0 the reminder also says that the slice-exit checklist (including the
+  screenshot line) and the evidence-tier requirement must survive compaction, and that
+  `status-report.md` §3 is re-read before the next slice exit. It consumes the newest checkpoint, so a second compaction is not
   blocked by the first. State is in memory; restarts, missed/redelivered events, repeated
   compactions and real provider event shapes still need field verification.
 - **Checkpoint scope (v53)**: `[checkpoint N]` fires only after the session explicitly invoked a

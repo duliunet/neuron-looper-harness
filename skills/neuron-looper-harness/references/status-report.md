@@ -45,6 +45,20 @@ Worked example (all five blocks): `references/status-report-detail.md` § Exampl
 - **Git block** is mandatory at the discussion-lane exit and the harness exit (`references/git-report.md`): scan root, depth, repository count; `no upstream` is not zero. A "where are we" / progress question (a milestone's reply tier R) never runs the sweep unless the user explicitly asks for git state; it answers from the milestone's `progress_file`.
 - **Language, words, length**: write in `user_language` from the first word, plain words, safety table ≤6 rows, progress ≤10 steps; generate from the spec on disk, never memory. Never use a term ID in any of the five blocks — write the plain name.
 
+## 2b. Design + goal alignment (every progress report and every confirmation ask)
+
+Every progress report and every confirmation / approval ask to the user (status flow, slice exit, change report, gate / next-item / start panel, sign-off card, blocker or review question, milestone report tier) carries, right after the state line (or before the question), 2–4 short lines in the user's language:
+
+```
+Design     what we are building and how (1–3 lines)
+Alignment  serves <goal / requirement> · aligned with the agreed goal | drift: <what changed> | open deviation: <undecided point>
+```
+
+- **Never a bare ask**: "proceed to the next step?" / "start?" / "continue?" alone is not allowed; the question follows the Design and Alignment lines.
+- Generated from the working spec on disk (goal-card, plan and goals, current approach / plan-confirm), never memory; conclusions only, no essay.
+- 【自动档】: the 【剩余估算】 block adds one Alignment line; the one-line progress tick may add Alignment when the approach changed.
+- Other skills point here; do not restate the rule.
+
 ## 3. Slice-exit checklist
 
 Once the non-unit tests (testify tier → smoke / integration) and the build + deploy are green, the next action is this close-out — no next slice, no "done". Fill it and copy it verbatim into the slice record and the construction report:
@@ -54,6 +68,8 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 - [ ] report✓    改动汇报 S<n> 已交并获批 @<commit>   (engineering ship.md; 提交前停下等审核)
 - [ ] testify✓@<ses_…@HH:MM>   `Skill(neuron-looper-testify)` 调用坐标 · 定档 <T?> · 计划卡 <位置> · 证据档 real 截图 <path> | diagram <path> + <理由> | gap <item·reason·fallback> · `receipt-check.py <spec> --phase` OK
 - [ ] smoke✓     <命令/用例> → <结果数字>
+- [ ] screenshot✓ <path> | screenshot N/A <reason>   (mandatory, its own line, never folded into testify; a slice that changed a user-visible surface lists a real-device screenshot path, or `screenshot_gap: <item · reason · fallback>` the user accepts; N/A only when no visible surface changed; a batch report repeats this line once per slice)
+- `screenshot` and vision: when the model accepts image input, load each real-device screenshot into the session (Read or attach the image file) so the model has actually viewed it before ticking `screenshot✓`, and post it in the session for the user; only when the model has no vision is recording the path or directory enough, written `screenshot✓ <path> (no-vision)`.
 - [ ] build/deploy✓ <产物/环境> @<commit>   (无部署可写 N/A + 原因)
 - [ ] review✓    <review 文件路径 | 评审子会话 ses_… | 人工评审人>   (独立 subagent/人, 不得自评; 核心后台算法: 首轮全新会话 fresh: yes + 次轮主线程 main-confirm 收口, 推送前, 不开第三轮)
 - [ ] plan✓      ▶ 开发计划 第 <行> 已勾 ☑ @<commit>
@@ -70,11 +86,12 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 ```
 
 - Each `✓` carries evidence taken **this turn**; a missing item gets `✗` plus the reason, and the only allowed status is "缺 X，正在补".
+- `screenshot` is its own checklist line because a combined testify line gets dropped in batch and post-compaction reports; `receipt-check.py` scans every slice record (whatever it is called) for it and errors when a frontend path or a `前端 / Frontend / UI` bullet has no screenshot path or gap.
 - `supersede` is closed by whoever landed the wording change; the other side only verifies it (a reviewer never edits specs to close it).
 - `review` is an independent subagent or a person — never a self-review; for a core back-end algorithm slice round 1 is a fresh session that took no earlier review round, and round 2 is the main thread confirming each finding (`main-confirm`) — no third reviewer round.
 - Goal-loop and manual advancing follow the same checklist. The checklist is the rule on every runtime; no plugin gate replaces it.
 - Self-check before posting: every line above is ticked with a coordinate or carries `✗` + reason; p = round(x/y·100) ±1; for code, the receipt's reviewed head equals the final head (`references/gate-contracts.md` § Review receipt).
-- **【自动档】** (`references/gear-mode.md`): still fill this checklist into the slice record every exit; do **not** open a per-slice chat panel — chat gets at most a one-line progress tick; the full ①–⑤ status flow is posted once at the closing report.
+- **【自动档】** (`references/gear-mode.md`): still fill this checklist into the slice record every exit; do **not** open a per-slice chat panel — chat gets at most a one-line progress tick, plus the 【剩余估算】 / [remaining estimate] block before each auto-continued next slice (`references/gear-mode.md` 5b); the full ①–⑤ status flow is posted once at the closing report.
 
 ## 4. Where it sits relative to other reports
 

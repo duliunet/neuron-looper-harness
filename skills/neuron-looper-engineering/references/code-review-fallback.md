@@ -76,6 +76,17 @@ zoom, not only at the desktop width used during development.
 - **Blocking** — A clipped string, horizontal page scroll, overlapping cards or an
   unreachable action on the narrow viewport is **blocking**, not a nit.
 
+## Genome fidelity
+
+- **Derived from the genome** — Does the change follow the matched genome rows'
+  definition, decision method and thresholds, rather than a rule re-derived from
+  the spec or local code alone?
+- **Parent-chain invariant** — Does it keep the invariant of the rows' parents up
+  to the root, and leave sibling / descendant rows intact?
+- **Spec vs genome** — If the spec (or an old spec) conflicts with a genome row,
+  was it stopped and raised, not silently followed?
+- **Blocking** — A departure from the genome is **blocking** (必改 / P0).
+
 ## Blocking vs nit
 
 - **Blocking** = correctness bug, broken test, or something that will bite the

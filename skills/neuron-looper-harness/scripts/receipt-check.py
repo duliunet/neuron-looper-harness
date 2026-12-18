@@ -2,6 +2,7 @@
 """receipt-check.py — read-only check of a spec's Gate 2 testify receipts (Python 3.8+ stdlib, any OS).
 
 Usage: python3 receipt-check.py <spec.md> [--slice <slice_id>] [--root <dir>] [--strict] [--phase] [--no-legacy]
+       [--frontend-glob <glob> ...]
 
 Reads the fenced `json gate2` / `json gate2-record` blocks (and prose `testify✓` receipts) and checks
 that a green Gate 2 really went through `Skill(neuron-looper-testify)`:
@@ -28,10 +29,18 @@ Legacy exemption: a spec with no `receipt-schema: v81` state-head row whose file
 2026-12-08 gets warnings only — even in auto-strict phases; new specs carry the row (`--no-legacy` ignores it).
 `goal-card.batch` ≥ 3 needs `crew✓@…` (or `crew n/a: <reason>`); a `gate2` whose `smoke_recipe` names a remote
 node (`remote_node` field, or ssh / remote host wording) needs `debug✓@…` (or `debug n/a: <reason>`).
+Slice records: every level-2 heading carrying a slice id (`S<n>`) and a record word (记录 / 汇报 / 收口 / record /
+report) is a slice close record whatever it is called; one already covered by a `gate2-record` is checked above, any other
+(a prose record) must carry `screenshot ✓ <path>` (or an image path that exists) · `screenshot_gap: <item · reason ·
+fallback>` (WARN, user accepts) · `screenshot N/A <reason>` / `evidence_kind: diagram` + `evidence_reason: <why>`.
+A record whose text names a frontend path (default globs, extend with `--frontend-glob` or a state-head
+`frontend-globs` row) or opens a `前端 / Frontend / UI` bullet may not use N/A or diagram: no screenshot or gap = ERROR.
+A `gate2-record` marked `integration: false` whose card / record names a frontend path needs the same screenshot or gap.
 Default mode reports gaps in older specs as WARN; `--strict` (slice exit / close) turns them into ERROR.
 Never writes. Exit: 0 no ERROR · 1 at least one ERROR · 2 usage / unreadable file.
 Manual fallback when Python is unavailable: read the same fields by hand (gate-contracts.md § gate2-record).
 """
+import fnmatch
 import json
 import os
 import re
@@ -53,6 +62,21 @@ CALL_ROLES = ("testify", "smoke", "harness", "engineering", "pm", "brainstorm", 
 ROLE_MARK = re.compile(r"(?<![\w-])(%s)✓" % "|".join(CALL_ROLES))
 SCHEMA_DATE = "2026-12-08"
 REMOTE = re.compile(r"\b(ssh|scp)\b|remote[ -](node|host|machine|desktop|terminal)|--node\b|\bnode[- ]?id\b", re.I)
+FRONT_GLOBS = ("*frontend*/*", "web/*", "*/web/*", "ui/*", "*/ui/*", "*.tsx", "*.jsx", "*.vue", "*.svelte", "*.css", "*.scss")
+PATH_TOKEN = re.compile(r"[\w.@~+-]+(?:/[\w.@~+-]+)+/?|[\w-]+\.(?:tsx|jsx|vue|svelte|css|scss|html)\b")
+FRONT_LABEL = re.compile(r"^[ \t]*[-*][ \t]*\**[ \t]*(?:前端|frontend|front-end|UI(?![A-Za-z]))", re.I | re.M)
+SLICE_HEAD = re.compile(r"^##[ \t]+([^\n]*)$", re.M)
+REC_WORD = re.compile(r"记录|汇报|收口|record|report", re.I)
+SLICE_ID = re.compile(r"(?<![A-Za-z0-9])S(\d+)([a-z]?)(?![A-Za-z0-9])")
+SLICE_RANGE = re.compile(r"S(\d+)[ \t]*[–—~～-][ \t]*S?(\d+)")
+SHOT_OK = re.compile(r"screenshots?[ \t]*(?:✓|✔|OK\b)[ \t]*[:：]?[ \t]*([^\s,，;；]+)", re.I)
+SHOT_NA = re.compile(r"screenshots?[ \t]*N/A[ \t]*[:：—–-]*[ \t]*([^\n]+)", re.I)
+SHOT_GAP = re.compile(r"screenshot[_ ]gap[ \t]*[:：]?[ \t]*([^\n]+)", re.I)
+SHOT_DIR = re.compile(r"[\w./@~+-]*(?:screenshots?|截图)[\w.-]*/")
+EVID_WORD = re.compile(r"截图|screenshot|真机|evidence|证据", re.I)
+IMG = re.compile(r"[\w./@~+-]+\.(?:png|jpe?g|webp|gif)\b", re.I)
+KIND_DIAG = re.compile(r"evidence_kind[ \t]*[:：=][ \t]*[\"']?diagram", re.I)
+KIND_WHY = re.compile(r"evidence_reason[ \t]*[:：=][ \t]*[\"']?([^\n\"']{3,})", re.I)
 RESTART = "set `阶段: brainstorm` and restart in the discussion lane"
 
 
@@ -63,6 +87,7 @@ class Report:
         self.legacy = False
         self.errors = []
         self.warns = []
+        self.globs = FRONT_GLOBS
 
     def error(self, msg):
         self.errors.append(msg)
@@ -134,6 +159,79 @@ def light_slice(goal, card):
     return (card or {}).get("change_tier") == "tweak" or kind in LIGHT_KINDS, kind in LIGHT_KINDS
 
 
+def frontend_hit(text, globs):
+    """First path-like token in text matching a frontend glob (a dir token matches as `dir/`), else None."""
+    for tok in PATH_TOKEN.findall(text):
+        t = tok.lstrip("./")
+        if t and any(fnmatch.fnmatch(t, g) or fnmatch.fnmatch(t.rstrip("/") + "/", g) for g in globs):
+            return tok
+    return None
+
+
+def slice_keys(heading):
+    """Slice ids (S3, S1b, a range S37–S42 expanded) named by a heading."""
+    keys = {"S%s%s" % (a, b) for a, b in SLICE_ID.findall(heading)}
+    for lo, hi in SLICE_RANGE.findall(heading):
+        if 0 <= int(hi) - int(lo) <= 100:
+            keys.update("S%d" % n for n in range(int(lo), int(hi) + 1))
+    return keys
+
+
+def filled(v):
+    v = (v or "").strip().strip("`.)）")
+    return len(v) >= 2 and not v.startswith("<")
+
+
+def check_slice_records(text, records, rep, find):
+    """Prose slice records (a heading like `## S<n> … 记录`): each needs its screenshot / N/A / gap line."""
+    covered = set()
+    for sid in records:
+        m = SLICE_ID.search(str(sid))
+        if m:
+            covered.add("S%s%s" % m.groups())
+    prose = ANY_FENCE.sub("", text)
+    heads = list(SLICE_HEAD.finditer(prose))
+    secs = []
+    for i, h in enumerate(heads):
+        secs.append((h.group(1), prose[h.end():(heads[i + 1].start() if i + 1 < len(heads) else len(prose))]))
+
+    def sibling_shots(keys):
+        """Screenshots of a sibling heading of the same slice / range: title has a screenshot / evidence word, body a path."""
+        out = []
+        for t, b in secs:
+            if REC_WORD.search(t) and not EVID_WORD.search(t):
+                continue
+            if EVID_WORD.search(t) and keys & slice_keys(t):
+                out += [p for p in IMG.findall(b)] + [d for d in SHOT_DIR.findall(b) if not IMG.search(d)]
+        return out
+
+    for title, body in secs:
+        keys = slice_keys(title)
+        if not keys or not REC_WORD.search(title) or keys <= covered:
+            continue
+        tag = "slice record `%s`" % title.strip()[:50]
+        shots = [m.group(1).strip("`") for m in SHOT_OK.finditer(body) if filled(m.group(1))]
+        shots += IMG.findall(body)
+        shots += [d.rstrip("/") for d in SHOT_DIR.findall(body) if not IMG.search(d)]
+        gap = [m.group(1) for m in SHOT_GAP.finditer(body) if filled(m.group(1))]
+        na = [m.group(1) for m in SHOT_NA.finditer(body) if filled(m.group(1))]
+        diagram = bool(KIND_DIAG.search(body)) and any(filled(m.group(1)) for m in KIND_WHY.finditer(body))
+        front = frontend_hit(body, rep.globs) or ("a 前端 / Frontend / UI bullet" if FRONT_LABEL.search(body) else None)
+        if not shots:
+            shots = [p.rstrip("/\\") for p in sibling_shots(keys)]
+        if shots:
+            miss = [p for p in shots if not find(p)]
+            if len(miss) == len(shots):
+                rep.gap("%s: screenshot %r not found" % (tag, miss[0]))
+        elif gap:
+            rep.warn("%s: no real screenshot — gap accepted only by the user: %s" % (tag, gap[0].strip()))
+        elif front:
+            rep.error("%s: touches the frontend (%s) but has no `screenshot ✓ <path>` and no `screenshot_gap` — N/A or a diagram "
+                      "cannot close a visible-surface slice" % (tag, front))
+        elif not (na or diagram):
+            rep.gap("%s: no `screenshot ✓ <path>` / `screenshot N/A <reason>` line (slice-exit checklist, status-report §3)" % tag)
+
+
 def check_record(rec, card, rep, find, light=False, docs=False):
     sid = rec.get("slice_id") or rec.get("slice") or "?"
     tag = "gate2-record[%s]" % sid
@@ -202,6 +300,16 @@ def check_record(rec, card, rep, find, light=False, docs=False):
             rep.error("%s: evidence_kind=diagram needs `evidence` (the test results)" % tag)
     elif kind == "real" and nonempty(shot) and not find(shot):
         rep.gap("%s: screenshot %r not found" % (tag, shot))
+    if not integration:
+        sl = (card or {}).get("slice")
+        blob = " ".join(str(v) for src in (card or {}, rec) for k, v in src.items()
+                        if k in ("files", "changed_files", "module", "smoke_recipe", "recipe", "proof", "evidence"))
+        blob += " " + (json.dumps(sl, ensure_ascii=False) if isinstance(sl, dict) else "")
+        hit = frontend_hit(blob, rep.globs)
+        gap_ok = isinstance(gap, dict) and all(nonempty(gap.get(k)) for k in GAP_KEYS)
+        if hit and not (nonempty(shot) or gap_ok):
+            rep.error("%s: marked integration false but names a frontend path (%s) — set integration true and add a real "
+                      "screenshot (or a complete screenshot_gap)" % (tag, hit))
 
 
 def check_cards(found, text, rep, phase, status, light):
@@ -251,7 +359,11 @@ def check_cards(found, text, rep, phase, status, light):
             rep.error("phase %s: gate3 verdict is %s, not pass — roll back to engineering" % (phase, g3.get("verdict")))
 
 
-def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False):
+def blocks_records(text):
+    return {d.get("slice_id", ""): d for k, d in blocks(text) if k == "gate2-record" and isinstance(d, dict)}
+
+
+def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs=()):
     with open(spec, encoding="utf-8") as fh:
         text = fh.read()
     phase, raw, status, _ = header(text)
@@ -259,6 +371,10 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False):
     rep = Report(strict or auto)
     rep.auto = auto and not strict
     rep.legacy = legacy_spec(text, spec, no_legacy)
+    hm = HEAD.search(text)
+    heads = [g.strip(" `") for r in (re.findall(r"^\|[ \t]*frontend-globs[ \t]*\|[ \t]*([^|\r\n]+)\|", hm.group(1), re.M) if hm else [])
+             for g in r.split(",") if g.strip(" `")]
+    rep.globs = FRONT_GLOBS + tuple(globs) + tuple(heads)
     find = resolver(spec, root)
     cards, records, found = {}, {}, {}
     for kind, data in blocks(text):
@@ -282,6 +398,8 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False):
         card = cards.get(sid) or (cards.get("") if len(cards) == 1 else None)
         light, docs = light_slice(found.get("goal-card"), card)
         check_record(rec, card, rep, find, light, docs)
+    if slice_id is None:
+        check_slice_records(text, {k: v for k, v in blocks_records(text).items()}, rep, find)
     light, _ = light_slice(found.get("goal-card"), found.get("gate2"))
     check_cards(found, text, rep, phase if phase_mode else None, status, light)
     prose = ANY_FENCE.sub("", text)
@@ -302,12 +420,14 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False):
 
 
 def main(argv):
-    spec, slice_id, root, strict, phase_mode, no_legacy, i = None, None, None, False, False, False, 0
+    spec, slice_id, root, strict, phase_mode, no_legacy, i, globs = None, None, None, False, False, False, 0, []
     while i < len(argv):
         a = argv[i]
-        if a in ("--slice", "--root") and i + 1 < len(argv):
+        if a in ("--slice", "--root", "--frontend-glob") and i + 1 < len(argv):
             if a == "--slice":
                 slice_id = argv[i + 1]
+            elif a == "--frontend-glob":
+                globs.append(argv[i + 1])
             else:
                 root = argv[i + 1]
             i += 1
@@ -327,7 +447,7 @@ def main(argv):
         print(__doc__.split("\n\n")[0], file=sys.stderr)
         return 2
     try:
-        rep = check(spec, slice_id, root, strict, phase_mode, no_legacy)
+        rep = check(spec, slice_id, root, strict, phase_mode, no_legacy, globs)
     except OSError as exc:
         print("receipt-check: cannot read %s: %s" % (spec, exc), file=sys.stderr)
         return 2

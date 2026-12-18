@@ -47,6 +47,7 @@ Is this direction right?  yes / no, because ___
 - **"Keep discussing" without a topic** → ask "which part?" with 2–3 candidates; never pick it yourself.
 - **External-research checkpoint** — after a load-bearing batch, a ①②③ turn: feasibility card (three lines + one table) → existing-capability comparison → one question; sources stay in the spec, no URL dump.
 - **Panel vs text**: blocks ①② as text first; the `question` panel carries only block ③; option text states consequences, never jargon.
+- **Requirement vs genome (discussion lane).** When a user or requirement description in discussion contradicts an existing row of `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) — its definition, decision method, threshold or parent invariant — pause and proactively ask the user, in plain words by term name, to choose: ① update the genome row (`neuron-looper-core/references/term-pointers.md` §5 change discipline), or ② adjust the requirement wording / scope to stay aligned with the genome. Never resolve the conflict silently and never proceed before the user decides.
 - **Designs in sections** (≤ a dozen lines + a diagram each): ask "is this section right?"; next only after a yes. Flows, before/after and data paths are drawn as ASCII before any prose; node labels in the user's language.
 
 ## 2b. Option card before any choice panel
@@ -177,6 +178,8 @@ in the chat message; preview tools are not the default delivery channel.
 **New user-visible surface = a PM pass** (standing rule): a slice that adds a page, panel, card or in-chat control first invokes `neuron-looper-pm` for **2–3 direction stills** and the user picks one; a single still drawn by the engineer does not replace that pass. The pick is recorded in the spec as `PM 原型: <path> · 用户选 <direction>`, and the construction lane refuses the slice without it.
 
 ## 6. Sign-off card: summarize the spec before any approval ask
+
+Every other confirmation / approval ask, and every progress report, carries the short Design + Alignment lines of `references/status-report.md` §2b.
 
 **Trigger**: any panel whose answer authorizes work — Gate 2 spec sign-off, a milestone's "start building" handoff, a framework-repo change proposal (milestone discipline zero), a >10-min smoke/soak plan. **Before** that panel, post the card below as text in the chat. The panel then asks only "approve / change ___ / not now".
 

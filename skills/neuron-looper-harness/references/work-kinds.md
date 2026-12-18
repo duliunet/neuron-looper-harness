@@ -94,6 +94,8 @@ All of the following must hold; otherwise stay on the normal harness path:
 
 On this path: write or refresh `goal-card` if missing → write `gate1` with `court: none` quoting the user's clear ask (or the prior confirmation) → write `gate2` / `gate2-card` per §2b.3 → next tool call is `Skill(neuron-looper-engineering)` with the ≤1000-char spec **and** `change_tier`. Do not run a full bg-memory redraw first. Do not open a court by default.
 
+The fast lane does not skip the genome seed: that `gate1` still carries `genome_seed` (`ground-and-rule.md` § Gate 1); a bugfix states which matched row's decision method or threshold the bug violates.
+
 ### 2b.2 Skip full code panorama redraw
 
 Skip ★EXPLICIT INVOKE★ `neuron-looper-bg-memory` full pass when any of:
