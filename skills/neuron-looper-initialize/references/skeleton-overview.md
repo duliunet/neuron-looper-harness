@@ -18,7 +18,7 @@ Out-of-domain repos → ticket branch,      Which repos are out-of-domain here,
 Entry mode switch (discussion lane →      Which skill is <domain brainstorm skill>
   brainstorm skill + spec, no code;         (<prefix>-brainstorm; generate it via
   construction lane → harness at Stage 3;   skill-creator when absent)
-  grounding record = the only skip token)
+  grounding record = reusable evidence only)
 Discussion-lane PM opener (fuzzy idea →    (nothing — fully portable; the PM reads
   neuron-looper-pm, 🎯 card = skip token)     the domain through its own project lens)
 Veto records carry coordinates and         What "equivalence" is measured on for a
@@ -56,7 +56,7 @@ From v71 generic rules live once in `neuron-looper-core` (lanes · stage chain �
 <prefix>-looper-milestone/
 ├── SKILL.md              ← references/skeleton/milestone-skill.md (≤60 lines / 1.2k tok: load core · core_min check · project read table)
 └── references/
-    ├── project.md        ← references/skeleton/project.md (`json looper-project`: auto_push · agent_runtime · core_min · framework_repo? · forge · commands)
+    ├── project.md        ← references/skeleton/project.md (`json looper-project`: core_min · framework_repo? · forge · commands)
     ├── case-law.md       ← project flesh (confidential, append-only)
     ├── repo-map.md       ← runtime coordinates (confidential; only when needed)
     └── <project files>   ← error-checklist · ticket · gitlab · project-notes … (each pointed at by a read-table row)

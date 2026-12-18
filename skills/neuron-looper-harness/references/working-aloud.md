@@ -1,7 +1,7 @@
 # Working Aloud — the narration contract
 
 > neuron-looper-harness reference. **Read when**: the first user-facing turn of the session, on entering build or test, and before any recap, correction or decision panel.
-> Lean contract; examples, the real incident and the reasons for each move: `references/working-aloud-detail.md`.
+> Lean contract; examples and decision criteria: `references/working-aloud-detail.md`.
 
 Binds every stage and every sibling the pipeline invokes. The pipeline is right because the user can see where it is heading **while there is still time to object** — the user holds facts no grep reaches.
 

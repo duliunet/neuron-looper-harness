@@ -3,10 +3,10 @@
 > Core reference. **Read when**: every invocation, before the lane switch (Genome → Stage 0 → 0b → Gate -1 → 0c → 0d). This is the entry form: the step chain below is binding as written. Procedures, templates and reasons are in `references/spec-control-detail.md` — on reaching a step whose template or procedure you need, read only that heading's section there (grep the heading first). Project parameters come from the instance (`<prefix>-looper-milestone/references/project.md` and siblings).
 
 ```
-Genome   ENTRY SEED — first project file, before the working spec: Read `<inst>/references/<prefix>.genome.md` (fallback `terms.md`). Re-read at every later gate and immediately before any spec or code write. New concept or drifted meaning → pause and ask (term-pointers §1, §3); at most 5 questions per entry. A status report always carries a short genome line.
+Genome   ENTRY SEED — first project file, before the working spec: Read `<inst>/references/<prefix>.genome.md` (fallback `terms.md`) once at session entry. Refresh per `neuron-looper-harness/references/read-budget.md` §3. New concept or drifted meaning → pause and ask (term-pointers §1, §3); at most 5 questions per entry. A status report always carries a short genome line.
 ALIGN    ENTRY PREFLIGHT — one command resolves the genome and the working spec and prints one `Genome alignment:` line:
          `python3 <skills>/neuron-looper-core/scripts/term-gate.py --workspace <workspace> --prefix <prefix> --summary`.
-         `OK` / `N/A` → continue and copy the line into the state head `Genome alignment` row. `DRIFT (n)` / `MISSING-TERMS` / `UNPARSABLE` →
+         Only OK permits advancement. Copy the line into the state head. On missing inputs or any non-OK verdict, stop and resolve the inputs or
          align the spec's Terms rows with the genome (or ask the user, term-pointers §3) before any spec or code write.
          The checker is an optional helper: no Python → compare the spec Terms table with the genome by hand and
          record `Genome alignment: OK (by hand, …)`.

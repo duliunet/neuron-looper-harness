@@ -11,7 +11,7 @@ Purpose: an orchestration handbook for fan-out — split perspectives so two wor
 | Two-phase teamwork mode (blind `inherit`/`share` isolation → board reveal & live collision) | `references/crosscheck/teamwork-two-phase.md` |
 
 Fatal rules: ① Never spawn an agent purely to "double-check" another; independent work first, independent evidence second. ② The verifier builds ground truth first without reading the implementation, and never waits on the implementer. ③ Both sides get the same field evidence, measured vs. inferred marked, and the same completion criterion. ④ The main agent keeps every adjudication; subagents supply numbers, not conclusions. ⑤ Spawning removes no gate; the report states invocation receipts (✓/✗) and who found what, how.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 ## Sections (one-line form)
 

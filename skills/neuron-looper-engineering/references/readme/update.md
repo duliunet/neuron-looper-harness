@@ -35,7 +35,7 @@ removed. Pruning is a normal part of the reconcile, not a special request.
 1. **Classify every existing section** by the §3 test: newcomer-facing (keep) vs
    team/loop-facing (move out).
 2. **Route each moved category to its home — the decision is yours, not the user's.**
-   History → the repo's changelog block (create `CHANGELOG.md` if none exists);
+   History → the repo's changelog block (create `<repo>/CHANGELOG.md` if none exists);
    verdicts → the spec docs; numbers → `runs/`. Creating a destination file is a
    normal part of the job: **do it, then say you did.** Do not stop to ask which
    filename to use — pick the conventional one for that repo.

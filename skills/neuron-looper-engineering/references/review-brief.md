@@ -77,7 +77,7 @@ report reproduced on `<base_sha>` (command + output). Without it the finding cou
 
 **Core back-end algorithm** = a diff that changes concurrency / locks / queues, protocol framing or
 EOF / session lifecycle, data integrity or persistence, retry / timeout / scheduling state machines,
-or the shared framework substrate (core ⑤). For such a slice:
+or the shared framework substrate (core ⑤). Apply this rule to uncertain changes too. Require full harness regardless of prior grounding or direct requests. Auto never waives this review or decides its findings. For such a slice:
 
 - **Two rounds, then stop.** Round 1 = one **fresh-session** independent review: a new spawn with no
   `sessionID`, never used by an earlier review of this slice and never the authoring session.
@@ -101,7 +101,7 @@ A **spec** review before construction follows `neuron-looper-harness/references/
 - **Offered** only in the assume-bugs round (`references/core-loop.md` step 3), and only for an ordinary change. A core back-end algorithm change (definition above) never gets the option: its fresh-session review and two-round cap always apply. Unsure whether a change is core → treat it as core.
 - **Only an explicit user pick counts.** The agent never chooses it, 【自动档】 included (its recommended option is review).
 - **Exempts** this slice's Stage-3 independent review rounds and its Stage-4 aggregate review. **Does not exempt** tests, smoke, the change report, the slice-exit checklist or any gate card. The next slice asks again.
-- **Record**: in place of the review receipt, one line `status: not reviewed (user skipped) — <coordinate of the user's answer>` in the slice record (receipt line of the slice-exit checklist) and in the change report's `status:` line.
+- **Record**: write `receipt.review` with status `skipped (user)` and the user answer coordinate, plus one line `status: not reviewed (user skipped) — <coordinate of the user's answer>` in the slice record (receipt line of the slice-exit checklist) and in the change report's `status:` line.
 
 ## Send-back rule
 

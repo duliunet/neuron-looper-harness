@@ -2,8 +2,6 @@
 
 > neuron-looper-harness reference. **Read when**: `references/status-report.md` points here; heading first. The lean form (five blocks, rule lines, §3 slice-exit checklist) is `references/status-report.md`.
 
-**Why this exists**: after a long stage the user returns to a wall of logs and has to rebuild the picture themselves. A fixed five-block report answers the questions in one screen: what state are we in, what did we not touch, what is done and what is next, and whether anything still sits uncommitted. The user reads it in seconds and can object before the next step that cannot be undone.
-
 ## Example
 
 (generic: bringing a new model backend online next to a live one):
@@ -42,24 +40,13 @@ Totals: 5 commits this session · 4 pushed · 1 repo with pending commit · 1 wi
 
 ## 2. Rules
 
-- **The slice record carries ⑤ too** — the slice-exit checklist (§3) goes verbatim into both the chat report and the spec's slice record (`## S<n> 记录` / `施工汇报`), so the record holds `testify✓`, the review evidence and the `已完成 x/y ≈ p%（剩 n 项）· 下一步 <item>` line (English: `Spec progress: x/y … ≈ p% (n left)`). The model fills it by hand; scripts are optional helpers (§3).
-
-- **Block ⑤ closes every build / test exit** — engineering green, testify verdict, and a task close (`work-kinds.md` §3). When the slice routes engineering → testify, ⑤ is written once, at the **testify** exit (after verification, so the share rests on verified rows); a slice that skips testify (T0, docs, non-code) writes it at the engineering or close exit. Discussion-lane exits and "where are we" carry it too.
+- Fill §3 by hand (scripts optional). When testify is exempt write ⑤ at engineering or close. Also include it at discussion exits and progress inquiries.
   - **Manual count, in this order**: (1) sync the plan — tick rows done this round, add rows that are missing; (2) `done = ☑ / all rows` (◐ counts as not done), rounded to a whole %, counts written beside it (`已完成 7/12 ≈ 58%（剩 5 项，其中 ◐ 1）`; drop `，其中 ◐ n` when there is no ◐); (3) no plan → count the requirement table or the done-criteria and name the source.
   - **Back-compat (v70)**: older records written as `剩余 x/y ≈ p%` / `Spec remaining` stay valid (x = remaining there) and are not rewritten; the self-check reads p ≈ x/y (±1) in both forms.
-  - **Share is counted, not felt**: `done = ☑ rows / all rows`, left = □ + ◐ of the spec's `▶ 开发计划` (or requirement table / done-criteria when there is no plan), unit-weighted; write the counts beside the percent. If the spec head carries `目标进度`, use it and name it as the source. Several horizons (short / mid / long) get one share each.
-  - **A stale plan is fixed first**: rows shipped this round but still □ (or work done after `已收口` that the plan does not list) are added / ticked in the spec before the share is computed — the number comes from disk, never from memory.
-  - **Next focus is exactly one item**, taken from the remaining □ rows (or the spec's `下一步`), with a one-line reason. Alternatives go in `⏳ 待你决定`, not here. If nothing remains, say `已完成 N/N ≈ 100% — spec closable` and name the close step.
-
-- **Every ✓ carries a number taken this turn** (command output, test count, commit hash, file size). A ✓ without evidence is a claim, and the list loses its value the first time one is wrong. A step done without measurable proof says so: `✓ 4. … (no measurement)`.
-- **Steps are the milestone's own plan**, not this turn's tool calls. Take them from the working spec's requirement table or slice list; the numbering stays stable across reports so the user can say "go to 5".
-- **The table is about safety, not about the work.** List what must stay unharmed; if something was touched, the heading says so and the row says how ("restarted 14:02, healthy again").
-- **A step that interrupts something live or cannot be undone is marked `← I ask first`** and is never run without the user's answer — the arrow is a promise.
-- **The Git block is mandatory at the two named exits** (discussion-lane exit: start building / shelve; harness exit: Gate 2 handoff / Verdict-only stop / close) and rides in every other status flow. Always state scan root, depth and repository count; `no upstream` is not zero. Table rows may collapse to a one-line `N repositories clean` only when every one is clean and the count is shown. Procedure: `references/git-report.md`.
-- **Write in the report language from the first word**: compose directly in `user_language` (or the user's latest message language). Never draft in English and translate — translated reports carry English word order and lose the project's own terms.
-- **Plain words** (discussion protocol §3): no internal symbols, no house jargon. Code coordinates belong in the spec.
-- **Short**: safety table ≤6 rows, progress list ≤10 steps, Git table ≤~12 repositories (above that, dirty / unpushed rows plus a clean remainder). Longer plans fold done steps into one line (`✓ 1–6. … (see spec)`).
-- **Source of truth is on disk**: generate the report from the working spec's state head, requirement table and pending-decisions queue, never from memory; fix those blocks first if they are stale.
+  - Weight rows equally. If the head has `目标进度`, name and use it. Give each horizon its own share. Repair stale rows first, even work after closure. Pick from remaining □ or `下一步`. At 100% name the close step.
+- Example of absent proof: `✓ 4. … (no measurement)`. For affected safety rows change the heading and explain the impact (“restarted 14:02, healthy again”). Never interrupt live work or take irreversible steps without the user's answer.
+- In full status flows show Git even outside the two mandatory exits. Preserve the tier R exception in `status-report.md`. Collapse only when all repos are clean and counted. Above ~12 repositories list dirty/unpushed ones and count the clean remainder. Fold long plans with `✓ 1–6. … (see spec)`.
+- Use the latest message language if user_language is unset, compose directly without translation. Keep code coordinates in the spec. Repair stale head, requirements and queue before reporting.
 
 ## 4. Where it sits relative to other reports
 

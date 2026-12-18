@@ -6,7 +6,7 @@
 Gate 0'  Veto already ruled and gear declared? The spec carries this slice's own Gate-0
          conclusion (the previous slice's does not count) AND its gear (parameter tuning / pure refactor / paradigm rewrite / wrap-up) → pass;
          missing conclusion → discussion lane (never invent a veto); missing gear → one question panel; no `plan-confirm` → core ⑦ first;
-         genome seed re-read; the genome-alignment preflight run and its `Genome alignment:` verdict recorded
+         current genome seed consulted (refresh per neuron-looper-harness/references/read-budget.md §3); the genome-alignment preflight run and its `Genome alignment:` verdict recorded
          (DRIFT / MISSING-TERMS / UNPARSABLE → align first or return to discussion); the term-pointer gate items that
          `references/term-pointers.md` §7 assigns to Gate 0' verified, `term-gate: PASS` recorded — FAIL → discussion lane
 Stage 1  SPEC ≤1000 chars extracted from the working spec (never rewritten elsewhere):
@@ -18,15 +18,10 @@ Stage 2  Baseline BEFORE touching code: `git pull` FIRST (every touched repo, in
          a baseline pinned on stale HEAD is a fabricated coordinate), then pin
          every coordinate (commit / scope / data version / config / window);
          sample-size sanity check
-Stage 3  Core loop. `change_tier: tweak` (work-kinds.md §2b.1) → ★EXPLICIT INVOKE★
-         neuron-looper-engineering directly (receipt `harness n/a (change_tier: tweak)
-         engineering✓`; do not invent a 🏗 skip token). Otherwise, no grounding record
-         for this slice → ★EXPLICIT INVOKE★ neuron-looper-harness (bg-memory grounding — delta
-         grounding for later slices on an already-grounded module, doc-cadence §4 —
-         → convene ruling → Gate 2 spec alignment → ★EXPLICIT INVOKE★
-         neuron-looper-engineering → grounding record written to the spec → control
-         returns here). Grounding record present → ★EXPLICIT INVOKE★
-         neuron-looper-engineering directly. Either way: test →
+Stage 3  Apply harness work-kinds.md §2b.1. Default: ★EXPLICIT INVOKE★ neuron-looper-harness →
+         scoped grounding → ruling → Gate 2 alignment → ★EXPLICIT INVOKE★ neuron-looper-engineering →
+         record grounding and return. On authorized direct entry, invoke engineering with the same
+         cards and record the harness n/a reason. Both routes: test →
          implement → independent review per `neuron-looper-engineering` (backend elegance + performance; frontend mobile
          adaptation when UI changes); open the change ledger at the first edit
          (discipline 6)
@@ -35,7 +30,9 @@ REPORT   STAGE-3 EXIT — construction report in prose (discipline 6, v18): invo
          workarounds / scars · Gate 1 evidence. Mandatory even when no long run follows
 ```
 
-Small-change entry: a slice that meets `neuron-looper-harness/references/work-kinds.md` §2b.1 (`change_tier: tweak`) enters Stage 3 on that thin path — ★EXPLICIT INVOKE★ `neuron-looper-engineering` directly. What is skipped: harness grounding, court ruling, and harness's Gate 2 spec-alignment panel (not the milestone's Gate 2 smoke). What still applies: Gate 0', the term gate, Stage 1–2, Gates 1–3, the slice-exit checklist and the construction report. Stamp `change_tier: tweak` on the Stage-1 slice spec. `change_tier` is unrelated to the construction gear "parameter tuning" below.
+Core back-end algorithms, framework base and uncertainty always require full harness and mandatory fresh-session independent review. Prior grounding never waives either. Otherwise default to harness. Direct engineering requires an eligible tweak or the user's explicit request for engineering (work-kinds.md §2b.1).
+
+Eligible tweaks retain Gate 0', term checks, Stage 1–2, sign-off, targeted unit tests, lightweight independent non-doc review unless explicitly skipped by the user, the exit checklist and report. Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification. Standard and core changes run the full relevant unit suite.
 
 Sections in `references/build-detail.md`:
 - 🏗 奠基记录 (harness)

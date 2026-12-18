@@ -1,47 +1,10 @@
 # Discussion lane
 
-> Full text behind core `references/discussion.md` (condensed entry). Read only the section a row or the condensed file names — heading first, never the whole file by default.  **Read when**: the lane switch rules "discussion"
-> The core router (`neuron-looper-core/SKILL.md`) holds the one-line form of every rule here; this file holds the procedure, templates and the reasons. Never restate a rule from here in the router at full length.
-
-## Stage steps covered by this file
-
-The binding step chain lives in `references/discussion.md`; this file holds only the procedures, templates and reasons below.
+> Procedures for `discussion.md`. Follow its stage order and the core SKILL.md stops. Fetch only the triggered section.
 
 ### Entry mode switch — discussion lane vs construction lane
 
-Every invocation shares Stage 0 → 0b → Gate -1, then **rules which lane it is in
-before anything else happens**. The two lanes exist because "should we do this"
-and "do it" need different sibling skills, and a loop that blurs them either
-writes code during a brainstorm or brainstorms in prose while pretending to build.
-
-| Signal | Lane |
-|---|---|
-| Working spec header status is "讨论中" (discussing); or no working spec exists yet; or the user's wording is exploratory ("I'd like to / should we / is it worth / options / discuss / brainstorm / what if") | **Discussion lane** |
-| Working spec header status is "施工中" (building) **and** it carries a 【current workable item】; or the user's wording is imperative ("go / continue / do / implement / run"); or a bare invocation with such a spec present | **Construction lane** |
-| Signals conflict (e.g. the user says "go" but the spec is still `讨论中` with no workable item), or neither matches | **One question panel (discipline 7)** — two options: discuss / build. Never guess |
-
-**Discussion lane** — Gate 0 is executed by ★EXPLICIT INVOKE★ of the
-`<domain brainstorm skill>` (`<prefix>-brainstorm`, a sibling of the milestone):
-its six-question veto trial and veto table are the Gate-0 procedure, never
-re-enacted from memory in prose. **If the project has no `<prefix>-brainstorm`
-yet, ★EXPLICIT INVOKE★ `skill-creator` to generate it first** — built on the
-dialogue discipline of `superpowers:brainstorming` (one question at a time,
-explore intent before solutions) with its §1 pointing at the shared turn protocol
-`neuron-looper-harness/references/discussion-protocol.md` instead of restating it,
-plus the six veto questions and an empty
-"idea → veto reason" table for the project's own case law to grow into. The
-lane's only deliverable is the working spec: hypothesis, falsification criteria,
-【current workable item】, and dated veto records for ideas that died. Status
-stays "讨论中". **No code is written in this lane — not a prototype, not a
-probe patch.** **Talking to the user in this lane follows
-`neuron-looper-harness/references/discussion-protocol.md`** (v25): each turn =
-① what I found (plain words + diagram) → ② what I recommend (+ diagram, 1–2
-alternatives) → ③ one question whose options state consequences → ④ echo what
-the answer changed; veto questions / ledger / gears stay internal and in the spec,
-house jargon never reaches the user, front-end or design topics get a Remotion
-still first. It ends with a question panel: start building / keep discussing
-/ shelve. "Start building" flips the spec status to "施工中" and enters the
-construction lane in the same session.
+Apply core SKILL.md routing even to bare or imperative entries. Never replay the six-question trial from memory. When generating a missing brainstorm sibling, use the dialogue discipline of `superpowers:brainstorming` (one question at a time, intent before solutions). Point §1 to `neuron-looper-harness/references/discussion-protocol.md`, include six veto questions and an empty idea/veto table. Write only the spec with dated vetoes, never a prototype or probe patch. Keep internal terms out of conversation. Show a Remotion still first for frontend/design. An approved start enters construction in the same session.
 
 **PM opener (v22; broadened v46).** Before Gate 0, the discussion lane decides
 whether this question needs the product pass. Run PM when either holds:
@@ -111,11 +74,6 @@ Three rules hang off it:
    skipping it is a skill failure; the panel is where the user decides to push,
    re-trial, or retire it.
 
-**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result, or the 3rd root-cause pivot → blocker card into `⏳`, ask the user, never round eight; an unreproduced cause or the 2nd pivot → discriminating experiment (`neuron-looper-testify/references/discriminating-experiment.md`). Full text (rounds, pivots, card): `references/disciplines.md` § Diagnosis cap.
-
-**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep (`neuron-looper-harness/references/git-report.md`) — full text in `references/gates-detail.md` § Status flow at every exit.
-
 Once the build gate holds, deliver the development architecture diagram (mermaid, user-language nodes, one node per plan row) and the development plan (▶ 开发计划: one row per functional module, ☐ / ◐ / ☑ / ⚠, evidence on ☑) into the spec head BEFORE offering "start building" (v33).
 
 **Wording (v34)**: every spec section the discussion lane writes — goals, design, plan, veto records — uses neutral engineering vocabulary from the first line, and is scanned before the handoff panel (`neuron-looper-harness/references/wording.md`). The spec is what later sessions read back and quote; filter-prone words in it block those sessions.
-

@@ -7,7 +7,7 @@ never deletes: removal is the owner's or the user's decision (references/worktre
 
 Usage: workspace-hygiene.py [--workspace DIR] [--session ID] [--depth N] [--redact] [--json]
   --workspace DIR   workspace root (default: cwd); the ledger is DIR/.vscode/docs/worktrees.md
-  --session ID      owner id (default: NEURON_LOOPER_SESSION / OPENCODE_SESSION_ID; empty = no owner,
+  --session ID      owner id (default: NEURON_LOOPER_SESSION or legacy session id; empty = no owner,
                     the report falls back to the ledger row and the directory mtime)
   --depth N         directory levels to scan for repositories (default 3, 1..6)
   --redact          print paths relative to the home directory (committed evidence)
@@ -37,7 +37,7 @@ def run_git(args, cwd):
 
 
 def default_session(env=None):
-    """Session id: NEURON_LOOPER_SESSION wins; OPENCODE_SESSION_ID is the fallback."""
+    """Session id: NEURON_LOOPER_SESSION wins; a legacy session id is the fallback."""
     env = os.environ if env is None else env
     return env.get("NEURON_LOOPER_SESSION") or env.get("OPENCODE_SESSION_ID") or ""
 

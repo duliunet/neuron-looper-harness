@@ -6,7 +6,7 @@
 ## Stage 3 — CORE LOOP: test → implement → code-review
 
 This is the engine. Each round is one small, coherent slice — not the whole task.
-**Tier gate:** if the incoming spec's `change_tier` is `tweak`, use unit/self-run + a short review note (self-review only for docs / trivial edits; a code tweak still needs one independent review subagent); do not require testify→smoke before Stage 3 exit (harness work-kinds.md §2b.4). `slice` / missing → this full loop. `paradigm` → full loop + independent review mandatory.
+**Tier gate:** Core back-end algorithms, framework base or uncertainty require full harness and mandatory fresh-session independent review. Verify `tweak` against harness `work-kinds.md` §2b.1 and §2b.4. Only a qualifying tweak uses targeted unit tests and applicable self-runs + a short review note without testify→smoke before Stage 3 exit. Run the full relevant unit suite otherwise. Self-review is limited to pure docs. Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification. Code, scripts and config still need one independent review subagent unless explicitly skipped by the user per `review-brief.md` § Skipping review. `slice` / missing → this full loop. `paradigm` → full loop + independent review mandatory.
 
 
 **Why small slices:** the loop only works if a red test tells you *which* change
@@ -53,12 +53,12 @@ Each round:
 3. **CODE-REVIEW (per-round)** — Gate this round's diff for elegance and
    performance. **Default to an independent reviewer** (a review subagent or
    `neuron-looper-crew/references/crosscheck.md`) for any code / scripts / config change; a
-   self-review is allowed only for docs / trivial edits and must say so. The only waiver is the
+   self-review is allowed only for pure docs and must say so. The only waiver is the
    user's explicit `skip review` in the assume-bugs round below, on an ordinary change
    (`references/review-brief.md` § Skipping review). A
-   subagent's clean report still needs your own check of the load-bearing claims. **After the report, ask the user before acting**: list the findings in plain words with one recommendation each, then fix only what the user approved.
-   The SHIP-stage aggregate review follows the same rule (Stage 4 step 4); a slice the user skipped is skipped there too.
-   **Assume bugs first** (once per slice, before its first independent review): assume the finished change has bugs; list the likely bug directions — where they would hide (boundaries, error and cancel paths, concurrency, state, platform differences, the parts you touched least carefully) and why. Ask the user one round: ① review with these directions (recommended) ② `skip review` — offered only for an ordinary change, never for a core back-end algorithm (definition: `references/review-brief.md` § Fresh-session final review) ③ type your own directions. Then dispatch the review with the chosen directions in the brief's `Suspected bug directions` field, or record the skip (`references/review-brief.md` § Skipping review). Under 【自动档】 the recommended option (review) is taken and the directions are still written into the brief; the agent never picks the skip.
+   subagent's clean report still needs your own check of the load-bearing claims. **After the report**, auto may resolve routine in-scope ordinary findings per harness `gear-mode.md`. Otherwise ask the user before acting, always for core, framework base or uncertain findings. list the findings in plain words with one recommendation each, then fix only what the user approved.
+   For ordinary changes the SHIP-stage aggregate review follows the same rule (Stage 4 step 4); a slice the user skipped is skipped there too.
+   **Assume bugs first** (once per slice, before its first independent review): assume the finished change has bugs; list the likely bug directions — where they would hide (boundaries, error and cancel paths, concurrency, state, platform differences, the parts you touched least carefully) and why. Ask the user one round: ① review with these directions (recommended) ② `skip review` — offered only for an ordinary change, never for a core back-end algorithm (definition: `references/review-brief.md` § Fresh-session final review) ③ type your own directions. Then dispatch the review with the chosen directions in the brief's `Suspected bug directions` field, or record the skip (`references/review-brief.md` § Skipping review). For core, framework base or uncertainty, keep the fresh-session brief neutral and record suspected directions separately. Auto takes the recommended review option and keeps ordinary directions in the brief. the agent never picks the skip.
    - If you want to skip a dimension at the end of a slice, you **must say "none"
      explicitly** rather than passing over it silently — that's what keeps
      "I checked it" from becoming self-deception. Follow the checklist style in
@@ -153,7 +153,7 @@ Each round:
    IMPLEMENT plus another review pass with no new findings before it counts as
    converged (see the diagram below).
 
-   **Findings-driven inner loop (mandatory)** — review is not a one-shot gate; it
+   **Findings-driven inner loop (ordinary changes)** — for core, framework base or uncertain work use the mandatory fresh-session review and main-confirm procedure in `review-brief.md` instead. For ordinary changes, review is not a one-shot gate; it
    is a convergence loop:
 
    ```

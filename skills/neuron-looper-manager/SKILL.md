@@ -17,7 +17,7 @@ Purpose: a thin control panel to arm / list / stop session loops (the client's b
 | Management lane | `references/management-lane.md` |
 
 Fatal rules: ① Runs only when the user asks this round; never arm a loop, timer or wakeup on your own initiative. ② Every tick prompt starts `[manager-tick] /<prefix>-looper-milestone ` and stays control-plane: triage, write-back, dispatch — no product code, no design decisions. ③ Every subagent prompt opens with the explicit milestone call. ④ Test-environment access stays in the issue; point at the note id, never copy logins. ⑤ "停 / stop / 关掉" → delete or disable first, then report; never re-arm in the same turn.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 ## Sections (one-line form)
 

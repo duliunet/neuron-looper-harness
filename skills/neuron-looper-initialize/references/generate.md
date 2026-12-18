@@ -44,12 +44,7 @@ destroy its accumulated case law, the one thing that cannot be rebuilt.
 
 Probe two companion capabilities, read-only:
 
-**Harness hook.** Detect the current agent and probe whether it can inject the entry anchor on
-every request. Record one of three modes in the generated instance's `references/repo-map.md`:
-A inject (green probe + a machine-readable anchor + explicit consent to edit global config),
-B session-start read (default), C manual. If the project is single-repo and `repo-map.md`
-would otherwise be absent, create it with just this line. Do not install a hook during
-generation; do not choose A when the instance has no anchor yet.
+**Workspace anchor.** Verify the pointer and required genome per `references/harness-hooks.md`. For new instances repeat the check after generation.
 
 **Remotion skills.** The PM renders direction stills with Remotion before Gate 0. Check that
 `remotion-best-practices` is in the available-skills list the agent actually receives, that
@@ -62,7 +57,7 @@ Record both in the same repo-map block. Procedure: `references/toolchain-probes.
 
 ### ③ Instantiate: copy skeleton, fill slots
 
-Copy the thin templates (§1 layout, v71): `skeleton/milestone-skill.md` → `<prefix>-looper-milestone/SKILL.md`, `skeleton/brainstorm-skill.md` → `<prefix>-brainstorm/SKILL.md` (+ an empty `references/project-lens.md` with the six-question domain column, an empty §4 veto table and the domain cost line), `skeleton/project.md` → `references/project.md`; translate into the target language and fill the slots. Generic rules are never copied — they live in `neuron-looper-core` / `neuron-looper-brainstorm`. (Pre-v71 instruction, frozen: Copy the skeleton files (§1 layout): `router.md` → `SKILL.md`, every other template → `references/`, translated into the target skill's language and renamed into the project's vocabulary, then fill the slots from ②: Gate-2 tooling, Gate-3 verdict command + preregistration template, baseline coordinates, verdict artifact, ignition thresholds, Stage-6 distribution targets. Rules stay where the template puts them — never pull a reference's procedure back into `SKILL.md`, and never drop a rule's one-line form from it. Start `CHANGELOG.md` with the current version row.)
+Copy the thin templates (§1 layout, v71): `skeleton/milestone-skill.md` → `<prefix>-looper-milestone/SKILL.md`, `skeleton/brainstorm-skill.md` → `<prefix>-brainstorm/SKILL.md` (+ an empty `references/project-lens.md` with the six-question domain column, an empty §4 veto table and the domain cost line), `skeleton/project.md` → `references/project.md`; translate into the target language and fill the slots. Generic rules are never copied — they live in `neuron-looper-core` / `neuron-looper-brainstorm`. (Pre-v71 instruction, frozen: Copy the skeleton files (§1 layout): `router.md` → `SKILL.md`, every other template → `references/`, translated into the target skill's language and renamed into the project's vocabulary, then fill the slots from ②: Gate-2 tooling, Gate-3 verdict command + preregistration template, baseline coordinates, verdict artifact, ignition thresholds, Stage-6 distribution targets. Rules stay where the template puts them — never pull a reference's procedure back into `SKILL.md`, and never drop a rule's one-line form from it. Start `docs/archive/neuron-looper/changelogs/<skill-name>-CHANGELOG.md` with the current version row.)
 
 **Fill `progress_file`** in `references/project.md` from ① evidence (the working spec carrying the state head); no such file yet → leave it out and record the open question. The `## 0 Reply tier` block is copied with the skeleton and has no other slot.
 
@@ -109,7 +104,7 @@ domain-neutral terms; **never cite another product line's incident, symbols, or
 numbers** — the target project cannot verify them and they seed hallucination
 about a codebase it cannot see.
 
-**Always create `references/project.md`** from `references/skeleton/project.md` with `"auto_push": false`. It is per-person config (engineering SHIP reads it); never copy another person's value — each owner opts in by editing their own instance.
+**Always create `references/project.md`** from `references/skeleton/project.md`. Keep personal configuration out of the shared template.
 
 **Create `references/repo-map.md` when the project spans more than one repo, needs
 absolute paths, or has cross-product consumers (v17).** Put the path variables at its
@@ -155,6 +150,6 @@ Write the file and open it with a banner:
 
 The banner also carries a one-line skeleton-version stamp (in the target skill's own
 language): `骨架版本: v<N> (<date>)` / `Skeleton version: v<N> (<date>)` — one line only; the
-per-version history goes to `CHANGELOG.md`, never into the banner. It is
+per-version history goes to `docs/archive/neuron-looper/changelogs/<skill-name>-CHANGELOG.md`, never into the banner. It is
 what lets a later invocation of this generator detect an outdated milestone and
-upgrade it (§2b). Current version: see the table in §2b.
+upgrade it (§2b). Read the version from the title of `neuron-looper-core/SKILL.md`. For upgrades use `references/modes.md` §2b.

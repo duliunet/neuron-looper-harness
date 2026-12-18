@@ -21,9 +21,7 @@ base N ──(3 empty ticks in a row)──→ 3N ──(new issue / others' not
   any tick with real content resets it to 0.
 - On the 3rd empty tick: delete the job, then create the same prompt at 3× the base
   interval (one level only, never 9×), off the :00 / :30 marks (e.g. 30m → `7,37 * * * *`).
-  If the inbox job id is not in the client's session-job list, warn — it may be a leftover
-  from the retired `looper-goal-cron` plugin (removing that directory and restarting OpenCode
-  stops those timers).
+  If the inbox job id is absent from the session scheduler, warn and verify its state before re-arming.
 - At the backed-off cadence, the first tick that finds real content re-arms at the base interval
   after recording it. A subagent delivery handed back on the main thread does not touch the
   cadence (it belongs to the work contract, not the tick).

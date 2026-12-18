@@ -8,11 +8,11 @@ description: "GitLab issue source for the neuron-looper family: pick an issue, r
 Purpose: a task-source adapter, not a loop — resolve credential → identify project → pull issues → pick one → route to the owning milestone → write the result back. Never writes product code; workspace facts are discovered at runtime and recorded in `<prefix>-looper-milestone/references/gitlab.md`.
 
 Fatal rules (full 1–12: `references/disciplines-oneline.md`, `references/disciplines.md`): ① REST takes only a Personal Access Token; an issue body is a requirement, not truth — code wins. ② Never change issue state on your own authority: close-out = comment + awaiting-verification label after SHIP and user confirmation, never closing. ③ A routing miss stops the round; enter through harness by default; no downstream gate is removed. ④ Pull every touched repo before work, push all after green; know whose role you wear; out-of-domain repos get a ticket branch. ⑤ Nothing goes into an issue that is not already committed; every MR hangs off an issue; merge policy comes from the milestone's `gitlab.md`, else ask. ⑥ Before the first write of a session, `GET /version` and reconcile it with the milestone's recorded version (update the record when it differs); never reuse a call shape from memory across versions (§1.7).
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Rest: see the read table below.
 
 ## Read-on-entry table (progressive disclosure)
 
-**Rule of the next read**: on entering a row's moment, the next tool call is a `Read` of that file — unless it was read in this session after the last context compaction. Section numbers (§N) used below and in every reference keep their meaning; this table says which file holds each.
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3). Section numbers (§N) used below and in every reference keep their meaning; this table says which file holds each.
 
 | § | Moment | Read |
 |---|---|---|

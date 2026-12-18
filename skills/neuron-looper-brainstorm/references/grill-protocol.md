@@ -1,6 +1,6 @@
 # Grill-Me Interview Protocol (Relentless Decision-Tree Alignment)
 
-> Absorbs the strengths of `/grill-me` into `neuron-looper-brainstorm`. Works on any runtime (Antigravity `ask_question` UI, or plain-text numbered cards on OpenCode / Claude Code).
+> Use the host's question interface when available. Otherwise ask one clear question in chat.
 
 ## When to Engage
 

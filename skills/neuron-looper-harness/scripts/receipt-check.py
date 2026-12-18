@@ -15,11 +15,9 @@ that a green Gate 2 really went through `Skill(neuron-looper-testify)`:
     `diagram` path / spec § (architecture or flow, e.g. mermaid) plus the test results in `evidence`;
   * a prose `testify✓` without a coordinate (`ses_…@HH:MM` or commit hash) counts as `✗ not invoked`.
 A backend-only / library / framework slice passes `--strict` with `evidence_kind: diagram` + `evidence_reason`
-+ `diagram` + test results in `evidence`; no screenshot and no `screenshot_gap` is asked of it. The only
-screenshot ERROR is an `integration` (front-end/back-end integrated UI) slice with neither a screenshot nor a
-complete `screenshot_gap`.
-Every green record of a code slice also needs `receipt.review` and (except docs / config / tweak) `distill`;
-`testify n/a` + reason is accepted only for docs / config / tweak slices (the engineering → ship shortcut).
++ `diagram` + test results in `evidence`; no screenshot and no `screenshot_gap` is asked of it. Frontend paths still require capture evidence on a shortcut.
+Non-doc changes require review. T1–T3 require a smoke coordinate. Only a non-integrated
+docs / config / eligible tweak may use reasoned `testify n/a` and omit Gate 3.
 `--phase` reads the state head `阶段` and checks the legal chain brainstorm → spec → engineering → testify →
 gates → ship → close: the cards each phase needs (goal-card · gate1 with `grounding` · gate2 · gate2-record ·
 gate3 pass), `Genome alignment`, pm / brainstorm receipts, tweak size limits. A missing or unknown `阶段` is
@@ -54,9 +52,7 @@ GAP_KEYS = ("item", "reason", "fallback")
 PHASES = ("brainstorm", "spec", "engineering", "testify", "gates", "ship", "close")
 ALIASES = {"entry": "spec", "discussion": "brainstorm", "build": "engineering"}
 STRICT_PHASES = ("gates", "ship", "close")
-LIGHT_KINDS = ("docs", "ops", "config")
-ALIGN_OK = ("OK", "N/A", "MISSING")
-ALIGN_BAD = ("DRIFT", "MISSING-TERMS", "UNPARSABLE")
+ALIGN_OK = re.compile(r"(?:.+\.md\s+)?OK(?:\s+\(\d+ rows?\)|\s+\(by hand, [^()]+\))?")
 HEAD = re.compile(r"^##[ \t]*▶[ \t]*状态头[^\n]*\n(.*?)(?=^##[ \t]|\Z)", re.S | re.M)
 CALL_ROLES = ("testify", "smoke", "harness", "engineering", "pm", "brainstorm", "crew", "testcase", "debug", "grounding")
 ROLE_MARK = re.compile(r"(?<![\w-])(%s)✓" % "|".join(CALL_ROLES))
@@ -105,8 +101,9 @@ def resolver(spec, root):
         bases.append(os.path.dirname(bases[-1]))
     bases += [b for b in (root, os.getcwd()) if b]
 
-    def find(path):
-        return any(os.path.exists(os.path.join(b, path)) for b in bases)
+    def find(path, file_only=False):
+        exists = os.path.isfile if file_only else os.path.exists
+        return any(exists(os.path.join(b, path)) for b in bases)
     return find
 
 
@@ -133,7 +130,7 @@ def head_values(text, key):
 
 
 def header(text):
-    """(phase or None, phase_raw_list, status or '', alignment or None) from the state head."""
+    """(phase or None, phase_raw_list, status or '', list of alignment verdicts) from the state head."""
     raw = head_values(text, "阶段") + head_values(text, "阶段规则")
     phase = None
     if len(raw) == 1:
@@ -141,9 +138,10 @@ def header(text):
         phase = v if v in PHASES else None
     status = (head_values(text, "状态") or [""])[0]
     align = head_values(text, "Genome alignment")
-    m = re.search(r"Genome alignment\s*[:：]\s*([A-Z/-]+)", text)
-    value = align[0].split()[0] if align else (m.group(1) if m else None)
-    return phase, raw, status, value
+    section = HEAD.search(text)
+    source = section.group(1) if section else ANY_FENCE.sub("", text)
+    align.extend(v.strip() for v in re.findall(r"^Genome alignment[ \t]*[:：][ \t]*(.*)$", source, re.M))
+    return phase, raw, status, align
 
 
 def legacy_spec(text, spec, off):
@@ -154,9 +152,21 @@ def legacy_spec(text, spec, off):
     return bool(m) and m.group(1) < SCHEMA_DATE
 
 
-def light_slice(goal, card):
-    kind = (card or {}).get("work_kind") or (goal or {}).get("work_kind")
-    return (card or {}).get("change_tier") == "tweak" or kind in LIGHT_KINDS, kind in LIGHT_KINDS
+def shortcut_allowed(kind, card, rec):
+    return (kind in ("docs", "config") or card.get("change_tier") == "tweak") and not (
+        card.get("integration") or rec.get("integration"))
+
+
+def check_tweak(card, rep):
+    if card.get("change_tier") != "tweak":
+        return
+    size = card.get("slice")
+    limits = {"files": (1, 2), "net_lines": (1, 50), "mechanisms": (0, 0)}
+    if not isinstance(size, dict) or any(type(size.get(k)) is not int or not lo <= size[k] <= hi
+                                         for k, (lo, hi) in limits.items()):
+        rep.error("gate2: tweak requires explicit slice size: 1–2 files, 1–50 net_lines, 0 mechanisms")
+    if card.get("integration"):
+        rep.error("gate2: an integration slice cannot be a tweak")
 
 
 def frontend_hit(text, globs):
@@ -232,22 +242,25 @@ def check_slice_records(text, records, rep, find):
             rep.gap("%s: no `screenshot ✓ <path>` / `screenshot N/A <reason>` line (slice-exit checklist, status-report §3)" % tag)
 
 
-def check_record(rec, card, rep, find, light=False, docs=False):
+def check_record(rec, card, rep, find, work_kind):
     sid = rec.get("slice_id") or rec.get("slice") or "?"
     tag = "gate2-record[%s]" % sid
     if rec.get("result") != "green":
-        return
-    integration = bool((card or {}).get("integration")) or bool(rec.get("integration"))
+        rep.gap("%s: result must be green, got %r" % (tag, rec.get("result")))
+        return False
+    eligible = shortcut_allowed(work_kind, card, rec)
+    integration = bool(card.get("integration") or rec.get("integration"))
     receipt = rec.get("receipt") if isinstance(rec.get("receipt"), dict) else {}
     t = receipt.get("testify")
+    skipped = isinstance(t, dict) and t.get("status") == "n/a"
     if not isinstance(t, dict) or t.get("status") not in ("✓", "n/a"):
         rep.error("%s: green record without receipt.testify ✓ (testify not invoked)" % tag)
-    elif t.get("status") == "n/a":
+    elif skipped:
         if not nonempty(t.get("reason")):
             rep.error("%s: testify n/a without a reason" % tag)
         elif integration:
             rep.error("%s: an integration slice cannot skip testify" % tag)
-        elif not light:
+        elif not eligible:
             rep.error("%s: only a docs / config / tweak slice may record testify n/a" % tag)
     else:
         coord = t.get("coordinate")
@@ -256,18 +269,44 @@ def check_record(rec, card, rep, find, light=False, docs=False):
         card_path = t.get("plan_card")
         if not nonempty(card_path):
             rep.gap("%s: receipt.testify.plan_card missing" % tag)
-        elif not find(card_path):
+        elif not find(card_path, file_only=True):
             rep.gap("%s: plan_card %r not found" % (tag, card_path))
+    smoke = receipt.get("smoke")
+    tier = rec.get("tier")
+    if tier not in ("T0", "T1", "T2", "T3"):
+        rep.gap("%s: missing or invalid test tier" % tag)
+    if not isinstance(smoke, dict) or not (
+            (smoke.get("status") == "✓" and COORD.search(str(smoke.get("coordinate", "")))) or
+            (tier == "T0" and smoke.get("status") == "n/a" and nonempty(smoke.get("reason")))):
+        rep.gap("%s: receipt.smoke needs ✓ with coordinate (T0 may use n/a with reason)" % tag)
     review = receipt.get("review")
-    if not docs:
+    if work_kind != "docs":
         if not isinstance(review, dict) or review.get("status") not in ("✓", "skipped (user)"):
             rep.gap("%s: receipt.review missing (independent review ✓ or `skipped (user)`)" % tag)
         elif not (COORD.search(str(review.get("coordinate", ""))) or find(str(review.get("coordinate", "")) or "\0")):
             rep.gap("%s: review coordinate %r is no session, commit or existing file" % (tag, review.get("coordinate")))
-    if not light and not nonempty(rec.get("distill")):
+    if not nonempty(rec.get("evidence")):
+        rep.error("%s: green receipt needs `evidence` (the test results)" % tag)
+    if not eligible and not nonempty(rec.get("distill")):
         rep.gap("%s: distill missing (`<n> lessons → <where>` or `none: <reason>`)" % tag)
-    if light and t and isinstance(t, dict) and t.get("status") == "n/a":
-        return
+    shot, gap = rec.get("screenshot"), rec.get("screenshot_gap")
+    gap_ok = isinstance(gap, dict) and all(nonempty(gap.get(k)) for k in GAP_KEYS)
+    blob = " ".join(str(v) for src in (card, rec) for k, v in src.items()
+                    if k in ("slice", "files", "changed_files", "module", "smoke_recipe", "recipe", "proof", "evidence"))
+    hit = frontend_hit(blob.replace("\\", "/"), rep.globs)
+    visible = integration or hit or card.get("screenshot_required") or rec.get("screenshot_required")
+    if nonempty(shot):
+        if not find(shot, file_only=True):
+            rep.gap("%s: screenshot %r not found" % (tag, shot))
+    elif visible:
+        if gap_ok:
+            rep.warn("%s: no real screenshot — gap accepted only by the user: item=%s · reason=%s · fallback=%s"
+                     % (tag, gap["item"], gap["reason"], gap["fallback"]))
+        else:
+            surface = "marked integration false but names a frontend path (%s)" % hit if hit and not integration else "visible slice"
+            rep.error("%s: %s without a screenshot or a complete screenshot_gap {item, reason, fallback}" % (tag, surface))
+    if skipped and eligible:
+        return True
     kind = rec.get("evidence_kind")
     if kind is None:
         rep.gap("%s: evidence_kind missing (real | diagram)" % tag)
@@ -277,48 +316,23 @@ def check_record(rec, card, rep, find, light=False, docs=False):
         rep.error("%s: a prototype never closes Gate 2 (use real or diagram)" % tag)
     if kind is not None and not nonempty(rec.get("evidence_reason")):
         rep.gap("%s: evidence_reason missing (why this evidence tier)" % tag)
-    shot, gap = rec.get("screenshot"), rec.get("screenshot_gap")
     if integration:
-        gap_ok = isinstance(gap, dict) and all(nonempty(gap.get(k)) for k in GAP_KEYS)
         if kind == "diagram" and not gap_ok:
             rep.error("%s: a front-end/back-end integrated slice needs real evidence, not a diagram" % tag)
-        if nonempty(shot):
-            if not find(shot):
-                rep.gap("%s: screenshot %r not found" % (tag, shot))
-        elif gap_ok:
-            rep.warn("%s: no real screenshot — gap accepted only by the user: item=%s · reason=%s · fallback=%s"
-                     % (tag, gap["item"], gap["reason"], gap["fallback"]))
-        else:
-            rep.error("%s: integration slice without a screenshot or a complete screenshot_gap {item, reason, fallback}" % tag)
     elif kind == "diagram":
         d = rec.get("diagram")
         if not nonempty(d):
             rep.error("%s: evidence_kind=diagram needs `diagram` (path or spec § of the architecture / flow diagram)" % tag)
         elif "§" not in d and not find(d):
             rep.gap("%s: diagram %r not found" % (tag, d))
-        if not nonempty(rec.get("evidence")):
-            rep.error("%s: evidence_kind=diagram needs `evidence` (the test results)" % tag)
-    elif kind == "real" and nonempty(shot) and not find(shot):
-        rep.gap("%s: screenshot %r not found" % (tag, shot))
-    if not integration:
-        sl = (card or {}).get("slice")
-        blob = " ".join(str(v) for src in (card or {}, rec) for k, v in src.items()
-                        if k in ("files", "changed_files", "module", "smoke_recipe", "recipe", "proof", "evidence"))
-        blob += " " + (json.dumps(sl, ensure_ascii=False) if isinstance(sl, dict) else "")
-        hit = frontend_hit(blob, rep.globs)
-        gap_ok = isinstance(gap, dict) and all(nonempty(gap.get(k)) for k in GAP_KEYS)
-        if hit and not (nonempty(shot) or gap_ok):
-            rep.error("%s: marked integration false but names a frontend path (%s) — set integration true and add a real "
-                      "screenshot (or a complete screenshot_gap)" % (tag, hit))
+    return False
 
 
-def check_cards(found, text, rep, phase, status, light):
+def check_cards(found, text, rep, phase, shortcut, align):
     goal, g1, g2, g3 = (found.get(k) for k in ("goal-card", "gate1", "gate2", "gate3"))
     tier = (g2 or {}).get("change_tier")
-    sl = (g2 or {}).get("slice") or {}
-    if tier == "tweak" and isinstance(sl, dict) and (
-            (sl.get("files") or 0) > 2 or (sl.get("net_lines") or 0) > 50 or (sl.get("mechanisms") or 0) > 0):
-        rep.error("gate2: change_tier tweak exceeds ≤2 files / ≤50 net lines / no new mechanism — use slice")
+    if g3 is not None and rep.strict and g3.get("verdict") != "pass":
+        rep.error("gate3 verdict is %s, not pass — roll back to engineering" % g3.get("verdict"))
     if g3 is not None and (g3.get("verdict") not in ("pass", "fail", "no_power") or not nonempty(g3.get("gear"))
                            or not COORD.search(str(g3.get("coordinate", "")))):
         rep.error("gate3: needs verdict pass|fail|no_power, gear and a ses_…@HH:MM / commit coordinate")
@@ -341,32 +355,22 @@ def check_cards(found, text, rep, phase, status, light):
             gr = str(g1.get("grounding", ""))
             if not (COORD.search(gr) or gr.startswith("n/a")):
                 rep.gap("gate1: grounding missing (`neuron-looper-bg-memory` call coordinate, or `n/a: <reason>`)")
-        _, _, _, align = header(text)
-        if align is None:
-            rep.gap("phase %s: state head has no `Genome alignment:` line" % phase)
-        elif align in ALIGN_BAD:
-            rep.error("Genome alignment %s: align the spec's Terms rows before any spec or code write" % align)
+        if not align:
+            rep.error("phase %s: state head has no `Genome alignment:` line" % phase)
         if (g2 or {}).get("integration") and not re.search(r"pm✓[^\n]*(%s)|pm n/a" % COORD.pattern, text):
             rep.gap("integration slice: no `pm✓@<coordinate>` (or `pm n/a: <reason>`) — run neuron-looper-pm for a new user-visible surface")
         if tier == "paradigm" and not re.search(r"brainstorm✓[^\n]*(%s)" % COORD.pattern, text):
             rep.gap("paradigm slice: no `brainstorm✓@<coordinate>`")
     if idx >= 4 and "gate2-record" not in found:
         rep.error("phase %s: no gate2-record — engineering cannot jump past testify" % phase)
-    if idx >= 5 and not light:
-        if g3 is None:
-            rep.error("phase %s: no gate3 verdict card (only docs / config / tweak slices may go engineering → ship)" % phase)
-        elif g3.get("verdict") != "pass":
-            rep.error("phase %s: gate3 verdict is %s, not pass — roll back to engineering" % (phase, g3.get("verdict")))
-
-
-def blocks_records(text):
-    return {d.get("slice_id", ""): d for k, d in blocks(text) if k == "gate2-record" and isinstance(d, dict)}
+    if idx >= 5 and g3 is None and not shortcut:
+        rep.error("phase %s: no gate3 verdict card (only reasoned docs / config / tweak shortcuts may omit it)" % phase)
 
 
 def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs=()):
     with open(spec, encoding="utf-8") as fh:
         text = fh.read()
-    phase, raw, status, _ = header(text)
+    phase, raw, status, align = header(text)
     auto = phase in STRICT_PHASES or "已收口" in status
     rep = Report(strict or auto)
     rep.auto = auto and not strict
@@ -376,32 +380,56 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
              for g in r.split(",") if g.strip(" `")]
     rep.globs = FRONT_GLOBS + tuple(globs) + tuple(heads)
     find = resolver(spec, root)
-    cards, records, found = {}, {}, {}
+    cards, records, verdicts, found = {}, {}, {}, {}
+    current = ""
     for kind, data in blocks(text):
         if isinstance(data, Exception):
             rep.error("block `%s` is not valid JSON: %s" % (kind, data))
             continue
         if not isinstance(data, dict):
             continue
-        found[kind] = data  # the latest block of each kind
+        if kind in ("gate2", "gate2-record", "gate3") and "slice_id" in data and not nonempty(data["slice_id"]):
+            rep.error("%s: invalid slice_id" % kind)
+            continue
+        if kind in ("goal-card", "gate1"):
+            found[kind] = data
         if kind == "gate2":
-            cards[data.get("slice_id", "")] = data
+            current = data.get("slice_id", "")
+            cards[current] = data
+        elif kind == "gate3":
+            verdicts[data.get("slice_id", current)] = data
         elif kind == "gate2-record":
             records[data.get("slice_id", "")] = data  # the latest record per slice wins
+    if (phase_mode or rep.strict) and align and (len(align) != 1 or not ALIGN_OK.fullmatch(align[0])):
+        rep.error("Genome alignment %r: exactly one OK verdict required" % align)
     if phase_mode and phase is None:
         rep.warn("phase: state-head `阶段` %s → %s" % ("missing" if not raw else "unknown/duplicate %r" % raw, RESTART))
+    # A phase transition always belongs to the latest card, even with a historical --slice filter.
     if slice_id is not None:
-        records = {k: v for k, v in records.items() if k == slice_id}
-    if not records:
-        rep.gap("no gate2-record%s: Gate 2 has no receipt" % (" for slice %s" % slice_id if slice_id else ""))
+        if not (phase_mode or auto):
+            current = slice_id
+        records = {k: v for k, v in records.items() if k in (slice_id, current)}
+        if slice_id != current and slice_id not in records:
+            rep.gap("no gate2-record for requested slice %s" % slice_id)
+    found["gate2"] = cards.get(current)
+    found["gate3"] = verdicts.get(current)
+    if current in records:
+        found["gate2-record"] = records[current]
+    if not records or (cards and current not in records):
+        rep.gap("no gate2-record for slice %s: Gate 2 has no receipt" % (current or slice_id or "?"))
+    for sid, card in cards.items():
+        if sid == current or sid in records:
+            check_tweak(card, rep)
+    shortcut = False
     for sid, rec in records.items():
-        card = cards.get(sid) or (cards.get("") if len(cards) == 1 else None)
-        light, docs = light_slice(found.get("goal-card"), card)
-        check_record(rec, card, rep, find, light, docs)
+        card = cards.get(sid, {})
+        work_kind = card.get("work_kind") or found.get("goal-card", {}).get("work_kind")
+        skipped = check_record(rec, card, rep, find, work_kind)
+        if sid == current:
+            shortcut = skipped
     if slice_id is None:
-        check_slice_records(text, {k: v for k, v in blocks_records(text).items()}, rep, find)
-    light, _ = light_slice(found.get("goal-card"), found.get("gate2"))
-    check_cards(found, text, rep, phase if phase_mode else None, status, light)
+        check_slice_records(text, records, rep, find)
+    check_cards(found, text, rep, phase if phase_mode or rep.strict else None, shortcut, align)
     prose = ANY_FENCE.sub("", text)
     for no, line in enumerate(prose.splitlines(), 1):
         if "<" in line:
@@ -411,7 +439,7 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
                 rep.gap("line %d: `%s✓` without a coordinate (ses_…@HH:MM or commit hash) (✗ not invoked)" % (no, role))
         if "workspace✓" in line and not re.search(r"unregistered\s*\d", line):
             rep.gap("line %d: `workspace✓` without workspace-hygiene.py counts" % no)
-        if "align✓" in line and not any(v in line for v in ALIGN_OK + ALIGN_BAD):
+        if "align✓" in line and not re.search(r"\bOK\b", line):
             rep.gap("line %d: `align✓` without a term-gate verdict" % no)
     if rep.legacy:  # predates the v81 receipt schema: report everything, block nothing
         rep.warns = ["[legacy] " + m for m in rep.errors] + rep.warns

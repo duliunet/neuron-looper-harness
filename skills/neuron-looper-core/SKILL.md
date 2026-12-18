@@ -5,48 +5,51 @@ description: "Generic rules of every <prefix>-looper-milestone instance: lane sw
 
 # Neuron Looper Core (v80)
 
-Purpose: the single copy of the milestone loop's rules. An instance `<prefix>-looper-milestone` carries only project parameters and loads this file first. No instance for the prefix → `neuron-looper-initialize`. Replies, question options and new specs or docs follow `references/language.md` (the user's current language; English and Chinese aliases are accepted equally; existing files keep theirs).
+Each `<inst>` (`<prefix>-looper-milestone/`) loads core first. No instance → `neuron-looper-initialize`. Only `<inst>/references/` carries project facts. On load, version or field questions check `references/router-detail.md` § Instance contract. Missing core or version below `core_min` → stop. Follow `references/language.md` (user language, both aliases, preserve existing file language).
 
 | Lane (exactly one per invocation; v38 total function) | Signal | Read next |
 |---|---|---|
-| instance reply tier Q (answer) / R (report) | handled by the instance's `## 0 Reply tier` before this file loads; loaded anyway → stop here and answer within the instance's tool-call limit, no Stage 0 | the instance `SKILL.md` § 0 |
-| every entry, before the lane (tiers X / D) | Genome (entry seed, first project file, before the spec) → alignment preflight (one command) → Stage 0 → 0b → Gate -1 → 0c → 0d (gene scan, first entry of a session) | `<inst>/references/<prefix>.genome.md` (fallback `terms.md`), then `references/spec-control.md` |
+| Q / R | instance §0 only, obey its tool cap, no Stage 0 | instance SKILL.md |
+| X / D before routing | shared seed once per session before spec → ALIGN → 0 → 0b → Gate −1 → 0c → 0d (first user-facing entry) | `<inst>/references/<prefix>.genome.md` (fallback `terms.md`), then `references/spec-control.md` |
 | empty-goal bare invoke (no working spec, no named goal, no `[manager-tick]`) | Stage 0 patrol only → surface the 在办 head → one goal question (question panel) → write the `goal-card`; no read-table preload, no construction, no harness call | `references/router-detail.md` § Entry |
 | management | first line carries `[manager-tick]` | `neuron-looper-manager/references/management-lane.md` |
 | construction | spec `施工中` + a workable item + this slice's own Gate 0 + non-exploratory wording | `references/build.md` |
-| goal switch (a user turn names a goal / spec other than the working one) | new entry: Stage 0c recap of the old spec's state head → new `goal-card` → route this table again; the old route never carries over | `references/spec-control.md` |
+| changed goal/spec | recap old head (0c), new goal-card, reroute from scratch | `references/spec-control.md` |
 | discussion (fallback; writes no code) | everything else, `暂停 / 已收口 / 搁置` included | `references/discussion.md` |
 
-Fatal iron rules: ① ★EXPLICIT INVOKE★ = a real Skill-tool call as the next tool call, with receipts (`harness✓ engineering✓`, `testify✓ smoke✓`, per slice); each ✓ cites that call's coordinate `ses_…@HH:MM` — none, or "已调入" prose, = `✗ not invoked`. ② Gates are artifacts: no advance without the stage's spec block (`goal-card` · `gate1-verdict` · `gate2-card` · `gate2-record`); self-runs never close Gate 2 — Gate 2 needs a real `Skill(neuron-looper-testify)` call after engineering returns green, then `neuron-looper-harness/scripts/receipt-check.py <spec> --phase`; no receipt blocks slice exit and close. ③ Slice exit: smoke + build/deploy green → `gate2-record` → next action is the slice-exit checklist (`neuron-looper-harness/references/status-report.md` §3: testify · smoke · screenshot · deploy · independent review · plan) verbatim, before Gate 3 and any next slice, ending `⑤ 已完成 x/y≈p%（剩 n 项）· 下一步`. A compaction summary / handoff card must carry that checklist and the evidence-tier requirement (a visible-surface slice lists a real-device screenshot path or `screenshot_gap`, per slice, also inside a batch); the first harness call after a compaction re-reads `status-report.md` §3 before the next slice exit. ④ Diagnosis: the 2nd pivot or an unreproduced root cause → a discriminating experiment (`neuron-looper-testify` §5d) before any further fix; cap 7 rounds or the 3rd root-cause pivot → blocker card in `⏳`, ask. ⑤ Shared framework substrate: no edit without a signed proposal; code is the only truth. ⑥ Version `A.B.C.D` for anything leaving the machine: fix C+1; major B+1, C=0; A user-only; D = commit count; one bump per change. ⑦ Diagram gate: before construction's first edit or build (discussion's last step, or construction's first if discussion was skipped) show an approach diagram (`neuron-looper-core/references/diagram.md`) and ask; explicit yes → build + `plan-confirm` record; else discussion.
+## Fatal rules
+
+① ★EXPLICIT INVOKE★ = next tool call, actual Skill every slice. Missing required skill → stop. Cite each call's `ses_…@HH:MM` (`harness✓ engineering✓`, `testify✓ smoke✓`). Crew rounds also record `crew✓ <n> units · <m> agents`. Prose alone = `✗ not invoked`.
+② No advance without `goal-card`, `gate1`, `plan-confirm`, `gate2`, `gate2-record` at their stages. Green engineering → next call `Skill(neuron-looper-testify)` then required smoke. Only non-integrated docs/config/eligible tweak with reasoned `testify n/a` may skip to ship. Existing Gate 3 must pass. Missing receipts or failing `neuron-looper-harness/scripts/receipt-check.py <spec> --phase` blocks exit/close.
+③ Smoke + build/deploy green → gate2-record → immediately copy `neuron-looper-harness/references/status-report.md` §3 checklist verbatim into record and report before Gate 3 or next slice (testify, smoke, screenshot, deploy, independent review, plan, `⑤ 已完成 x/y≈p%（剩 n 项）· 下一步`). Handoff/compaction summaries carry checklist and evidence tiers. Visible → real-device screenshot path or accepted screenshot_gap per slice even in batches. First harness call after compaction re-reads §3 before exit.
+④ Pivot two or unreproduced cause → discriminating experiment (testify §5d) before further fixes. Round seven or pivot three → blocker card in `⏳`, ask.
+⑤ Signed proposal before shared framework edits. Code is truth.
+⑥ Anything leaving machine: A.B.C.D once per change, fix C+1, major B+1 and C=0, A user-only, D commit count.
+⑦ Before first construction edit/build show approach diagram (`references/diagram.md`), ask and record yes in `plan-confirm`, else discussion. Do this last in discussion or first if skipped.
+
 Working aloud (all entries, build/test included): before each tool call, a line on what it does and the fork it settles (one line per mechanical batch). After the 30th tool call since the last checkpoint, the next message is `▷ checkpoint N: 已做 · 发现 · 卡点 · 下一步` before any further tool call. Same approach failed twice or evidence contradicts the plan → stop and say so, then ④.
 Scripts are optional helpers and shell snippets are POSIX examples (Windows: Git Bash / WSL or the PowerShell equivalent); exit 2 (usage) → fix the call once; still failing, a traceback or no interpreter is "cannot run", not a FAIL or PASS → do the step by hand and say so.
-Rest: see the read table below — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
-
-## Instance contract
-
-`<inst>` = `<prefix>-looper-milestone/`; project facts live only in `<inst>/references/`. Version check, `core_min`, `looper-project` fields: `references/router-detail.md` § Instance contract (read when loading an instance, or a version / field question comes up).
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
+Parallelize only independent read-only checks or isolated tests. Keep order, approvals, statuses and evidence. See the same file’s §3 for seed refresh and **Per-Stage Fetch Manifest** for batches.
 
 ## Read-on-entry table
 
 | Moment | Read |
 |---|---|
-| Every entry, before the working spec (the entry seed) | `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); then `references/spec-control.md` |
-| Lane = discussion | `references/discussion.md` |
-| Lane = construction (Gate 0' → Stage 3 report) | `references/build.md` |
 | Gate 1 → Gate 3 | `references/gates.md` |
 | Stage 5 → Stage 9 · deploy · wrap · close | `references/ship.md` |
 | Any package / build that leaves the machine, including via a project deploy skill | `references/ship.md` Stage 5 item 2 (version) first |
 | A question, option list, new heading, or a user pick (accept / edit / gear) | `references/language.md` |
-| Writing or aligning a spec · a term is new or changes · a diff implements a defined term | `references/term-pointers.md` (entry seed: first read, re-check at gates and before a spec/code write, ask the user to keep it current); the table is `<inst>/references/<prefix>.genome.md` (fallback `terms.md`); checker `scripts/term-gate.py` |
+| Spec writing/alignment, new or changed term, term implementation | `references/term-pointers.md`, current seed, `scripts/term-gate.py`. Ask user to keep terms current. |
 | A template / procedure behind a condensed step | `references/<x>-detail.md`, that heading only |
-| Full router text (stage chain, stop list, lane rules) | `references/router-detail.md`, that heading only |
+| Stage sequence, crew stop exceptions or lane edge cases | `references/router-detail.md`, that heading only |
 | A discipline's scope is unclear | `references/disciplines.md` |
-| Round came from a ticket (Stage 8b) | `references/ticket.md` + `<inst>/references/ticket.md` when present |
+| Ticket round (Stage 8b or before claiming unreadable) | `references/ticket.md` + `<inst>/references/ticket.md` when present |
 | Multi-agent work this round (a batch of ≥ 3 independent issues → mandatory: `goal-card.batch`, `crew✓@<coordinate>`) | ★EXPLICIT INVOKE★ `neuron-looper-crew` + `references/crew.md` |
 | Gate -1 veto check · Stage 6 write-back | `<inst>/references/case-law.md` (grep a named mechanism) |
-| Paths, remotes, build args, hook mode | `<inst>/references/repo-map.md` |
+| Paths, remotes, build args, owners | `<inst>/references/repo-map.md` |
 | SHIP push policy · per-person config | `<inst>/references/project.md` |
-| A verified flow will repeat · a fix needs a regression | ★EXPLICIT INVOKE★ `<prefix>-testcase` |
+| A verified flow will repeat · fix regression · delivery · user requests case | ★EXPLICIT INVOKE★ `<prefix>-testcase` |
 | Explaining a chain / root cause / fork / UI change | Read `neuron-looper-core/references/diagram.md` |
 | Before any choice question (panel or text), every lane and gear | `neuron-looper-harness/references/discussion-protocol.md` §2c |
 | Anything else project-specific | the instance's own read table |
@@ -57,18 +60,14 @@ Rest: see the read table below — on entering a row, the next tool call is a `R
 1. Code is the only source of truth; skills, memory, comments are leads.
 2. Deleting code deletes its comments and updates every skill that names it, same commit.
 3. Comments, skills and the latest spec disagree → ask; never pick silently.
-4. ★EXPLICIT INVOKE★ = real Skill call, every slice; found late → invoke now with the diff, record "invoked after N edits".
-5. Every repository edit goes through `neuron-looper-engineering`; construction Stage 3 invokes `neuron-looper-harness` unless this slice has a `🏗 奠基记录`.
+4. ★EXPLICIT INVOKE★ = real Skill call, every slice; found late → invoke now with spec and diff, record "invoked after N edits".
+5. Every repository edit invokes `neuron-looper-engineering`. Core back-end algorithms, framework base and uncertainty always require full harness and mandatory fresh-session independent review. Prior grounding never waives either. Otherwise default to harness. Direct engineering requires an eligible tweak or the user's explicit request for engineering (work-kinds.md §2b.1).
 6. Change ledger from the first edit; Stage 3 ends with a prose construction report opened by the status flow.
-7. Next-item handoff = question panel (one question, recommended first), after a `⏳ 待你决定` row and the Stage 0c recap.
+7. Next-item handoff = question panel (one question, recommended first, name preconditions), after a `⏳ 待你决定` row and Stage 0c recap. One actionable item → announce and start within authorization. In crew mode the authorization card replaces the between-slice panel only within scope.
 
-Options before asking (outside the 0–7 numbering): no choice question until every option has a plain-words name, 是什么 · 改了什么 · 代价/风险 · 推荐, and — when options differ in structure or flow — an inline PNG diagram in the same message; never an undefined code (A/B/C, P1–P3, S1–S3) as an option name. Full text `references/disciplines.md` § Options explained before asking.
+Before any choice: plain names (no undefined codes), meaning, change, cost/risk and recommendation per option, inline PNG in the same message for structural/flow differences (`references/disciplines.md`).
 
-Maintain two state-head rows when spec writes are authorized: `状态` (lifecycle: 讨论中 / 暂停 / 施工中 / 已收口 / 搁置 — the only lane switch input) and `阶段` (`brainstorm` / `spec` / `engineering` / `testify` / `gates` / `ship` / `close` — the next-action input; each value's next artifact and skill: `references/spec-control-detail.md` § Phase → next action). `阶段规则` stays accepted as a legacy alias; a missing or unknown `阶段` → set `brainstorm` and restart in the discussion lane; `neuron-looper-harness/scripts/receipt-check.py <spec> --phase` checks legal transitions (no `engineering → close` without testify; only docs / config / tweak may go `engineering → ship`). Entry preflight: run the genome-alignment checker (`references/term-pointers.md` §1) before the first spec or code write; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` stops the slice until the rows are aligned.
-
-## Stage chain
-
-Stage 0–0c → MODE → discussion | construct → gates → ship; each block's rules live in the reference the read table routes to. One-line-per-block form: `references/router-detail.md` § Stage chain (when the lane or next block is unclear).
+On authorized writes maintain `状态` (lifecycle/lane only) and `阶段` (next action, legacy `阶段规则`) at entry/exit. See `references/spec-control-detail.md` § Phase → next action. Missing/unknown → reset to `brainstorm` and restart discussion. At every exit run `receipt-check.py <spec> --phase`. Before spec/code writes require genome alignment OK. DRIFT / MISSING-TERMS / UNPARSABLE → stop until aligned.
 
 Every stage exit rewrites the spec `▶ 状态头`; every design / build / test report opens with the status flow (`neuron-looper-harness/references/status-report.md`), block ④ = the 3-level git sweep; every progress report and confirmation ask carries the Design + Alignment lines (`status-report.md` §2b), never a bare "next step?" / "start?".
 

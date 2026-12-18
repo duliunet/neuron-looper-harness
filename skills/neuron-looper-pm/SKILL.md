@@ -76,11 +76,11 @@ All user-facing output follows the user's current language (`neuron-looper-core/
 
 ## Read-on-entry table (progressive disclosure)
 
-**Rule of the next read**: on entering a row's moment, the next tool call is a `Read` of that file — unless it was read in this session after the last context compaction.
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 | Moment | Read |
 |---|---|
-| Every entry, before the working spec (the entry seed) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; rules: `neuron-looper-core/references/term-pointers.md`) |
+| Session entry, before the working spec (once per session) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; rules: `neuron-looper-core/references/term-pointers.md`). Refresh per `neuron-looper-harness/references/read-budget.md` §3. |
 | Phases 1–3 and the `🎯 需求确认单 (pm)` card format | `references/phases.md` |
 | Phase 1 question technique | `references/elicitation.md` |
 | Phase 1 project lens (when the invoking project's `repo-map` names `product_lens`) | that path (a local file or a shared project-corpus file) |

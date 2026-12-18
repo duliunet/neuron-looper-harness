@@ -1,55 +1,19 @@
 # Construction lane — slice, baseline, core loop, construction report
 
-> Full text behind core `references/build.md` (condensed entry). Read only the section a row or the condensed file names — heading first, never the whole file by default.  **Read when**: the lane switch rules "construction", from Gate 0' to the Stage-3 exit report
-> The core router (`neuron-looper-core/SKILL.md`) holds the one-line form of every rule here; this file holds the procedure, templates and the reasons. Never restate a rule from here in the router at full length.
+> Procedures for `build.md`. Follow its stage order and the core SKILL.md stops. Fetch only the triggered section.
 
-## Stage steps covered by this file
+### Grounding receipts
 
-The binding step chain lives in `references/build.md`; this file holds only the procedures, templates and reasons below.
+Authorized direct entry: `harness n/a: <reason> engineering✓@<coordinate>`. Engineering green covers Gate 1 only. Main thread retains adjudication, receipts and gates regardless of delegation.
 
-**Construction lane** — Stage 3 is executed by ★EXPLICIT INVOKE★ of
-`neuron-looper-harness` **unless** the slice already carries a grounding record
-**or** it meets `neuron-looper-harness/references/work-kinds.md` §2b.1 (`change_tier: tweak`).
-On the tweak path, invoke `neuron-looper-engineering` directly; the receipt is
-`harness n/a (change_tier: tweak) engineering✓`, and no 🏗 skip token is written
-(the next non-tweak slice still needs harness or a real grounding record).
-Harness grounds the slice (bg-memory panorama), rules convene-or-not, aligns the
-spec at its Gate 2, ★EXPLICIT INVOKE★s `neuron-looper-engineering`, writes the
-grounding record into the working spec, and returns control to the milestone.
-Engineering green returned by harness is the milestone's **Gate 1 only**; Gate 2
-smoke and Gate 3 domain verdict remain the milestone's own. Subagents are
-unrestricted: the milestone and engineering may spawn them whenever fan-out
-pays; the main thread keeps adjudication, the final receipts and the gates.
-
-**The grounding record is the skip token for an already-grounded slice.** A
-`change_tier: tweak` entry is a separate shortened path, not a grounding record,
-and does not skip later slices. The grounding record is a dated block harness
-appends to the working spec:
+**Grounding records support evidence reuse only.** Harness appends a dated block to the working spec.
 
 ```markdown
 ### 🏗 奠基记录 (harness)
-- <date> 切片「<slice name>」: 全景 <panorama file path> · 裁决 <no court / which court> · Gate 2 spec 已对齐 · engineering 绿 <commit> · receipt harness✓ engineering✓
+- <date> 切片「<slice name>」: 全景 <panorama file path> · 裁决 <no court / which court> · Gate 2 spec 已对齐 · engineering 绿 <commit> · receipt harness✓@<coordinate> engineering✓@<coordinate>
 ```
 
-Skip rule: a record exists **for this slice** → Stage 3 invokes engineering
-directly (the panorama and ruling of a slice do not change between its rounds).
-No record, a new slice, or a Stage-0b calibration that invalidated the slice →
-harness. The record is per slice, never per session, and never inferred: if it
-is not in the spec, the slice is not grounded — a bare "continue" is not
-evidence of grounding.
-
-**Mechanical skip-credential check (every construction-lane entry, before any code edit):**
-
-```bash
-grep -F "切片「<this slice>」" <working spec> | grep -F "receipt harness✓"
-```
-
-- Empty output → unless the slice meets work-kinds.md §2b.1 (`change_tier: tweak`),
-  the next tool call must be `Skill(neuron-looper-harness)`; no Edit / Write /
-  code-changing Bash before it. On the tweak path, invoke engineering directly and
-  record `harness n/a (change_tier: tweak) engineering✓` in the construction report;
-  do not write a 🏗 skip token.
-- Non-empty output → engineering may be invoked directly.
+Before editing, verify the route and current slice receipts. Refresh stale grounding. Run targeted unit tests for an eligible tweak and the full relevant suite otherwise.
 - Found after edits already started → invoke with the spec + existing diff and
   record "invoked after N edits"; never discard the changes.
 
@@ -120,13 +84,7 @@ ids. A row that maps to none is creep: revert it, or move it into the next
 slice's spec — and report it under workarounds and scars. "While I was in there" is not a
 slice.
 
-**Gate cadence per slice.** A slice passes Gate 1 + Gate 2 (its own done-when smoke
-plus the regression set) and lands its own commit before the next slice's spec is written.
-Gate 3 fires per slice when the slice changes domain semantics (parameter tuning, or the
-slice that completes a paradigm arm); plumbing slices with no semantic change
-close at Gate 2 with regression green, and the domain verdict fires at the slice
-that completes the semantic change — stated in that slice's done-when up front, so
-it is preregistered rather than decided after the numbers.
+**Gate cadence per slice.** Record the slice's own Gate 1 tests and green Gate 2 receipt before shipping. Outside the reasoned shortcut, run the routed smoke and regression checks and require Gate 3 pass for this slice. For work without a semantic change, use the applicable equivalence check. Preregister any later domain comparison in the completing slice's done-when. Never defer a required verdict.
 
 ### Repo sync discipline — pull before, full push after
 
@@ -158,28 +116,7 @@ root (`repo-map.md`). Do not follow a differently-named cloud or vendor copy.
 Product `<prefix>-looper-milestone` text is produced only by
 `neuron-looper-initialize` generate/upgrade — never hand-patched in the instance.
 
-Discipline 5 says the milestone never *waits* for an upstream router. These two
-rules say which upstream to *use* when one applies; neither weakens discipline 5.
-
-**`neuron-looper-harness` is Stage 3 of the construction lane, not an optional
-upstream.** The milestone ★EXPLICIT INVOKE★s it whenever the slice has no
-grounding record in the working spec (router "Lane switch"; "Construction lane" above); harness grounds,
-rules convene-or-not, aligns the spec, runs engineering, writes the grounding
-record, and hands control back. The **only** skip condition is a grounding
-record for this very slice — a checkable line in the spec, never an impression
-that "this is just a continuation". **If harness is unavailable or the user
-declines it, the loop proceeds standalone with no gate removed** — that is
-discipline 5 and it still holds.
-
-**The two-hop loss (v18).** Where the engineering call actually goes missing:
-harness's Gate 2 ends with the user signing off the spec, and "you may proceed" is
-read as "start editing" — the model, holding the whole context, folds engineering
-into itself and never issues the Skill call. Harness therefore carries the rule of
-the next tool call (after sign-off, the next tool call is `Skill(neuron-looper-
-engineering)`; no code edit before it) and returns engineering's exit report to the
-milestone instead of a one-line "green". The milestone checks the receipt before
-writing the grounding record (discipline 4) and posts the construction report
-before Gate 2 (discipline 6). Neither rule weakens discipline 5.
+Never wait for an upstream router. Stop and flag an unavailable required invocation. After sign-off and validated cards invoke engineering next, before code edits. Check its receipt before recording grounding. Return the complete report before milestone Gate 2.
 
 **When the user asks to connect their GitLab, the task source is
 `neuron-looper-gitlab` (★EXPLICIT INVOKE★).** Any request of the form "pull my
@@ -192,10 +129,6 @@ handling, `%2F` encoding, permission-404 judgment, and issue-vs-code staleness
 rule all live in that skill. The issue is a *requirement statement*, never a fact
 about the code: everything it asserts about current behavior is re-verified under
 discipline 1 before the slice is fixed.
-
-**Diagnosis cap (v38)**: seven rounds on the same blocker without a decisive result, or the 3rd root-cause pivot → blocker card into `⏳`, ask the user, never round eight; an unreproduced cause or the 2nd pivot → discriminating experiment (`neuron-looper-testify/references/discriminating-experiment.md`). Full text (rounds, pivots, card): `references/disciplines.md` § Diagnosis cap.
-
-**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep (`neuron-looper-harness/references/git-report.md`) — full text in `references/gates-detail.md` § Status flow at every exit.
 
 ## Goal-anchored construction (v33)
 

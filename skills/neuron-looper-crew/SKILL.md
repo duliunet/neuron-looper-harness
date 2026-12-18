@@ -18,7 +18,7 @@ Purpose: an execution style, not a gate — split a batch of independent issues 
 | Single-slice role blueprint | `neuron-looper-core/references/crew.md` (+ instance project-notes `## crew`) |
 
 Fatal rules: ① The main thread publishes, accepts and re-verifies; it never writes the implementation. ② Claims are written before dispatch; no two units share a path or port. ③ All briefs go out in one message, all in the background, each self-contained. ④ Adjudicate one report at a time and re-verify load-bearing claims — never relay. ⑤ Substrate changes, two-reading requirements and deployment are never dispatched; over-cap units are queued and named, never dropped.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 ## Sections (one-line form)
 

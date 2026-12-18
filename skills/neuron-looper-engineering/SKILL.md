@@ -5,24 +5,20 @@ description: "Self-driving dev loop for a repository: spec → test → implemen
 
 # Looper Engineering
 
-Purpose: self-driving loop for every repository edit — spec → reference → implement → ship → distill, gated by 10 principles, through the framework and product skill layers supplied by the calling milestone. User-facing output follows the user's language (`neuron-looper-core/references/language.md`); announce each stage. On entry write `阶段: engineering` in the state head; at green return hand over with `阶段: testify` (docs / config / tweak: `ship`, with `testify n/a` + reason).
+Purpose: self-driving loop for every repository edit — spec → reference → implement → ship → distill, gated by 10 principles, through the framework and product skill layers supplied by the calling milestone. User-facing output follows the user's language (`neuron-looper-core/references/language.md`); announce each stage. On entry write `阶段: engineering` in the state head; at green return hand over with `阶段: testify` (non-integrated docs / config / eligible tweak: `ship`, with `testify n/a` + reason).
 
-Fatal rules: ① Every repo edit (code, scripts, config, docs) goes through this loop — never hand-edit in the main thread, even one line. ② Code / scripts / config close on an **independent** review, never self-review — the one waiver is the user's explicit `skip review` on an ordinary change, never on a core back-end algorithm (`references/review-brief.md` § Skipping review); docs / trivial may self-review and must say so. ③ A process-level review finding is written back into the owning skill in the same round. ④ Never assume a framework: confirm the two skill layers before writing; read `references/code-conventions.md` before the first edit. ⑤ Delegation is free, but adjudication, receipts and gates stay on the main thread. ⑥ A green return ends with `next: Skill(neuron-looper-testify)` (Gate 2); your own runs and screenshots are self-test, never the acceptance receipt.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Fatal rules: ① Every repo edit (code, scripts, config, docs) goes through this loop — never hand-edit in the main thread, even one line. ② Code / scripts / config close on an **independent** review, never self-review — the one waiver is the user's explicit `skip review` on an ordinary change, never on a core back-end algorithm (`references/review-brief.md` § Skipping review); docs-only changes may self-review and must say so. ③ A process-level review finding is written back into the owning skill in the same round. ④ Never assume a framework: confirm the two skill layers before writing; read `references/code-conventions.md` before the first edit. ⑤ Delegation is free, but adjudication, receipts and gates stay on the main thread. ⑥ Outside the reasoned non-integration docs / config / eligible tweak shortcut, a green return ends with `next: Skill(neuron-looper-testify)` (Gate 2); your own runs and screenshots are self-test, never the acceptance receipt.
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3). Running a stage from this router alone skips its checklists.
+Parallelize only independent read-only checks or isolated tests. Preserve order, approvals, exits and evidence (§3).
 
-| Moment | Read (moved body) |
-|---|---|
-| Delegation / invocation / review-exit / layer rules in full | `references/entry-rules.md` |
-| `change_tier` handling · the five stages (one-line form) | `references/stages.md` |
-| Principles (one-line) · output hygiene · when to pause · exit report | `references/conduct.md` |
-
-## Read-on-entry table (progressive disclosure)
-
-**Rule of the next read**: on entering a row's moment, the next tool call is a `Read` of that file — unless it was read in this session after the last context compaction. Running a stage from this router alone skips its checklists.
+## Read-on-entry table
 
 | Moment | Read |
 |---|---|
-| Every entry, before the slice spec or any code (the entry seed) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`); re-read at every later stage and immediately before a spec or code write |
+| Session entry, before the slice spec or any code (the entry seed) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`) once. Refresh per `neuron-looper-harness/references/read-budget.md` §3. |
+| Delegation / invocation / review-exit / layer rules in full | `references/entry-rules.md` |
+| `change_tier` handling · the five stages (one-line form) | `references/stages.md` |
+| Principles (one-line) · output hygiene · exit report | `references/conduct.md` |
 | Stage 1 SPEC + Stage 2 REFERENCE (skill routing tables) | `references/spec-routing.md` |
 | An upstream API / version / known bug / standard is load-bearing | `neuron-looper-harness/references/web-research.md` |
 | First IMPLEMENT of the session, or two principles collide | `references/principles.md` (deeper: `references/core-engineering.md`) |
@@ -35,12 +31,12 @@ Rest: see the read table — on entering a row, the next tool call is a `Read` o
 | Stage 5 DISTILL | `references/distill.md` (machine-checkable lesson → `references/lintcollect.md`) |
 | Repo-root README reconcile after a milestone ships, or a docs slice rewrites it | `references/readme.md` |
 | Writing the exit report | `references/report.md` |
-| The scope of a rule or a pause rule is unclear | `references/rules-full.md` |
+| Unclear scope or stop condition | `references/rules-full.md` |
 
 ## One-line form
 
-- **change_tier**: `tweak` = one tight round (independent light review still required for code); `slice` = full Stage 3 (default); `paradigm` = full Stage 3 + independent review.
-- **Change report gate (every slice)**: before each slice's commit/push, stop and post `改动汇报 S<n>` — ① 改动 (item + why, one line each) ② `git diff --stat` verbatim ③ 关键 diff (logic hunks + why key) ④ build / vet / unit test output (+ frontend build if the frontend changed) ⑤ "未 commit、未 push，等待审核"; commit/push only after approval (`auto_push` does not waive it). The report and its approval ask carry the Design + Alignment lines (`neuron-looper-harness/references/status-report.md` §2b). Format: `references/ship.md`.
+- **change_tier**: `tweak` = one tight round for a clear, ordinary repository edit only (≤2 files, ≤50 net lines, no new mechanism, no API or contract change, no integration, harness `work-kinds.md` §2b). Independent light review still applies to code, scripts and config; `slice` = full Stage 3 (default); `paradigm` = full Stage 3 + independent review. Core back-end algorithm changes (concurrency/locks/queues, protocol framing or EOF/session lifecycle, data integrity/persistence, retry/timeout/scheduling state machines, framework base) and uncertain cases require the full harness and mandatory fresh-session independent review.
+- **Change report** — record `改动汇报 S<n>` before each commit per `references/ship.md` with Design and Alignment lines. After verification, required reviews and green tests, report the change and commit and push autonomously without a separate approval pause. Framework core changes, going live or production deployment, and destructive Git operations require explicit user approval before acting.
 - **Assume bugs (before independent review)**: assume the finished change has bugs; think through the likely bug directions (where they hide, why), then ask the user one round: review these directions (recommended) · `skip review` (ordinary changes only; never offered for a core back-end algorithm) · type your own. Dispatch the review with the chosen directions in the brief, unless skipped (`not reviewed (user skipped)`). Once per slice, not per inner round (`references/core-loop.md` step 3; `references/review-brief.md` § Skipping review).
-- **Stages**: 1 SPEC · 2 REFERENCE · 3 core loop · 4 SHIP · 5 DISTILL — details in `references/stages.md`.
-- **Principles / hygiene / pause / exit report**: `references/conduct.md` (full: `references/principles.md`, `references/report.md`).
+
+Stop for ambiguous goals, ungoverned design forks, changed feasibility/scope, user-owned decisions, three distinct failed fixes, or a rejected hook. Pivot two or unreproduced cause → experiment. Pivot three or round seven → blocker and ask (`references/rules-full.md`). Ask before acting on review findings (auto may settle routine ordinary findings only). Never decide core findings for the user. Missing five-dimension review artifact when required → review✗, no commit. Green exit requires `engineering-testify-handoff` and invocation receipts.

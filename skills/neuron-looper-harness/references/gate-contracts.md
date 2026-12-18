@@ -19,7 +19,7 @@ trip the validator.
 |---|---|---|
 | `goal` | string | non-empty |
 | `done_criteria` | string[] | at least 1; each observable |
-| `work_kind` | enum | `code` / `design` / `ops` / `research` / `docs` |
+| `work_kind` | enum | `code` / `config` / `design` / `ops` / `research` / `docs` |
 | `out_of_scope` | string[] | may be empty; each non-empty |
 | `batch` | int | optional: independent issues in this batch; ≥ 3 → `neuron-looper-crew` must fire (`crew✓@<coordinate>` or `crew n/a: <reason>`) |
 
@@ -54,9 +54,9 @@ the same failure as a skipped review, only harder to see afterwards.
 | `slice.files` | int | 1..5 |
 | `slice.net_lines` | int | 1..300 |
 | `slice.mechanisms` | int | 0..1 |
-| `slice_id` | string | optional; binds a record to this card |
-| `change_tier` | enum | `tweak` / `slice` / `paradigm`; `tweak` = ≤2 files, ≤50 net lines, 0 mechanisms (checked) |
-| `work_kind` | enum | optional per-slice override of the goal card's (`code` / `docs` / `ops` / `config` …); docs / ops / config are light slices |
+| `slice_id` | string | bind the current card, receipt and verdict by the same id. Use explicit ids for multi-slice specs |
+| `change_tier` | enum | `tweak` / `slice` / `paradigm`; `tweak` requires ≤2 files, ≤50 net lines, 0 mechanisms (checked) and ordinary non-core scope per `work-kinds.md` §2b (reviewed) |
+| `work_kind` | enum | per-slice override of goal kind. Only pure docs are review-exempt |
 | `smoke_recipe` | string | non-empty |
 | `proof` | string | non-empty |
 | `undo` | string | non-empty |
@@ -71,19 +71,19 @@ the same failure as a skipped review, only harder to see afterwards.
 |---|---|---|
 | `date` | string | `YYYY-MM-DD` |
 | `slice` | string | non-empty |
-| `slice_id` | string | optional; must match the latest card when present |
+| `slice_id` | string | match the current Gate 2 card |
 | `tier` | enum | `T0` / `T1` / `T2` / `T3` |
 | `recipe` | string | non-empty |
 | `result` | enum | `green` / `red` / `no_power` |
 | `evidence` | string | required for `green` / `red` |
 | `reason` | string | required for `no_power`: what is missing + its `⏳` row + a minimal-env proposal (or `none: <why>`) |
 | `screenshot` | string | required when `screenshot_required` is `true` |
-| `evidence_kind` | enum | `real` (real-device / production screenshot) / `diagram` (architecture or flow diagram + test results); `prototype` never closes. Required on green (`receipt-check.py --strict`) |
+| `evidence_kind` | enum | `real` (real-device / production screenshot) / `diagram` (architecture or flow diagram + test results); `prototype` never closes. Required for full green receipts (`receipt-check.py --strict`) |
 | `evidence_reason` | string | why this tier was used; required with `evidence_kind` |
 | `diagram` | string | path or spec § of the diagram; required when `evidence_kind=diagram` (`evidence` then holds the test results) |
 | `screenshot_gap` | object | `{item, reason, fallback}` when a required `real` capture is impossible; all three non-empty; the user accepts it |
 | `receipt.testify` | object | `{status, coordinate, plan_card}` (coordinate = `Skill(neuron-looper-testify)` call `ses_…@HH:MM`, or a commit hash for work recorded by commit; `plan_card` = path of the test plan card) or `{status: "n/a", reason}` |
-| `receipt.smoke` | object | same |
+| `receipt.smoke` | object | ✓ plus coordinate, or T0 n/a with reason |
 | `receipt.review` | object | `{status: "✓" \| "skipped (user)", coordinate}` — review session / commit / review file; required for every non-docs slice (tweak included) |
 | `distill` | string | `<n> lessons → <where>` or `none: <reason>`; required except docs / config / tweak |
 
@@ -91,33 +91,32 @@ the same failure as a skipped review, only harder to see afterwards.
 
 | Field | Type | Rule |
 |---|---|---|
+| `slice_id` | string | match the current Gate 2 card, see cross-block rules for untagged verdicts |
 | `verdict` | enum | `pass` / `fail` / `no_power`; `ship` needs `pass` |
 | `gear` | string | the declared gear |
 | `coordinate` | string | `ses_…@HH:MM` or commit of the verdict |
 
-Required before `阶段: ship`, except the docs / config / tweak shortcut (`engineering → ship` with `testify n/a` + reason).
+Core back-end algorithms, framework base and uncertainty always require full harness and mandatory fresh-session independent review. Prior grounding never waives either. Otherwise default to harness. Direct engineering requires an eligible tweak or the user's explicit request for engineering (work-kinds.md §2b.1). Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Record URL verification in the evidence and inspect the actual capture. The checker validates paths and gap fields only. Keep the green receipt, actual test results and frontend screenshot with URL verification.
 
 Cross-field rules:
 
-- `result=green` requires `testify.status=✓` with a coordinate.
-- `T1` / `T2` / `T3` green requires `smoke.status=✓` with a coordinate; only `T0`
+- Ship and close require `result=green` for the current slice. Require testify ✓ with invocation coordinate and existing plan card except on the reasoned shortcut. Run targeted unit tests for eligible tweaks, full relevant suite otherwise. Validate review, smoke tier, visible evidence and verdict independently.
+- `T1` / `T2` / `T3` green requires `receipt.smoke.status=✓` with a coordinate, even on the shortcut; only `T0`
   may use `smoke.status=n/a` plus a reason.
 - `status=✓` without `coordinate` is a blocking error — a bare `✓` counts as `✗`. A coordinate is a real tool call (`ses_…@HH:MM`) or commit; "已调入 / 已加载" prose is none. Same for slice-record `harness✓` / `engineering✓`.
 - `status=n/a` requires `reason`; testify `n/a` only for a docs / config / tweak slice, never an `integration` one.
-- A backend-only / library / framework slice (`integration` false) passes `--strict` with `diagram` + `evidence_reason` + test results; it is never asked for a screenshot or `screenshot_gap` (its slice record still writes `screenshot N/A <reason>`), unless its card or record names a frontend path — then `integration` must be true and a screenshot or gap is required. `integration=true` (front-end/back-end integrated UI) → `evidence_kind=real` + an existing `screenshot`, or a complete `screenshot_gap`; a diagram alone is `✗`. Any other green slice → `real` or `diagram`, with its reason.
-- `scripts/receipt-check.py <spec> [--slice <id>] --phase` (read-only, stdlib) checks all of the above, the `阶段` chain (each phase's cards; `gate2-record` before gates, `gate3 pass` before ship), `Genome alignment`, prose `role✓` coordinates (testify · smoke · harness · engineering · pm · brainstorm · crew · testcase · debug · grounding), `workspace✓` counts and `align✓` verdicts. Strict turns on at `阶段` gates / ship / close or `状态` 已收口 (or `--strict`); default mode only warns on older specs. Non-zero blocks slice exit and close. Missing / unknown `阶段` → WARN: set `brainstorm`, restart in the discussion lane. Manual fallback: walk the same fields by hand.
+- Visible UI (including frontend paths on non-integrated tweaks) requires an existing screenshot and URL verification or a complete user-accepted gap. An integration requires real evidence. A diagram alone never covers UI. Non-visible full checks may use diagram plus test results. Keep actual test results on shortcuts.
+- `scripts/receipt-check.py <spec> [--slice <id>] --phase` (read-only, stdlib) checks receipt structure and the `阶段` chain (each phase's cards; `gate2-record` before gates, `gate3 pass` before ship), `Genome alignment`, prose `role✓` coordinates (testify · smoke · harness · engineering · pm · brainstorm · crew · testcase · debug · grounding), `workspace✓` counts and `align✓` verdicts. Strict turns on at `阶段` gates / ship / close or `状态` 已收口 (or `--strict`); default mode only warns on older specs. Non-zero blocks slice exit and close. Missing / unknown `阶段` → WARN: set `brainstorm`, restart in the discussion lane. Manual fallback: walk the same fields by hand.
 - **Legacy exemption**: a spec with no `receipt-schema: v81` state-head row whose file name carries a date before 2026-12-08 gets warnings only (`[legacy]`), even in auto-strict phases; new specs carry the row; `--no-legacy` overrides.
 - An `integration` slice needs `pm✓@<coordinate>` (or `pm n/a: <reason>`); a `paradigm` slice needs `brainstorm✓@<coordinate>`.
-- `integration=true` requires `screenshot_required=true`, and a green record for
-  that slice requires `screenshot`.
+- Integration requires screenshot_required=true. A failed or no_power verdict always blocks shipping.
 
 Cross-block rules:
 
 - exactly one `goal-card` per spec;
-- `slice_id` is unique per kind (`gate2` / `gate2-record`), and `--latest` binds the
-  newest record to the newest card;
-- a record whose `slice_id` matches a card with `integration: true` must set
-  `screenshot_required: true` and carry `screenshot`.
+- The latest Gate 2 determines the current slice. Only its latest matching receipt counts. An untagged Gate 3 belongs to the preceding Gate 2.
+- Tweak size requires explicit integer files, net_lines and mechanisms within the limits above. Missing data blocks.
+- Only an explicit user skip on ordinary non-doc work can replace independent review. Config and code tweaks still require lightweight independent review.
 
 ### Review receipt — code slices (`gate2-record.receipt.review` is script-checked; this prose receipt is read-and-follow)
 
@@ -148,7 +147,7 @@ Pre-close self-check (before `result=green`, ship, or the slice-exit report):
   Exception: edits that only apply that receipt's own 建议 (P2) items (no behaviour change
   beyond the reviewer's ask, no new logic files) with tests rerun green keep the receipt
   current — record them in `post-review`. A 必改 / 应修 fix or any other edit is stale.
-- core back-end algorithm slice (`neuron-looper-engineering/references/review-brief.md`
+- core back-end algorithm, framework base or uncertain slice (`neuron-looper-engineering/references/review-brief.md`
   § Fresh-session final review): exactly one `fresh: yes` receipt (reviewer id in no earlier
   receipt), followed by at most one `fresh: main-confirm` receipt that answers each of its
   必改 / 应修 with `file:line` / test; both predate the push; no third reviewer round. Otherwise
@@ -188,14 +187,14 @@ Every such record — a `gate2-record` or a prose record, whatever its heading c
 
 ## Self-check (read-and-follow; no script)
 
-Before the first tool call of the next stage, re-read the spec's blocks and tick each line; any unticked line → fix the block first, never advance with a known-bad card.
+Only an eligible tweak with all required inputs, genome seed and valid same-scope authorization already present may write the three blocks together. Otherwise write per stage and wait for missing decisions. Never pre-write approval. Perform a single clean read-back per write. Check goal-card and gate1 in order, confirm sign-off, then check gate2. Stop at the first failed item, correct it and repeat before advancing.
 
 | Advancing past | Blocks that must exist and pass |
 |---|---|
 | Stage 0 | `goal-card` (exactly one) |
 | Gate 1 | + `gate1` |
 | Gate 2 | + `gate2` |
-| Gate 2 record | + `gate2-record`; the newest record's `slice_id` == the newest `gate2` card's (when the card has one); a lone `gate2-record` is not a pass |
+| Gate 2 record | + `gate2-record`; the latest matching receipt for the current Gate 2 slice is green; a lone `gate2-record` is not a pass |
 
 For every block checked:
 

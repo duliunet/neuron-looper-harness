@@ -1,11 +1,6 @@
 # Spec control — load, calibrate, audit
 
-> Full text behind core `references/spec-control.md` (condensed entry). Read only the section a row or the condensed file names — heading first, never the whole file by default.  **Read when**: every invocation, before the lane switch (Stage 0 → Stage 0b → Gate -1)
-> The core router (`neuron-looper-core/SKILL.md`) holds the one-line form of every rule here; this file holds the procedure, templates and the reasons. Never restate a rule from here in the router at full length.
-
-## Stage steps covered by this file
-
-The binding step chain lives in `references/spec-control.md`; this file holds only the procedures, templates and reasons below.
+> Procedures for `spec-control.md`. Follow its stage order and the core SKILL.md stops. Fetch only the triggered section.
 
 ### Gate -1 — corpus freshness audit
 
@@ -37,11 +32,13 @@ nothing in the spec body overrides it:
 | 目标进度 | 短期 x% · 中期 y% · 长期 z% (详见 ▶ 目标与进度; 短期 ≥90% 且三硬项勾上才许问开干) |
 | 当前切片 | <切片名> · 档位 · 分支 / commit |
 | 走到哪 | <阶段链位置, 例: Gate 2 冒烟两臂已跑, Gate 3 未点火> |
-| Genome alignment | OK (<n> rows) / DRIFT (<n>) / N/A / MISSING-TERMS / UNPARSABLE / MISSING · <date> (one-line verdict, see ALIGN) |
+| Genome alignment | Copy the checker verdict. Only OK permits advancement. |
 | 下一步 | <一句话, 下一次工具调用要做什么> |
 | ⏳ 待你决定 | <n> 项 (见 ⏳ 节) / 无 |
 | 最近证据 | <runs/ 路径 · commit · 判决表所在节> |
 ```
+
+### Phase → next action
 
 When spec writes are authorized, maintain exactly one `阶段` value in the state head on
 entering a phase and at its exit. `状态` is the lifecycle and the only lane-switch input;
@@ -63,8 +60,8 @@ values mean no automatic hint and a restart: set `阶段: brainstorm` and re-ent
 
 **Who updates it.** Only the agent that opens a phase writes `阶段` — at phase entry and
 at its exit — and the same agent keeps `状态` in step. A reviewer never edits the spec.
-The next entering agent verifies both rows; if the marker is missing or stale, it derives
-the phase from the spec's cards or asks, and rewrites the row on its next authorized write.
+The next entering agent verifies both rows; restart as above for missing, stale or conflicting markers.
+Recheck cards or ask before proceeding and correct the row on the next authorized write.
 
 **Rollback.** A failed independent review, a red testify / smoke, or a red Gate 3 sends
 `阶段` back to `engineering`. A user pause or shelve keeps `阶段` and sets `状态` to
@@ -72,10 +69,7 @@ the phase from the spec's cards or asks, and rewrites the row on its next author
 `gate1` / `plan-confirm` / `gate2` / `gate2-record` / `gate3`); `receipt-check.py --phase` checks the chain.
 
 Legacy mapping for reads: `entry` → `spec`, `discussion` → `brainstorm`, `build` →
-`engineering`. The entry pack resolves the alias but never writes it.
-Entry one-liner (every runtime, also in the instance entry pack): 冒烟+部署绿 → 立即填切片出口清单 → 再开下一片.
-The OpenCode entry pack may provide the matching reference path when it exists;
-the agent still checks the current phase and explicitly reads the needed rules.
+`engineering`. Write canonical values. Check the phase and explicitly read the relevant rules. After required verification and deployment pass, complete the slice-exit checklist before starting another slice.
 
 **Pending-decisions queue — every question to the user is a row first, a panel
 second.** Discipline 7's panel is the *display* of one row; the row is what
@@ -101,7 +95,7 @@ that shows a panel with no row here has produced the same incident.
 - **Resume blocks first.** Every model reads the state head, goals, current slice, pending and
   standing decisions, then targets history as needed; no model-version or stamp-based gating.
   If the state head is missing, read the file once and establish one when writing is authorized;
-  the sensitive-line loading guard below takes precedence over a full read. A truncated injected
+  the sensitive-line loading guard below takes precedence over a full read. A truncated
   snapshot is not evidence that omitted sections are empty; read the source before deciding.
 - **Writes** go directly into the one file: new records go under `## 追记 (<stage>)` or the
   matching section; no copies and no handover/restamped duplicates.
@@ -131,13 +125,15 @@ One spec, one working session. The claim is a JSON file beside the spec, not a l
 itself: `<spec-dir>/.spec-locks/<spec-stem>.json`, carrying `owner` · `specPath` · `prefix` ·
 `updatedAt` · `expiresAt` · `pid` · `host`.
 
+Run `prune` (alias `gc`) before acquiring. Verify release at every exit. Same CLI on all hosts (Python 3.8+ stdlib), self-test `python3 <skills>/neuron-looper-harness/scripts/spec-lock.test.py`.
+
 Acquire at Stage 0, once the working spec is settled and before the lane switch:
 
 ```bash
 python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--ttl 1800] [--force]
 ```
 
-- **Owner**: `--owner` > `NEURON_LOOPER_SESSION` > `OPENCODE_SESSION_ID` > `<host>:<pid>`.
+- **Owner** — pass a stable `--owner` or set `NEURON_LOOPER_SESSION`.
 - **Conflict**: another owner's live lock refuses (exit 3); do not `--force` without the user's
   word — the refusal means another session is working that spec.
 - Same owner renews; an expired lock is taken over; `--force` is the deliberate override.
@@ -148,15 +144,7 @@ python3 <skills>/neuron-looper-harness/scripts/spec-lock.py acquire <spec> [--tt
 
 Release at close, wrap-up or session end: `release <spec>`. An abnormal end is covered by the
 TTL, `gc` and `--force`, never by a promise of zero residue. A session normally holds one claim:
-acquiring a second spec while the first is live makes the newest the injected one, so release the
-old claim when the switch is deliberate.
-
-**What it does and does not do.** It never blocks reading, writing or editing a spec; it says
-nothing about edits, only about which session is expected to inject which spec. On OpenCode the
-entry pack reads the lock: the session's own live lock beats every pointer source, and a spec
-locked by another live session is not injected (`spec-locked`, with `lockedBy` / `lockSource` in
-the diagnosis). A harness without the hook uses this CLI as the whole mechanism. No lock file
-means no claim — never "nobody else touched it".
+release the old claim when deliberately switching specs. The lock is advisory and does not prevent edits. An absent lock cannot prove the spec is unchanged.
 
 ### Veto evidence carries coordinates — and expires with the code
 
@@ -321,16 +309,11 @@ handoff that cannot be written down is a handoff defect.
 finds drift large enough to invalidate the slice, stop and ask — the review is
 not a scope decision.
 
-### Genome — entry seed (every invocation, before the working spec)
+### Genome — entry seed
 
-**Why**: the genome is the project's key seed. Reading the spec first lets names and meanings drift. The seed is read first, re-checked at gates and before a write, and kept current by asking the user.
+Refresh per `neuron-looper-harness/references/read-budget.md` §3. Legacy fallback in use → offer upgrade step 11 when the owner is present. Neither file → ask once and stop loading the spec. Headless ticks never ask and still report the seed.
 
-**Do**, on every milestone / harness / brainstorm / engineering / pm entry, before Stage 0 loads the working spec:
-
-1. Read `<inst>/references/<prefix>.genome.md`. Missing → fall back to `<inst>/references/terms.md` (not yet renamed; offer upgrade step 11 when the owner is present). Neither file → one question, then stop loading the spec.
-2. Re-read the same file at every later stage gate, and again immediately before any write to a spec or to code (skip only if it was read after the last compaction *and* the file's mtime has not changed).
-3. Mid-discussion, if a new concept appears or a used meaning no longer matches its row: pause and ask (`references/term-pointers.md` §3). At most 5 questions this entry; the rest stay `待问`. Do not write the spec or the code until the user has answered, said 以后再问, or said 不收.
-4. Headless ticks (`[manager-tick]`) still Read the seed (for the report's genome line) but never ask.
+Mid-discussion, if a new concept appears or a used meaning no longer matches its row: pause and ask (`references/term-pointers.md` §3). At most 5 questions this entry; the rest stay `待问`. Do not write the spec or the code until the user has answered, said 以后再问, or said 不收.
 
 ### Stage 0d — Gene scan (the session's first invocation per milestone)
 
@@ -338,7 +321,7 @@ not a scope decision.
 
 **Runs** on the first invocation of a session, tiers X / D, discussion or construction lane, after the Stage 0c recap. **Does not run** in a `[manager-tick]` (no asks in a headless tick), an empty-goal bare invoke, or reply tiers Q / R.
 
-1. Read `<inst>/references/<prefix>.genome.md` (fallback `terms.md`). Header without the `类别` column (old format) → ask one question — upgrade it to the genome form (`neuron-looper-initialize` upgrade step 10) — and stop; no scan until it is upgraded. File still named `terms.md` → offer rename (upgrade step 11) as one question, then continue the scan on that file.
+1. Use the current entry seed (above). Header without the `类别` column (old format) → ask one question — upgrade it to the genome form (`neuron-looper-initialize` upgrade step 10) — and stop; no scan until it is upgraded. File still named `terms.md` → offer rename (upgrade step 11) as one question, then continue the scan on that file.
 2. List `.vscode/docs/<prefix>/spec-*.md` not named in `已扫描的 spec`, or modified after the scan date there. Nothing new → one line `基因扫描: 无新 spec` and go on.
 3. Extract candidates, honouring Stage 0a (a sensitive line is grepped by heading and definition-like sentences, never dumped). A candidate is a noun, metric, state, threshold or rule the spec defines or reuses as settled and that is absent from the table's names, former names and the `候选与不收` table. At most 8 per spec per scan; a spec over ~300 lines is read by headings plus its `术语` / `定义` / `口径` sections. Each goes into `候选与不收` as `待问` with its source (spec + section). Then list the spec in `已扫描的 spec` (`- <file> @ <date>`).
 4. Ask, one candidate at a time, most-reused first, in the `references/term-pointers.md` §3 form (recommended name · one-line definition · parent(s) · category; a chain asks the parent first). At most 5 questions per entry; the rest stay `待问` and the state head's `⏳` says `还有 n 条待问`. "先别问" ends the scan for this session.

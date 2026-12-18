@@ -34,16 +34,16 @@ Exceptions must be written, never silent: a slice with no user-visible surface s
 in one line and keeps its interface/log evidence; a slice with no runnable environment
 records the missing environment as a `👀 manual review` line instead of a `PASS`.
 
-**Invocation is mandatory in both lanes**, not only at Gate 2: development
+Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification. Outside this shortcut, invocation is mandatory in both lanes. development
 self-verification (T0/T1) invokes this skill to pick the tier and write the card before
 running; tester smoke (T2/T3) invokes it again for the independent cells. A slice that
 skipped the card records `testify✗` and cannot close.
 
 ### 1f. Evidence tier and the receipt
 
-Every green Gate 2 names its evidence tier and why (`gate2-record` `evidence_kind` + `evidence_reason`):
+Every full green Gate 2 names its evidence tier and why (`gate2-record` `evidence_kind` + `evidence_reason`):
 
-- **`real`** — a real-device / production screenshot. **Required only** when the slice joins a front-end surface to a back-end interface, is user-visible, and can actually be exercised (§1e; `gate2` `integration: true`). Engineering's own screenshots are self-test only, never the acceptance evidence; this leg produces and judges it.
+- **`real`** — a real-device / production screenshot. **Required** for frontend paths and visible changes, including tweaks and exercisable integrations (§1e; `gate2` `integration: true`). Engineering's own screenshots are self-test only, never the acceptance evidence; this leg produces and judges it.
 - **`diagram`** — an architecture / flow diagram (e.g. mermaid) plus the test results, for backend-only, library, framework or not-yet-wired slices (`diagram` path + `evidence`). State why no screenshot applies.
 - **Gap** — a `real` item that cannot be captured: `screenshot_gap {item, reason, fallback}`; the fallback is the best remaining evidence; the user accepts or rejects the gap. A prototype or mock never closes a functional cell.
 

@@ -3,7 +3,7 @@ name: neuron-looper-initialize
 description: "Generate or upgrade <prefix>-looper-milestone and its sibling brainstorm from the skeleton templates; upgrade retrofits the skeleton without touching case law. Manual."
 ---
 
-# Neuron Looper Initialize
+# Neuron Looper Initialize (v80)
 
 Purpose: generate a `<prefix>-looper-milestone` (thin instance on `neuron-looper-core`) plus its sibling `<prefix>-brainstorm` / `<prefix>-testcase`, or upgrade / migrate an existing one without touching case law.
 
@@ -15,22 +15,24 @@ Purpose: generate a `<prefix>-looper-milestone` (thin instance on `neuron-looper
 | What ports vs. what is a slot · thin layout | §0 · §1 (`references/skeleton-overview.md`) |
 
 Fatal rules: ① An existing milestone is upgraded, never regenerated (regeneration destroys case law). ② Never transplant another domain's case law; flesh grows from the target project's own loops. ③ Generic family skills are English, with no project names, paths, dates, hashes or figures; project facts go to a gitignored `<system>.local.md`. ④ No answer to "compiling green ≠ what green?" → do not generate. ⑤ Probe the toolchain read-only and install nothing without consent.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Rest: apply the stage reads rule below to both tables.
 
-## Read-on-entry table (progressive disclosure)
+## Read-on-entry table
 
-**Rule of the next read**: on entering a row's moment, the next tool call is a `Read` of that file — unless it was read in this session after the last context compaction.
+Archive paths start at the repository root. For legacy checklist audits only use `docs/archive/neuron-looper/initialize-archive/checklist-legacy.md`.
+
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 | Moment | Read |
 |---|---|
 | No milestone exists for the prefix → generate | `references/generate.md` + `references/skeleton/` (milestone-skill · brainstorm-skill · project · testcase · genome) |
-| A milestone exists → upgrade | `archive/versions.md` (deltas since its stamp), then the skeleton files those deltas touch |
+| A milestone exists → upgrade | `docs/archive/neuron-looper/initialize-archive/versions.md` (all deltas through the core SKILL.md version, including §2b steps 12–13), then the skeleton files those deltas touch |
 | Upgrading — the sibling `<prefix>-brainstorm` (same pass, step 5) | `neuron-looper-brainstorm/SKILL.md` (generic method); the instance keeps only `references/project-lens.md` |
 | Generating or upgrading — the sibling `<prefix>-testcase` (same pass, step 5) | `references/skeleton/testcase.md` + this file's testcase slot list |
 | Generating or upgrading — rules and reasons that must not be skipped | `references/anti-patterns.md` |
-| Generating or upgrading — toolchain prerequisites (harness hook, Remotion for PM stills) | `references/toolchain-probes.md` (hook detail: `references/harness-hooks.md`) |
-| New machine · fresh clone · reinstall · the per-turn hook is not installed | `references/machine-migration.md` (asset classes · manual install · verify · record) |
-| Changing the per-turn hook plugin (entry pack · prefix resolution · checkpoint · adapter · install steps) | `references/harness-hooks.md` §7 + `CHANGELOG.md` entry (`archive/versions.md` is frozen after v76) + `references/checklist.md` |
+| Generating or upgrading an instance | `references/toolchain-probes.md` (workspace anchor and optional rendering tools) |
+| New machine, fresh clone or reinstall | `references/machine-migration.md` |
+| Resolving the working spec or coordinating concurrent sessions | `references/harness-hooks.md` |
 | Before declaring a generation / upgrade done | `references/checklist.md` (including § Family hygiene) |
 | Case-law split (step ③, upgrade v17) | `references/case-law-split.md` |
 
@@ -41,4 +43,4 @@ Rest: see the read table — on entering a row, the next tool call is a `Read` o
 - **§1 Skeleton** (`references/skeleton-overview.md`): thin instances on a shared core — generic rules live once in `neuron-looper-core` / `neuron-looper-brainstorm`; the instance holds project routing and facts.
 - **§2 Generate** (`references/modes.md`): evidence first → ≤3 questions → copy skeleton + fill slots + sibling testcase → shared diagram component → seed 2–3 error rules → version banner; probe the toolchain before ③.
 - **§2c Shared components** (`references/modes.md`): shared skills (e.g. `neuron-looper-core/references/diagram.md`) are never forked per prefix.
-- **§2b Upgrade mode** (`references/modes.md`): detect existing milestones first; retrofit the skeleton per `archive/versions.md` deltas, case law untouched.
+- **§2b Upgrade mode** (`references/modes.md`): detect existing milestones first; retrofit the skeleton through the current core version, case law untouched.

@@ -11,19 +11,18 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 > words, `🏗 奠基记录` / `💸` ledger lines, gear names, the version stamp, label
 > strings, the panorama / README skeletons). A label the skeleton merely *talks
 > about* is English; a token it *emits and reads back* keeps its Chinese form. Generated `<prefix>-looper-milestone` instances are domain flesh,
-> not skeleton: their prose follows the target project's language — `neuron-looper-milestone`
-> included, since it is a project instance, not the skeleton. Everything any of
+> not skeleton. Their prose follows the target project language. Everything any of
 > them emits to the user follows the user's current language (`neuron-looper-core/references/language.md`).
 >
 > **Authoring rule for skeleton-family skills (user ruling; applies to every edit, not only generation).**
-> Everything except `neuron-looper-milestone` (and other `<prefix>-looper-milestone` instances) is a
+> Everything except `<prefix>-looper-milestone` instances is a
 > generic, shareable skill, so an edit to it must carry:
 > 1. **English only** — the artifact-template exception above is the sole place Chinese may appear.
 > 2. **No project content** — no product / repo / module names, file paths, symbols, hostnames or
 >    incident narratives. State the mechanism; the incident that taught it goes to the instance's case law.
 > 3. **No dates, commits or verdict figures** — no `(YYYY-MM-DD)` stamps, hashes, counts or measured
->    numbers as evidence. A rule's **Why** is a generic one-liner; its history goes to `CHANGELOG.md`
->    (`archive/versions.md` is frozen after v76); its dated, numbered evidence goes to the instance.
+>    numbers as evidence. A rule's **Why** is a generic one-liner; its history goes to `docs/archive/neuron-looper/changelogs/<skill-name>-CHANGELOG.md`
+>    (`docs/archive/neuron-looper/initialize-archive/versions.md` indexes upgrades through the current core version); its dated, numbered evidence goes to the instance.
 > 4. **Self-check before commit**: grep the touched skill for `20\d\d-\d\d-\d\d`, 8+ hex hashes, CJK
 >    outside backticked templates, and project vocabulary; every hit is fixed or is a template token.
 > 5. **Project facts ride in `<system>.local.md`, never in a tracked file**: a reference that names a

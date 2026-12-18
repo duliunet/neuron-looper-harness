@@ -1,7 +1,7 @@
 # Common mistakes
 
 > neuron-looper-harness reference. **Read when**: before Gate 1, and before the first spawn of the session.
-> Lean form: one line per row, same order as `references/common-mistakes-detail.md` (full mistake → fix table with reasons). **When a row is unclear or you need its reason, grep its first words in the detail file.**
+> For recovery examples see `common-mistakes-detail.md`.
 
 ## Common Mistakes
 
@@ -9,7 +9,7 @@ Grounding and ruling
 - Cheap question → answer at the door; no Stage 1, no court.
 - Repo-local fact → grep the code, never the web; web claims → `references/web-research.md` (`[EXT]`, version/date, reproduce; local code wins).
 - Ruling from impressions → bg-memory first; the panorama is the evidence floor.
-- Entry pack / `阶段` hint or a truncated snapshot ≠ a completed read → verify the phase, read the governing reference.
+- `阶段` hint or a truncated snapshot ≠ a completed read → verify the phase, read the governing reference.
 - No Gate 1 confirmation → no agents.
 - Court on a clean single-approach path → use the direct-loop row; drift on the touched path → convene, not noise.
 - Chairman inference stated as fact → mark `[UNVERIFIED]`; rendered UI / stored artifacts ≠ live data → recompute on the live path.

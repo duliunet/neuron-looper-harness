@@ -1,22 +1,16 @@
 # Gates 1–3 — compile, smoke, domain verdict
 
-> Full text behind core `references/gates.md` (condensed entry). Read only the section a row or the condensed file names — heading first, never the whole file by default.  **Read when**: after the construction report, before SHIP
-> The core router (`neuron-looper-core/SKILL.md`) holds the one-line form of every rule here; this file holds the procedure, templates and the reasons. Never restate a rule from here in the router at full length.
+> Procedures for `gates.md`. Follow its stage order and the core SKILL.md stops. Fetch only the triggered section.
 
-## Stage steps covered by this file
+### Gate 1 — compile + risk-based unit tests
 
-The binding step chain lives in `references/gates.md`; this file holds only the procedures, templates and reasons below.
-
-### Gate 1 — compile + full unit tests
-
-- Equals the green that harness / engineering returned — Gate 1 only, never "verified".
 - **A new loop / background worker (thread, task, coroutine) must be driven by a unit test through at least two real iterations.** Testing only the pure functions it calls does not count: all-green pure-function tests plus a clean race detector can coexist with a loop that panics on its first real turn.
 - **A change to the calling convention of an existing API starts with a grep of every existing call site.** Zero call sites passing it that way means the change breaks an unwritten convention everyone follows.
-- **Gate 1 receipt**: the construction report must point at this round's real `Skill(neuron-looper-harness)` and `Skill(neuron-looper-engineering)` calls — `receipt harness✓ engineering✓` — or `harness✗ + explicit user waiver`. A missing receipt means Gate 1 did not pass; never write it green.
+- Record current invocation coordinates. Only authorized direct entry per harness `work-kinds.md` §2b.1 may replace the harness receipt with an explicit n/a reason. Engineering is always required for repository edits.
 
 ### Gate 2 — real-chain smoke
 
-Gate 2 runs in a fixed order, every slice, in single-threaded mode too (the main thread is then the tester):
+Outside the shortcut in `gates.md`, even single-threaded:
 
 ```
 ★EXPLICIT INVOKE★ neuron-looper-testify   tier from the change ledger + test plan card
@@ -32,36 +26,19 @@ case capture     path verified this slice will be repeated (or a fixed bug's rep
                  ★EXPLICIT INVOKE★ `<prefix>-testcase` in the same round, never "add cases later";
                  instance absent → route to neuron-looper-initialize; a one-off script is not a case
         ▼
-Gate 2 record    one `gate2-record` JSON block in the working spec (template below)
+Gate 2 record    one green gate2-record JSON block for this slice
 ```
 
 - **Self-verification never substitutes Gate 2.** Engineering's unit tests and single-process self-runs are Gate 1 evidence and go into the card's "already verified" column; they do not close Gate 2. Only a tier the card justifies as T0 (pure logic, no I/O path, no process boundary) may close at "smoke not required", and the card must say so.
-- **Gate 2 record = `gate2-record` block** (append to the working spec; the block is the machine-checked proof):
-
-```json gate2-record
-{
-  "date": "<YYYY-MM-DD>",
-  "slice": "<slice name>",
-  "tier": "<T0-T3>",
-  "recipe": "<routed recipe>",
-  "result": "<green|red|no_power>",
-  "evidence": "<path or report section>",
-  "screenshot": "<integration slices only>",
-  "receipt": {
-    "testify": {"status": "✓", "coordinate": "<spec section / command output>"},
-    "smoke": {"status": "✓", "coordinate": "<recipe and output>"}
-  }
-}
-```
-
+- **Gate 2 record** — use the canonical example in `neuron-looper-harness/references/gate-contracts-detail.md` § Format example. Run `receipt-check.py <spec> --phase` on both paths.
   Self-check it by reading (`neuron-looper-harness/references/gate-contracts.md` § Self-check, Gate 2 record row); all four blocks must exist — a lone `gate2-record` is not a pass. A field-level error means fix the block. A slice without this block has not passed Gate 2, whatever the chat says. `✗ not invoked` is an honest value; writing `smoke✓` with no Skill call to point at is not.
 - **The smoke must build the precondition that makes the tested mechanism run.** A green topology is not an executed mechanism. If the run could not trigger the mechanism, record it as **no verdict power** with the reason — never green.
 - **Regression set = routed by changed symbols, not the full set.** A landed recipe joins only when its anchors or tested symbols intersect the slice's change-ledger symbols; the rest are listed by name as "not touched (no symbol overlap)" and not run. Each recipe registers which symbols it verifies (unregistered = "verifies everything" until registered). Two non-exempt exceptions: the invariant a previous review or smoke caught a bug in runs two rounds in a row; a slice that touches a shared path (response writer / member selection / auth) pulls in every recipe depending on it. "Run everything to be safe" is not a reason — fix the recipe's symbol registration instead. Test-depth tiers, test plan cards and findings tables: `neuron-looper-testify`.
-- Pure comment / doc changes: compile green is enough, no smoke.
+- Pure docs require claim checks. Keep the documented receipt even when smoke is exempt.
 
 ### Gate 3 — domain verdict
 
-Judged by gear (see build-detail.md "Construction gears"): parameter tuning = single-variable A/B; pure refactor = bit-identical replay on `<domain equivalence metrics>` + complexity not up; paradigm rewrite = whole-paradigm arm; wrap-up = no ignition, post-merge build + full unit tests + merge-base proof. Before igniting any run longer than the project's ignition threshold, report the plan (topology / duration / metrics / stop condition) **with the full change ledger on the same screen** and get sign-off. Preregistration template (fill the left three columns before ignition):
+Before igniting any run longer than the project's ignition threshold, report the plan (topology / duration / metrics / stop condition) **with the full change ledger on the same screen** and get sign-off. Preregistration template (fill the left three columns before ignition):
 
 | metric | expected direction | green threshold | A (old) | B (new) | ruling |
 |---|---|---|---|---|---|
@@ -93,8 +70,8 @@ The fix mirrors the distill tiers (`<prefix>-frame` / `<prefix>-frame-<module>`)
 - **Routing**: the base reads the slice's 🏗 grounding record in the working spec → takes
   the panorama path → `<module>` → ★EXPLICIT INVOKE★s `<prefix>-frame-test-<module>` if
   it exists, else reads `references/<module>.md`. Harness Stage 1 always builds that
-  panorama for a fresh slice, and a skipped-harness round carries the path in its
-  existing grounding record, so the module name is always available by Gate 2 — no
+  panorama for a fresh slice, and a direct engineering round must cite the verified panorama path in its
+  handoff, so the module name is always available by Gate 2 — no
   path heuristics needed. Multi-module rounds run the universal recipe once and each
   module skill in turn.
 - **Where a smoke lesson lands**: module skill exists → there; else → base
@@ -133,7 +110,3 @@ The fix mirrors the distill tiers (`<prefix>-frame` / `<prefix>-frame-<module>`)
 - Arm clamps must log their own activation; verify the log line on a 30-second
   mini-run before igniting a full furnace (a silently-inactive arm produces a
   fake "no effect" verdict).
-
-## Status flow at every exit
-
-**Status flow at every exit** (design / build / test / deployment, and whenever the user asks "where are we"): open the report with `neuron-looper-harness/references/status-report.md` — state line → table of what stayed untouched → the milestone's numbered checklist (`✓` with one number measured this turn, `□` pending, `←` on the next step and on anything that interrupts something live). The detailed report follows it. Block ④ is the 3-level workspace git sweep (`neuron-looper-harness/references/git-report.md`): scan root · depth · branch · HEAD · uncommitted · unpushed; all clean still reports the repository count.

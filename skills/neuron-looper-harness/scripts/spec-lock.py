@@ -3,9 +3,8 @@
 
 Only needed when several agent sessions may work in one workspace at the same time. Advisory,
 never enforced: it does not block reading or editing a spec. It records which session is working
-on which spec so the OpenCode entry pack injects that session's spec and refuses another live
-session's claim. `status`, `gc` and `--force` are the human escape hatches; a normal close or a
-session end releases the lock, an abandoned one expires by TTL.
+on which spec so concurrent sessions can detect overlapping claims. Use `status` to inspect
+claims, `heartbeat` to renew, and `release` at close. Abandoned claims expire by TTL.
 
 Usage:
   spec-lock.py acquire <spec> [--prefix P] [--owner O] [--ttl S] [--force]
@@ -15,7 +14,7 @@ Usage:
   spec-lock.py gc [--prefix P] [--docs D]
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
 
-Owner: --owner > NEURON_LOOPER_SESSION > OPENCODE_SESSION_ID > <host>:<pid>.
+Use --owner or NEURON_LOOPER_SESSION for stable ownership across calls.
 Lock file: <spec-dir>/.spec-locks/<spec-stem>.json
   owner · specPath · prefix · updatedAt (ms) · expiresAt (ms) · pid · host
 Default TTL: 1800 s (max 604800 s = 7 days). One owner per spec; same owner renews; an expired lock is
@@ -44,7 +43,7 @@ USAGE = """usage:
   spec-lock.py prune [--prefix P] [--docs D]   # alias of gc
 
 advisory lock at <spec-dir>/.spec-locks/<spec-stem>.json
-owner: --owner > NEURON_LOOPER_SESSION > OPENCODE_SESSION_ID > <host>:<pid>
+owner: set --owner or NEURON_LOOPER_SESSION for a stable session id
 exit: 0 ok · 1 error · 2 usage · 3 held by another owner · 4 no lock"""
 
 

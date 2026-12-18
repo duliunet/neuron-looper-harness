@@ -15,11 +15,11 @@ that the change touched:
 
 | Change touched… | Must run before commit |
 |---|---|
-| any code | the Stage-3 review artifact exists (`runs/<date>-<slice>/review.md` or the spec's `## Code review`) — absent means the review did not happen; **do not commit**. Its latest review receipt's reviewed head must equal the head being committed (or differ only by its own 建议 items recorded in `post-review` with tests rerun green), else re-review the increment first (brief: `references/review-brief.md`) |
-| core back-end algorithm (concurrency · protocol/EOF/session lifecycle · data integrity · retry/timeout state machine · framework substrate) | round 1 is a fresh-session review (`fresh: yes`, neutral brief) and, if it raised 必改 / 应修, round 2 is the main thread's `fresh: main-confirm` receipt closing each one (`references/review-brief.md` § Fresh-session final review); no third reviewer round; a resumed reviewer does not clear commit/push |
+| code, scripts or config unless an ordinary user skip is recorded | the Stage-3 review artifact exists (`runs/<date>-<slice>/review.md` or the spec's `## Code review`) — absent means the review did not happen; **do not commit**. Its latest review receipt's reviewed head must equal the head being committed (or differ only by its own 建议 items recorded in `post-review` with tests rerun green), else re-review the increment first (brief: `references/review-brief.md`) |
+| uncertain change or core back-end algorithm (concurrency · protocol/EOF/session lifecycle · data integrity · retry/timeout state machine · framework substrate) | round 1 is a fresh-session review (`fresh: yes`, neutral brief) and, if it raised 必改 / 应修, round 2 is the main thread's `fresh: main-confirm` receipt closing each one (`references/review-brief.md` § Fresh-session final review); no third reviewer round; a resumed reviewer does not clear commit/push |
 | any code | the project's pre-commit check (format / lint / type-check / unit tests) |
 | any code or spec text | the wording scan on the slice diff + spec (`neuron-looper-harness/references/wording.md` §3), rewritten to zero; result line goes into the construction report |
-| frontend | the production build **and** its deploy step, so the running instance serves it |
+| frontend | the production build **and** its authorized test deployment with URL and screenshot verification. Production requires explicit approval |
 | schema / table structure | migration generation + apply, against a copy of real data when available |
 | existing stored data (move / repair / backfill) | the data-migration step after the schema change, then a count check that nothing was lost |
 | externally visible contract (endpoint, protocol, persisted format) | the contract / compatibility check named in principle 10 |
@@ -27,16 +27,9 @@ that the change touched:
 A project skill that has no registered command for a row it needs is a gap: write the
 command into that skill during Stage 5, don't improvise it silently each round.
 
-**Package gate — review before any artefact leaves the machine.** A change to a core
-back-end algorithm or framework substrate may not be version-bumped, built, uploaded
-or hot-deployed until its first fresh-session review exists (round 1 of the row
-above). When the user asks for a package before that, report `未评审` and request an
-explicit waiver instead of shipping silently; record the waiver in the change report.
+**Package gate.** Core algorithms, framework base and uncertain changes require a fresh-session independent review before version bump, package build, upload or hot deployment. If asked early, report `未评审` and complete the review. No waiver. Escalate findings to the user before acting, including in auto mode.
 
-**Change report — mandatory stop before every slice commit (v72 #3).** Before
-`git commit` / `git push` of any slice, stop and post a change report (改动汇报) to
-the user; commit and push only after the user approves it. `auto_push: true` does
-not waive this stop — it only skips the separate push question after approval.
+**Change report.** After verification, required reviews and green tests, report the change and commit and push autonomously without a separate approval pause. Framework core changes, going live or production deployment, and destructive Git operations require explicit user approval before acting. Respect explicit user restrictions on delivery. Keep the report in the spec before committing and present it according to the current gear.
 The report has exactly these five parts:
 
 ```
@@ -47,7 +40,7 @@ The report has exactly these five parts:
 3. 关键 diff: <only the logic-changing hunks> — <why these are the key ones>
 4. 测试: build <cmd → result> · vet <cmd → result> · unit <cmd → result>
    · frontend build <cmd → result>   (only when the frontend changed)
-5. 未 commit、未 push，等待审核。
+5. status: <verification and review receipts · intended commit and push scope>
 ```
 
 - Test output is from this turn; a step that could not run gets `✗ <reason>`, never silence.
@@ -62,10 +55,7 @@ The report has exactly these five parts:
    trailers — check `git log` and project rules). Commit the work, nothing
    incidental. If the change is user-facing, consider running the project's
    changelog skill to update the version log first.
-3. **push** — first check the batch scope: `git log --oneline @{u}..HEAD`; every commit must belong to this batch, and a foreign commit is named or separated (never pushed silently; harness `references/git-report.md` §6). Then push, governed by `auto_push` in the active milestone's `json looper-project`
-   block (`<prefix>-looper-milestone/references/project.md`): `true` → push without asking;
-   `false`, block absent, or no active milestone → ask the user before pushing (the commit
-   stays local until they answer). The value is per person and never hardcoded here.
+3. **push** — check `git log --oneline @{u}..HEAD` first. Separate unrelated commits and never silently push them (harness `git-report.md` §6). Push the verified batch without another prompt. Legacy `auto_push` settings cannot authorize red lines or create a routine approval step.
    Check branch / upstream first with `git -C <repo> status -sb`
    (read-only); skip if there is no remote or upstream — this does not block the following steps.
 3b. **open the MR when a forge is bound** — a pushed branch nobody can find is not shipped.
@@ -74,7 +64,7 @@ The report has exactly these five parts:
    - Post the MR URL where the work is reported (issue comment, spec, or the construction report).
    - Never merge it. Opening is automation; merging is the reviewer's decision.
    - If creation fails (no token, no permission, protected target, API error), report the exact reason together with the branch name. A failed MR is not a ship failure, and blind retries are not the fix.
-4. **aggregate review** (brief: `references/review-brief.md`; skipped only for slices the user skipped, `references/review-brief.md` § Skipping review) — run the `references/code-review-fallback.md`
+4. **aggregate review** (ordinary changes only, core follows the two-round cap) (brief: `references/review-brief.md`; skipped only for slices the user skipped, `references/review-brief.md` § Skipping review) — run the `references/code-review-fallback.md`
    checklist **once more across ALL of the loop's commits at once**. You may run it
    yourself or hand it to a review subagent (the main thread verifies every
    finding). That cross-commit scope plus the "last look ever" mindset is what the

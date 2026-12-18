@@ -71,23 +71,13 @@
    this skill's authority. **Self-sufficient does not mean harness-free**:
    in the construction lane the milestone itself ★EXPLICIT INVOKE★s
    `neuron-looper-harness` at Stage 3 (router "Lane switch"; detail in
-   build.md); harness is a stage this skill owns, not an upstream the user
-   must remember. Empty-goal bare invoke stops at Stage 0c + the goal
-   question (router "What this drives"); it does not skip gates later. The
-   loop runs without harness only when harness is unavailable or the user
-   declines it — and even then no stage, no gate, no sibling ★EXPLICIT
-   INVOKE★, and no report is removed. "The user did not invoke harness" is
-   never a reason to skip Stage 3 harness, and never a reason to degrade into
-   ad-hoc code editing; once this skill is loaded, every code-writing action
-   in its domain goes through the stage chain — there is no informal side
-   door.
-
+   build.md) unless authorized direct entry applies per harness `work-kinds.md` §2b.1. Core back-end algorithms, framework base and uncertainty always require full harness and mandatory fresh-session independent review. Prior grounding never waives either. Otherwise default to harness. Direct engineering requires an eligible tweak or the user's explicit request for engineering (work-kinds.md §2b.1). A missing required invocation blocks advancement.
    **Sibling path (host-agnostic).** ★EXPLICIT INVOKE★ prefers the Skill tool.
-   If the host catalog lacks `neuron-looper-*`, the next tool call is a `Read`
-   of that skill under the workspace skills root
+   If the host catalog lacks `neuron-looper-*`, the next call must read that skill
+   under the workspace skills root
    (`.vscode/skills/neuron-looper-<name>/SKILL.md` or the repo's configured
-   skills root in `repo-map.md`) and the flow is followed from disk — never
-   a cloud/copy twin, never a hand-rolled paraphrase.
+   skills root in `repo-map.md`). Independent reads may share that call.
+   Follow the flow from disk — never a cloud/copy twin, never a hand-rolled paraphrase.
 6. **The change ledger and the construction report — a long verdict run never
    swallows the coding narrative.** From Stage 3's first edit, maintain a running change ledger:
    `file + symbol | change type (added / deleted / semantics changed) | what
@@ -121,7 +111,7 @@
    the user a verdict about code they never saw change.
 7. **The next-item handoff goes through the question-panel tool, never prose.**
    When an item finishes and the loop is about to ask "which one next", the choice
-   MUST be presented with OpenCode's structured `question` tool — one question,
+   MUST use the host's structured question interface when available — one question,
    one option per candidate item, each option
    carrying its blocking precondition in the description, and the recommended one
    placed first and marked as such. Prose bullet lists are forbidden **for this
@@ -159,10 +149,10 @@
 
 **Rule**: the user reads only your prose. Reasoning blocks are not displayed and a tool call is not an explanation, so a turn that emits nothing but reasoning plus tool calls arrives as an empty bubble with a card in it.
 
-- Write one or two plain lines after each evidence bundle — a read-table item finished, a batch sweep returned, a probe answered, a fix attempt ended: what you found / where you are / what is next.
+- Write one or two plain lines after each evidence bundle — a batch of triggered read-table items finished, a batch sweep returned, a probe answered, a fix attempt ended: what you found / where you are / what is next.
 - **Hard floor**: never let ten tool calls pass without a line of text. Twenty silent calls is an incident, not efficiency.
 - **A decision panel is not narration.** Asking one question and then grinding for fifty steps still reads as silence: the panel marks a fork, it never reports progress.
-- In the construction lane the `[checkpoint N]` reply satisfies this rule; the discussion and management lanes have no plugin checkpoint, so there the floor applies on its own — the lane that most needs narration is the one with no mechanism behind it.
+- A construction checkpoint counts as narration.
 - Write in the user's language, name no tool internals, and never paste raw output as a substitute for a sentence.
 
 **Why**: model families differ widely here. Some narrate every step; others run fifty tool calls without a word, and from the outside that is indistinguishable from an agent that has lost the thread or is doing unrelated work. The user cannot audit a silent run, cannot interrupt it early, and only learns what happened from the final report — which is exactly the report that arrives too late to steer. Autonomy is not silence; the two got conflated because a silent run *looks* productive in the transcript while being invisible to the person paying for it.

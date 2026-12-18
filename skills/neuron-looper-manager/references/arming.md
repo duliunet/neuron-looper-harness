@@ -15,9 +15,7 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 | empty | show this table, do nothing |
 
 Cloud routines are out of scope (they cannot reach local skills, VMs or the intranet).
-Removing `~/.config/opencode/plugins/looper-goal-cron/` and restarting OpenCode stops timers
-that plugin armed; they will not appear under `tools.automation.list`. If an inbox job id is
-not in the client's session-job list, warn rather than assume it is gone.
+If the inbox job id is missing from the session scheduler, warn and verify its state.
 Interval ≥ 60m or clock-time wording without `schedule` → one question panel: local schedule
 vs this session only.
 Prefix not resolvable to an existing `<prefix>-looper-milestone` → stop and ask.
@@ -42,13 +40,11 @@ product-code edit in the main thread.
 
 ## 2. Arming a session loop
 
-1. Convert the interval to the client's trigger (OpenCode may use `every` or a cron expression;
-   Claude Code uses a cron expression: `Nm` → `*/N * * * *`; uneven → round and say so).
+1. Convert the interval to a supported trigger. Disclose any rounding.
 2. Tick prompt = `[manager-tick] /<prefix>-looper-milestone <task…>`; append the scope the user gave
    (time window, "triage and write back only", "never re-dispatch a picked issue") and the cadence line
    `base interval <N>m · back off to <3N>m after 3 empty ticks, back to <N>m on new content (per §4.1)`.
-3. If the client has no session scheduler (OpenCode < 2.3.1 with automations unavailable,
-   automations disabled, or a client with neither `/automation` nor `Cron*`), say so and offer
+3. If no session scheduler is available, say so and offer
    manual ticks or a §2.1 local schedule; do not invent tools. Otherwise create a recurring
    session job with the client's scheduler, using a conservative contract: current session;
    the action is the tick prompt; the trigger is `every` or a cron expression (backoff may use
@@ -62,8 +58,7 @@ product-code edit in the main thread.
 
 ### 2.1 Local schedule (`schedule`)
 
-A systemd user timer that starts a fresh headless OpenCode session at the given time with
-`opencode run`. The steps below are Linux / systemd. Elsewhere use the OS scheduler with the
+Use a systemd user timer to launch a fresh headless session. Elsewhere use the OS scheduler with the
 same name, report and stop rules:
 put the full command (working directory, env vars, flags, log redirect) in a small wrapper
 script, then schedule the wrapper —
@@ -75,9 +70,7 @@ script, then schedule the wrapper —
   wrapper as the action, or `schtasks /Create /TN <unit> /TR "<wrapper>" /SC <schedule> /ST <HH:MM> /F`
   (`/TR` is limited to 261 characters, hence the wrapper).
 
-1. Resolve the launcher: `type -P opencode`; if it is an alias /
-   function (`type opencode`), copy its env vars and flags into the unit explicitly — units see no
-   alias.
+1. Resolve the installed launcher's absolute path. Supply required environment variables and flags explicitly.
    Proxies required by the CLI go into `Environment=`; the internet proxy must not leak into
    intranet calls (the milestone strips it per request).
 2. Time phrase → `OnCalendar=` (`daily at 03:00` → `*-*-* 03:00:00`), `Persistent=true` so a missed
@@ -85,7 +78,7 @@ script, then schedule the wrapper —
 3. Unit name `neuron-looper-<prefix>-<slug>`; files in `~/.config/systemd/user/`:
    - `.service`: `Type=oneshot`, `WorkingDirectory=<workspace>`,
      `ExecStart=<launcher> <flags> "[manager-tick] /<prefix>-looper-milestone <task…>"`, where
-     `<launcher>` is `opencode run` (add `--agent`/`--model` as needed),
+     `<launcher>` is the verified executable with the client's headless invocation flags,
      stdout/stderr appended to `~/.local/state/neuron-looper/<unit>.log`.
    - `.timer`: the `OnCalendar=` above.
 4. Permission mode: the headless run cannot answer prompts. Use the flags the user's own

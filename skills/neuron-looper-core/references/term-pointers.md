@@ -7,9 +7,9 @@ Purpose: the table is the project's **genome** and **entry seed**. Every require
 ## 1. Where the table lives
 
 - **Authoritative table**: `<inst>/references/<prefix>.genome.md` (template `neuron-looper-initialize/references/skeleton/genome.md`; fallback `<inst>/references/terms.md` until `neuron-looper-initialize` upgrade step 11). It outlives every spec.
-- **First read, then re-check**: Read it before the working spec at milestone, harness, brainstorm, engineering and pm entry; again at every stage gate and right before any spec or code write.
+- **Entry seed** (milestone, harness, brainstorm, engineering and pm share it): Read the genome once at session entry, before the working spec. Refresh per `neuron-looper-harness/references/read-budget.md` §3. Use the current seed for all gate and pre-write checks.
 - **Talk often**: a new concept or a drifted meaning → ask the user (§3); at most 5 questions per entry, the rest stay `待问`; every status report carries a short genome line.
-- **Alignment is mechanical**: at entry and before any spec or code write run `python3 <skills>/neuron-looper-core/scripts/term-gate.py --workspace <workspace> --prefix <prefix> --summary`. Copy its one-line `Genome alignment:` verdict into the state head; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` stops the write until the spec's Terms rows match the genome (or the user answers, §3).
+- **Alignment is mechanical**: at entry and before any spec or code write run `python3 <skills>/neuron-looper-core/scripts/term-gate.py --workspace <workspace> --prefix <prefix> --summary`. Copy its one-line `Genome alignment:` verdict into the state head; any missing or non-OK alignment verdict stops the write until the spec's Terms rows match the genome (or the user answers, §3).
 - **Spec table**: every spec opens (after its state head) with `Terms & definitions` copying the rows it uses verbatim (`ID · Term · Definition · Decision method · Thresholds · Source · Status`). A spec never holds a row, wording or threshold the table lacks.
 - Columns, the candidate table and config lines (`基因闸门` · `根词上限` · `名称上限`): `term-pointers-detail.md` §1.
 

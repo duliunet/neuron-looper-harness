@@ -1,6 +1,4 @@
-# neuron-looper-engineering — moved from SKILL.md
-
-Verbatim body; section numbers unchanged so `§N` references resolve here.
+# Engineering conduct
 
 ## Engineering principles (one-line form; full text in `references/principles.md`)
 
@@ -27,9 +25,7 @@ Long chat output about low-level system internals gets the reply blocked and for
 - **Wording check** — before: spec, comments, log strings and commit messages use neutral engineering vocabulary (platform-internals family first); after: Stage 3 review dimension **wording** on this round's diff and the Stage 4 scan on the slice diff + spec, file + count only, rewritten to zero (exempt: external API identifiers, import paths, OS symbol names). Single source: `neuron-looper-harness/references/wording.md`.
 - **Blocked once → shrink, do not retry** — never resend the same text; move the detail into the file or the spec, send the 3-line form, continue the loop on the same model.
 
-## When to pause and ask
-
-Autonomous is the default. Stop only when continuing means guessing: the goal has genuinely different readings (list them); no governing skill and the from-scratch design forks; the same test red after 3 distinct fixes; an external fact changes the design, scope or feasibility (research policy: `neuron-looper-harness/references/web-research.md`); a decision that is the user's (data loss, unexpected dependency, architectural fork). Give a compact status (green / red / tried / the question) and wait. **Seven-round cap (v38)**: when the same blocker survives seven diagnosis / test rounds without a decisive result, stop at the end of round seven, write the blocker card (symptom · excluded · evidence · fork · options) and ask; never start round eight. **Before the 4th fix** (i.e. at that pause): if the red is stable and the code looks correct, run the reference comparison in `neuron-looper-harness/references/breakthrough.md` — a wrong judging format reproduces the same red forever, and more patches only add surface area. **Root-cause discipline (v67/v68)**: an unreproduced cause is written `hypothesis · confidence` and the next slice is repro-first; a root-cause pivot counts as a diagnosis round and the 3rd pivot forces the blocker card; an unreproduced cause or the 2nd pivot triggers the discriminating experiment (`neuron-looper-testify/references/discriminating-experiment.md` §5d) — rules in `neuron-looper-harness/SKILL.md` and `references/work-kinds.md` §2.
+Pause criteria and blocker procedure: `rules-full.md` § When to pause and ask.
 
 ## Exit report (one-line form; full checklist in `references/report.md`)
 

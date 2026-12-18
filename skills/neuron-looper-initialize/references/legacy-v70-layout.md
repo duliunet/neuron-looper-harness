@@ -10,7 +10,7 @@ The skeleton is **files, not one page**: `references/skeleton/` holds the templa
 <prefix>-looper-milestone/
 ├── SKILL.md              ← references/skeleton/router.md   (≤30 KB: disciplines in one-line form ·
 │                           read-on-entry table · lane switch · stage chain · stop-and-ask · error rules)
-├── CHANGELOG.md          ← skeleton version history; never read at runtime
+├── (history moved to docs/archive/neuron-looper/changelogs/; never read at runtime)
 └── references/
     ├── spec-control.md   ← Stage 0 · 0b calibration · Gate -1 · state head / queue · doc placement
     ├── discussion.md     ← lane switch detail · PM opener · Gate 0 · 💸 ledger
@@ -20,7 +20,7 @@ The skeleton is **files, not one page**: `references/skeleton/` holds the templa
     ├── ticket.md         ← Stage 8b close-out (ticket rounds only)
     ├── crew.md           ← multi-agent blueprint (only when the user asks)
     ├── disciplines.md    ← disciplines 0–7 full text with reasons
-    ├── project.md        ← references/skeleton/project.md: per-person `json looper-project` config (`auto_push` default false)
+    ├── project.md        ← references/skeleton/project.md: per-person `json looper-project` config
     ├── case-law.md       ← project flesh (confidential, append-only)
     └── repo-map.md       ← runtime coordinates (confidential; only when needed)
 ```
@@ -32,8 +32,7 @@ entry mode switch, testcase at Gate 2 / Stage 6 — so a generation is complete 
 three exist. Template: `references/skeleton/testcase.md`, with the testcase slots below.
 **Router rules** (the reason the split does not lose effect):
 - Every hard rule keeps a **one-line form in the router**, so it fires even before its reference is read; the reference holds procedure, templates and reasons, never a rule absent from the router.
-- **Rule of the next read**: entering a row of the read-on-entry table, the next tool call is a `Read` of that file unless it was read in this session after the last compaction — the reading analogue of discipline 4's rule of the next tool call.
+- Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 - Each reference is pointed at by at least one table row; each table row names an existing file.
 - The case-law split rationale (shareable `SKILL.md` vs confidential references) is generator knowledge: `references/case-law-split.md`.
 - The status flow (`neuron-looper-harness/references/status-report.md`) opens every design / build / test exit report.
-

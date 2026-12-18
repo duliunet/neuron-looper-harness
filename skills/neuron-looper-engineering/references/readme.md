@@ -96,7 +96,7 @@ README's last update to find the touched areas.
 
 ## Read-on-entry table (progressive disclosure)
 
-**Rule of the next read**: on entering a row's moment, the next tool call is a `Read` of that file — unless it was read in this session after the last context compaction.
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 | Moment | Read |
 |---|---|

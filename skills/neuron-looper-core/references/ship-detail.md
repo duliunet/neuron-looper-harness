@@ -115,9 +115,7 @@ sections 1–2 plus "no behavioural change". Slots: `<production pathspec>`,
 
 ### Session handoff (deployment · wrap-up · session switch)
 
-A deployment, a "wrap up / stop here", or a decision to open a new session because the context
-is long are all **session boundaries, not a milestone tail**. The user may not return to this
-session, so before the turn ends:
+Complete the applicable boundary before the turn ends.
 
 | Signal | Do | Do not |
 |---|---|---|
@@ -131,7 +129,5 @@ resume card states what to verify · rollback · what was deliberately not done.
 
 When the optional advisory spec lock is in use, every boundary above also releases this session's claim
 (`python3 neuron-looper-harness/scripts/spec-lock.py release <spec>`): a claim that outlives its session
-hides the spec from the next session's entry pack. An abnormal end is covered by the TTL and
+can conflict with another session's claim. An abnormal end is covered by the TTL and
 `gc`; never delete another session's lock by hand.
-
-**Status flow at every exit** (and on "where are we"): the report opens with `neuron-looper-harness/references/status-report.md`, block ④ is the workspace git sweep (`neuron-looper-harness/references/git-report.md`) — full text in `references/gates-detail.md` § Status flow at every exit.

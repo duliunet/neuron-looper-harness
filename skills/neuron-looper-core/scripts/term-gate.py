@@ -16,7 +16,7 @@ Callers resolve the path: prefer <inst>/references/<prefix>.genome.md, fall back
   --code-root DIR      code trees to check for `see Txx` pointers
   --base REV           git revision to compare the table against for propagation (default HEAD)
   --impact Txx         print the impact list of a term (descendants + every place citing them), then exit 0
-  --workspace DIR      resolve the genome from DIR/.vscode/skills (or .opencode, user root) and the working spec from
+  --workspace DIR      resolve the genome from DIR/.vscode/skills (or configured skill roots) and the working spec from
                        DIR/.vscode/docs/<prefix>/.active-spec; --prefix defaults to DIR/.vscode/docs/.active-prefix
   --prefix P           project prefix for --workspace
   --skills-root DIR    skills root to search (repeatable); default: NEURON_LOOPER_SKILLS_ROOTS
@@ -617,7 +617,7 @@ class Gate:
                 self.fail(4, "%s has no Terms section but cites a term" % bn)
                 self.align.append((bn, "MISSING-TERMS", len(mentioned) or 1))
             else:
-                self.align.append((bn, "N/A", 0))
+                self.align.append((bn, "OK", 0))
             return
         _, rows = parse_table("\n".join(lines))
         if not rows:
@@ -625,7 +625,7 @@ class Gate:
                 self.fail(4, "%s Terms table is unparsable (no ID column or empty)" % bn)
                 self.align.append((bn, "UNPARSABLE", 1))
             else:
-                self.align.append((bn, "N/A", 0))
+                self.align.append((bn, "OK", 0))
             return
         present, embedded, drift = table_fields(lines), {}, 0
         for tid, r in rows:
@@ -661,7 +661,7 @@ class Gate:
             name = norm_cell(self.get(tid, "name"))
             if not name or name not in body:
                 return False
-            # A parent name is a substring of a longer, already-copied child name (请求 ⊂ 重试请求).
+            # A parent name is a substring of a longer, already-copied child name (四象 ⊂ 开盘四象).
             return not any(other and other != name and name in other for other in embedded_names)
 
         missing = [t for t in self.ids
@@ -706,8 +706,6 @@ class Gate:
         for bn, state, n in self.align:
             if state == "OK":
                 print("Genome alignment: %s OK (%d rows)" % (bn, n))
-            elif state == "N/A":
-                print("Genome alignment: %s N/A (no terms cited)" % bn)
             else:
                 print("Genome alignment: %s %s (%d)" % (bn, state, n))
         if self.fails:
@@ -726,14 +724,14 @@ def resolve_skill_roots(workspace, explicit):
     if not roots:
         ws = os.path.abspath(os.path.expanduser(workspace))
         home = os.path.expanduser("~")
-        roots = [os.path.join(ws, ".vscode", "skills"), os.path.join(ws, ".opencode", "skills"),
-                 os.path.join(home, ".codex", "skills"), os.path.join(home, ".gemini", "skills"),
-                 os.path.join(home, ".config", "opencode", "skills")]
+        roots = [os.path.join(ws, ".vscode", "skills"), os.path.join(ws, ".agents", "skills"),
+                 os.path.join(home, ".agents", "skills"), os.path.join(home, ".codex", "skills"),
+                 os.path.join(home, ".gemini", "skills")]
     return [os.path.expanduser(root) for root in roots]
 
 
 def resolve_workspace(workspace, prefix, skills_roots=None):
-    """Genome path + working spec for --workspace, using the same resolution order as the entry pack."""
+    """Resolve the required genome and the working spec for --workspace."""
     ws = os.path.abspath(os.path.expanduser(workspace))
     docs = os.path.join(ws, ".vscode", "docs")
     p = (prefix or "").strip().strip("\"'`")

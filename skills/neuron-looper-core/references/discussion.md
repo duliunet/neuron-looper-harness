@@ -4,7 +4,7 @@
 
 ```
 PM       Fuzzy idea (no job sentence / "can't put it into words" / solution without a
-         problem) and no 🎯 card for it in the spec → ★EXPLICIT INVOKE★ neuron-looper-pm
+         problem) or user-visible design choice (even with clear need), and no 🎯 card for it in the spec → ★EXPLICIT INVOKE★ neuron-looper-pm
          → 🎯 需求确认单 (pm) card in the spec. Clear idea or card present → skip, one line (v22)
 Gate 0   Veto trial: ★EXPLICIT INVOKE★ <prefix>-brainstorm only (it Reads the method;
          absent → ★EXPLICIT INVOKE★ skill-creator to generate it first). Six questions
@@ -23,7 +23,7 @@ Stage 1b DIAGNOSE (spec rests on a causal claim): offline evidence before any bu
          falsification criteria written first; baseline arm reproduces the recorded result
          bit-identically; verdict written back into the spec (detail § Diagnose before build)
 HANDOFF  Question panel (discipline 7): start building / keep discussing / shelve — "start building" appears ONLY when the
-         build gate holds (v32): this slice's own Gate 0 result + `goal-card` + `gate1-verdict` in the spec
+         build gate holds (v32): this slice's own Gate 0 result + `goal-card` + `gate1` in the spec
          (a previous slice's Gate 0 or a bare "go with A" does not count) · three goal tiers set and user-confirmed · short-term progress ≥ 90% · its three hard
          items (solution chosen / landing site / pending cleared) ticked · `spec-review:` at a terminal value or `n/a`
          (`neuron-looper-harness/references/spec-review.md` §1, §6) · `diagnose:` line present · when it applies:

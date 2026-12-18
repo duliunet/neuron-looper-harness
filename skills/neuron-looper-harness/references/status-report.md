@@ -61,11 +61,11 @@ Alignment  serves <goal / requirement> · aligned with the agreed goal | drift: 
 
 ## 3. Slice-exit checklist
 
-Once the non-unit tests (testify tier → smoke / integration) and the build + deploy are green, the next action is this close-out — no next slice, no "done". Fill it and copy it verbatim into the slice record and the construction report:
+Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification. For authorized exemptions, record n/a and the reason on the relevant checklist line. Once applicable tests and build / deployment are green, the next action is this close-out — no next slice, no "done". Fill it and copy it verbatim into the slice record and the construction report:
 
 ```
 切片出口 S<n>
-- [ ] report✓    改动汇报 S<n> 已交并获批 @<commit>   (engineering ship.md; 提交前停下等审核)
+- [ ] report✓    改动汇报 S<n> recorded before commit @<commit> (engineering ship.md)
 - [ ] testify✓@<ses_…@HH:MM>   `Skill(neuron-looper-testify)` 调用坐标 · 定档 <T?> · 计划卡 <位置> · 证据档 real 截图 <path> | diagram <path> + <理由> | gap <item·reason·fallback> · `receipt-check.py <spec> --phase` OK
 - [ ] smoke✓     <命令/用例> → <结果数字>
 - [ ] screenshot✓ <path> | screenshot N/A <reason>   (mandatory, its own line, never folded into testify; a slice that changed a user-visible surface lists a real-device screenshot path, or `screenshot_gap: <item · reason · fallback>` the user accepts; N/A only when no visible surface changed; a batch report repeats this line once per slice)
@@ -78,7 +78,7 @@ Once the non-unit tests (testify tier → smoke / integration) and the build + d
 - [ ] distill✓   <n 条 → 去处 | none: 理由>   (docs / config / tweak 免)
 - [ ] phase✓     `receipt-check.py <spec> --phase` OK · 状态头 `阶段` 已写为下一阶段
 - [ ] spec✓      本片 gate1/gate2/gate2-record 卡在 spec · no_power/red 已成 ⏳ 行 · 状态头已更新 · spec + .active-spec 已 commit @<commit>
-- [ ] align✓     `term-gate.py --workspace <ws> --prefix <p> --summary` 的 verdict 与状态头 `Genome alignment` 行一致（OK / DRIFT / N/A / MISSING-TERMS / UNPARSABLE / MISSING）；未跑或不一致 → ✗。任何 agent 都执行，不依赖 OpenCode 插件
+- [ ] align✓ OK   `term-gate.py --workspace <ws> --prefix <p> --summary` matches the state head. Any non-OK or absent result blocks exit.
 - [ ] supersede✓ `.active-spec` names the current spec · wording this slice changed (or `wording: none`): `grep -lF '<old wording>' <spec-dir>/*.md` lists only closed or replaced specs carrying a `superseded → <row / file §>` banner (active specs are rewritten, not bannered) and the current spec, whose `grep -nF '<old wording>' <current-spec>` hits only its change record
 - [ ] leftover✓  遗留项全部落成 ⏳ / 💸 行或 GitLab issue #（不许散文遗留）
 - [ ] evidence✓  本片 `docs/` / `runs/` 产出已 commit+push；超阈值/always-large 只进 `MANIFEST.md`（name·size·sha1·再生法）并 gitignore，本体不入库

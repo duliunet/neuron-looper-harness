@@ -1,0 +1,3 @@
+# neuron-looper-gitlab changelog (never read at runtime)
+
+- 2026-12-18 Batch triggered issue workflow reads in one turn and reuse current sections since compaction.

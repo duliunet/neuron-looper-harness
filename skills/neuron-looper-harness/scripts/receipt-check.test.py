@@ -131,7 +131,8 @@ class ReceiptCheckTest(Base):
     def test_11_latest_record_wins_and_bad_json_and_usage(self):
         red = record(result="red")
         body = fence("gate2-record", record(receipt={})) + fence("gate2-record", red)
-        self.assertEqual(self.run_check(body, "--strict")[0], 0)
+        self.assertEqual(self.run_check(body, "--strict")[0], 1)
+        self.assertEqual(self.run_check(body + fence("gate2-record", record()), "--strict")[0], 0)
         self.assertEqual(self.run_check("```json gate2-record\n{oops\n```\n")[0], 1)
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(rc.main([]), 2)
@@ -304,6 +305,106 @@ class PhaseTest(Base):
         self.assertIn("term-gate verdict", out)
         good = fence("gate2-record", record()) + "- workspace✓ unregistered 0 / dirty 0\n- align✓ OK\n"
         self.assertEqual(self.run_check(good, "--strict")[0], 0)
+
+
+class ExitRegressionTest(Base):
+    def blocked(self, body, message):
+        for flag in ("--phase", "--strict"):
+            with self.subTest(flag=flag):
+                code, out = self.run_check(body, flag)
+                self.assertEqual(code, 1, out)
+                self.assertIn(message, out)
+
+    def test_current_card_needs_its_own_receipt(self):
+        body = full("ship") + fence("gate2", dict(GATE2, slice_id="S2"))
+        self.blocked(body, "S2")
+        self.assertEqual(self.run_check(body, "--phase", "--slice", "S1")[0], 1)
+        self.assertEqual(self.run_check(body + fence("gate2-record", record(slice_id="S2")) +
+                                        fence("gate3", dict(GATE3, slice_id="S2")), "--phase")[0], 0)
+
+    def test_only_green_can_ship(self):
+        for result in ("red", "no_power", None):
+            self.blocked(full("ship") + fence("gate2-record", record(result=result)), "green")
+
+    def test_smoke_must_be_invoked(self):
+        for tier in ("T1", "T2", "T3"):
+            for smoke in (None, {"status": "✓"}, {"status": "n/a", "reason": "skipped"}):
+                r = record(tier=tier)
+                del r["receipt"]["smoke"]
+                if smoke:
+                    r["receipt"]["smoke"] = smoke
+                self.blocked(full("ship") + fence("gate2-record", r), "receipt.smoke")
+        r = record(tier="T0")
+        r["receipt"]["smoke"] = {"status": "n/a", "reason": "pure logic"}
+        self.assertEqual(self.run_check(full("ship") + fence("gate2-record", r), "--phase")[0], 0)
+
+    def test_tweak_needs_explicit_size(self):
+        card = {"slice_id": "S1", "change_tier": "tweak"}
+        size = {"files": 1, "net_lines": 3, "mechanisms": 0}
+        self.blocked(full("ship", g2=card), "tweak")
+        for key in size:
+            partial = size.copy()
+            del partial[key]
+            self.blocked(full("ship", g2=dict(card, slice=partial)), "tweak")
+        for invalid in ("small", dict(size, files=True), dict(size, net_lines=-1)):
+            self.blocked(full("ship", g2=dict(card, slice=invalid)), "tweak")
+
+    def shortcut(self, kind="code", verdict=None, **fields):
+        card = dict(GATE2, work_kind=kind, change_tier="tweak" if kind == "code" else "slice")
+        r = record(tier="T0", **fields)
+        r["receipt"]["testify"] = {"status": "n/a", "reason": "local checks only"}
+        r["receipt"]["smoke"] = {"status": "n/a", "reason": "no integration"}
+        if kind == "config":
+            del r["receipt"]["review"]
+        return full("ship", g2=card, rec=False, g3=verdict) + fence("gate2-record", r)
+
+    def test_config_requires_review(self):
+        self.blocked(self.shortcut("config"), "receipt.review")
+
+    def test_optional_gate_cannot_override_failure(self):
+        for verdict in ("fail", "no_power"):
+            self.blocked(self.shortcut(verdict=dict(GATE3, verdict=verdict)), "gate3 verdict")
+        self.assertEqual(self.run_check(self.shortcut(), "--phase")[0], 0)
+
+    def test_frontend_tweak_still_needs_capture(self):
+        fields = {"changed_files": ["web/List.tsx"]}
+        self.blocked(self.shortcut(**fields), "screenshot")
+        self.blocked(self.shortcut(screenshot="absent.png", **fields), "screenshot")
+        self.assertEqual(self.run_check(self.shortcut(screenshot="shot.png", **fields), "--phase")[0], 0)
+
+    def test_tweak_needs_actual_test_evidence(self):
+        self.blocked(self.shortcut(evidence=""), "evidence")
+
+    def test_frontend_directory_is_not_a_capture(self):
+        self.blocked(self.shortcut(changed_files=["ui/list.js"], screenshot="runs/screenshots-s7"), "screenshot")
+
+    def test_gate3_cannot_be_borrowed_from_another_slice(self):
+        self.blocked(full("ship", g3=dict(GATE3, slice_id="S2")), "no gate3")
+
+    def test_state_head_alignment_formats(self):
+        for value, expected in (("file.md OK (2 rows)", 0), ("file.md DRIFT (1)", 1)):
+            for line in ("| Genome alignment | %s |", "Genome alignment: %s"):
+                body = full("ship").replace("- Genome alignment: OK", line % value)
+                self.assertEqual(self.run_check(body, "--phase")[0], expected)
+        self.assertEqual(self.run_check(full("engineering", align=None), "--phase")[0], 1)
+
+    def test_canonical_receipt_passes(self):
+        path = os.path.join(HERE, "..", "references", "gate-contracts-detail.md")
+        with open(path, encoding="utf-8") as fh:
+            examples = [obj for tag, obj in rc.blocks(fh.read()) if tag == "gate2-record"]
+        self.assertEqual(len(examples), 1)
+        body = full("ship", rec=False) + fence("gate2-record", examples[0])
+        code, out = self.run_check(body, "--phase", "--strict")
+        self.assertEqual(code, 0, out)
+
+    def test_alignment_requires_ok_status(self):
+        for status in ("DRIFT", "MISSING", "N/A", "UNPARSABLE", "MISSING-TERMS", "UNKNOWN"):
+            for value in (status, "spec.md %s (1)" % status):
+                self.blocked(full("ship", align=value), "Genome alignment")
+                self.assertEqual(self.run_check(full("engineering", align=value), "--phase")[0], 1)
+        for value in ("OK", "spec.md OK (12 rows)", "spec with spaces.md OK (0 rows)"):
+            self.assertEqual(self.run_check(full("ship", align=value), "--phase")[0], 0)
+        self.blocked(full("ship", align="OK\n- Genome alignment: spec.md DRIFT (1)"), "Genome alignment")
 
 
 class LegacyAndTriggerTest(Base):

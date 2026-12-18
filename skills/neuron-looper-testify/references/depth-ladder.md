@@ -49,14 +49,11 @@ Rules:
 
 ## 1b. Gate 2 in single-threaded mode — the main thread is the tester
 
-A milestone Gate 2 invokes this skill every slice, whether or not a tester is dispatched. With no
-crew, the main thread plays coordinator and tester in turn, and the same rules hold:
+Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification. For an eligible tweak, keep targeted unit tests and lightweight independent non-doc review unless the user explicitly skips review. Standard and core changes run the full relevant unit suite. Outside the shortcut, invoke testify even without a tester. The main thread then performs both roles.
 
 1. **Write the card anyway** (§2). It is what turns "I already ran it" into a checkable claim.
 2. **Self-verification is not Gate 2.** Unit tests and the developer's single-process runs go into
-   "already verified"; they never close Gate 2. Only a T0 tier, justified on the card (pure logic,
-   no I/O path, no process boundary), may close with "smoke not required" — or a `change_tier=tweak` hand-back with
-   `smoke_skipped=true` + `smoke_skip_reason` (`neuron-looper-harness/references/gate2-handoff.md`).
+   "already verified". Only justified T0 may use reasoned smoke n/a. T1–T3 require smoke with a coordinate.
 3. **The routed recipe is run by invoking the project's smoke skill**, as the next tool call after
    the card — never by hand-writing a script from the recipe's text. A readable recipe is the
    reason this step gets skipped; the smoke skill carries the preconditions, cleanup and routing

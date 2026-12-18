@@ -64,7 +64,7 @@ Drawing has a cost; do not inflate simple answers.
 **Code before/after (real diff)**: never render a code diff as SVG/PNG (no renderer
 script, no screenshot of hunks). Chat models re-read those images as pixels and burn tokens
 for worse fidelity than text. Post a fenced `git diff` (or the key hunks) plus
-`git diff --stat` — the same shape as OpenCode / a normal review. The family ships no
+`git diff --stat` — the same shape as a normal review. The family ships no
 code-diff renderer; diagrams stay for structure (flows, states, architecture, options).
 Untracked files still need `git add -N` before diffing them.
 

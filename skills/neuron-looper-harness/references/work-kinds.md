@@ -31,22 +31,22 @@ Every request that is not a cheap question (one grep / one Read settles it) gets
 | 最近证据 | <runs/ 路径 · commit · spec 节名> |
 ```
 
-- A milestone spec already carrying `▶ 目标与进度` supersedes the card: the slice's plan rows are its goal and done-criteria; add only the `类型` row.
+- Use existing `▶ 目标与进度` plan rows to fill the goal card and type. Keep the required JSON block.
 - **Done-criteria are observable.** "Design is good", "deployment works" are not criteria; "the user signs the data-flow section", "the health probe returns 200 on both nodes" are.
 - Gate 1's restatement quotes the goal row; every court rules against it; Gate 2's sign-off card repeats the done-criteria as its "proof" line.
 - The goal changes only by the user's word; a change is a struck-through old row plus the new one, never a silent edit.
 
 ## 2. Work kinds — what "do" and "verify" mean
 
-Gate 2 routes by the `类型` row. Code keeps its path; every other kind runs **in the main thread under harness**, with the same Gate 2 sign-off, the same Working Aloud moves, and the same rule that a step which interrupts something live or cannot be undone is marked `← I ask first`.
+Route by kind. Work without repository edits stays in harness. Every repository edit, including docs-only changes, invokes engineering. Keep Gate 2 sign-off and ask before irreversible or live-interrupting actions.
 
 | Kind | Ground on | Do | Verify (= done-criteria met) | Evidence kept |
 |---|---|---|---|---|
-| **Code** | full panorama **or** §2b fast lane (heads / skip when 🏗 or same-slice resume) | ★EXPLICIT INVOKE★ `neuron-looper-engineering` — **direct** when §2b applies; else after Gate 2 | per `change_tier` (§2b): tweak degrades review/testify; slice/paradigm keep milestone smoke; integration still needs screenshot (`neuron-looper-testify` §1e) | commit · test output · runs/ · screenshots when required |
+| **Code** | panorama or §2b scoped reuse | ★EXPLICIT INVOKE★ engineering per §2b.1 | tests, review and evidence per risk tier | commit · test output · screenshots when required |
 | **Design** | earlier specs and architecture notes on the topic; bg-memory too when code exists | discussion protocol turns: found → options with diagrams → one question → echo; each answer moves into ★ standing decisions | sign-off card accepted **and** a consistency pass: every done-criterion maps to a design element, no open ⏳ row, no decision contradicts a standing one | spec sections + diagrams |
 | **Ops** (deploy, configure, migrate, environment) | a read-only probe of the live state, taken this turn | a runbook in the spec, one row per step: `before-probe → action → after-probe → rollback`; run step by step | every after-probe matches its expected value; rollback stated for each step that changed state | probe outputs to `runs/<prefix>/` |
 | **Research** (investigate, compare, diagnose without changing anything) | **fast lane** when no repo edit: panorama *head* + related architecture-note *heads* + 在办 head (see §2a); else what is already known + the question | collect; every claim labeled live / inferred / stored with its source; disputes → Contradiction Interrupt | each done-criterion answered, or marked `unknown` with what would settle it | source list in the spec · `▶ 结论记录` |
-| **Docs** (README, notes, guides) | **fast lane** when the slice only writes docs (no product/code repo edit beyond the doc itself): same three heads as research §2a; else the code/system described | write; follow `neuron-looper-engineering/references/readme.md` for the repo README | every claim checked against the code (file + symbol) or by running the example it shows | the document + check list · `▶ 结论记录` |
+| **Docs** | §2a for external notes, source material for repo prose | engineering for repository docs, harness for external notes | check every claim against code or a runnable example | document + checks · `▶ 结论记录` |
 
 Rules:
 - **Research may use external sources** under `references/web-research.md`: every external claim carries `[EXT]` + source, version and date, and a load-bearing claim is settled by a local reproduction or a primary source, never a blog alone.
@@ -54,12 +54,12 @@ Rules:
 - **Mixed requests split by kind.** "Design it and then build it" is two slices: a design slice that ends signed, then a code slice. One slice never mixes a design decision and its implementation — the decision would be made inside code review.
 - **Non-code kinds still close on verification**, not on "done talking". An ops slice without after-probes, a research slice with unlabeled claims, a design slice with open ⏳ rows is not closed.
 - **Unknown kind → ask once**, with the table rows as options; never default to code.
-- **Code fast lane (§2b)** when the edit is clear: direct ★EXPLICIT INVOKE★ engineering; reuse/skip full panorama when 🏗 or same-slice; merge a redundant Gate 2 panel if the user already said 开干 for the same scope; pass `change_tier` (tweak/slice/paradigm).
-- **Research/docs fast lane (§2a)** when the kind is research or docs and no product/code repo edit: three heads only; default court `none`; close on `▶ 结论记录`. Never preload a whole milestone skill, never call initialize, never open a court by default.
+- **Code fast lane (§2b)** when all §2b.1 conditions hold: direct ★EXPLICIT INVOKE★ engineering; reuse/skip full panorama when 🏗 or same-slice; merge a redundant Gate 2 panel if the user already said 开干 for the same scope; pass `change_tier` (tweak/slice/paradigm).
+- **Research/docs fast lane (§2a)** when the kind is research or docs and no repository edit: three heads only; default court `none`; close on `▶ 结论记录`. Never preload a whole milestone skill, never call initialize, never open a court by default.
 
 ## 2a. Research / docs fast lane (no repo product edit)
 
-**When it applies.** `类型` is research or docs **and** the slice will not change product/code repositories (docs-only file edits for a docs kind are allowed; no engineering, no milestone/skill rewrite, no initialize). Gate cards and human confirmation stay mandatory — this lane only thins grounding and the default court.
+**When it applies.** Research or external documentation without any repository edits. Repository docs always invoke engineering under §2b.1. Gate cards and human confirmation stay mandatory — this lane only thins grounding and the default court.
 
 **Grounding (three heads, not a full bg-memory redraw).** In order:
 1. existing panorama file **head** for the touched module(s) if one is on disk (title + placement lines — do not regenerate the whole panorama);
@@ -77,7 +77,7 @@ Run the recall scan (§3) first. Do **not** ★EXPLICIT INVOKE★ `neuron-looper
 - Invoking `neuron-looper-initialize` (generate or upgrade) as a side door into the task;
 - Opening a court by default, or to compensate for not reading the three heads.
 
-**Out of lane.** Any product/code repository edit, or a docs slice that must change shared framework / generated milestone text → leave the fast lane; use normal Stage 1 grounding and the full ruling table.
+**Out of lane.** Any repository edit → use §2b.1, including README and guide edits.
 
 ## 2b. Code fast lane — direct engineering + change tiers
 
@@ -85,14 +85,21 @@ Run the recall scan (§3) first. Do **not** ★EXPLICIT INVOKE★ `neuron-looper
 
 ### 2b.1 When to ★EXPLICIT INVOKE★ engineering directly (no harness two-hop)
 
-All of the following must hold; otherwise stay on the normal harness path:
+Core back-end algorithm changes (concurrency/locks/queues, protocol framing or EOF/session lifecycle, data integrity/persistence, retry/timeout/scheduling state machines, framework base) and uncertain cases require the full harness and mandatory fresh-session independent review. Treat uncertainty as core even for one line or an explicit direct request. Keep explicit user approval for framework changes and going live.
 
-1. The user (or an already-confirmed Gate 1 / Gate 2 card) names a **clear code edit**: target files or symbols + intended behavior, not an open design fork.
-2. `类型` is code (or the request is unambiguously a repository edit).
-3. No unresolved contradiction / court Motion is open on the touched path.
-4. Either (a) the working spec already has a `🏗 奠基记录` for **this slice**, or (b) the user explicitly asked to invoke engineering / "just fix X" / named the patch without asking for grounding or a court, or (c) the edit touches one file, adds no new mechanism or contract, and stays outside the framework base the milestone names (→ `change_tier: tweak`).
+Apply this decision table top down. Direct entry still requires clear scope, resolved contradictions, the stage cards and sign-off. A named patch, a prior foundation record or a generic instruction to proceed grants no direct-entry permission.
 
-On this path: write or refresh `goal-card` if missing → write `gate1` with `court: none` quoting the user's clear ask (or the prior confirmation) → write `gate2` / `gate2-card` per §2b.3 → next tool call is `Skill(neuron-looper-engineering)` with the ≤1000-char spec **and** `change_tier`. Do not run a full bg-memory redraw first. Do not open a court by default.
+| Scope | Route | Tests and independent review | Acceptance |
+|---|---|---|---|
+| Core algorithm, framework base or uncertainty | Full harness, even on explicit direct request | Full relevant suite and mandatory fresh-session independent review, no waiver | Full Gate 2 and Gate 3 |
+| Eligible tweak (§2b.4) | Direct engineering permitted | Targeted unit tests and applicable self-runs, lightweight independent review for non-docs unless explicitly skipped by user | Reasoned shortcut allowed, verify frontend URL and screenshot |
+| Ordinary non-tweak repository edit | Harness by default, direct only if the user explicitly invokes or requests engineering | Full relevant suite, independent review for non-docs unless explicitly skipped by user | Full gates except the documented docs/config shortcut |
+
+Docs-only means prose without executable, script, config or contract changes. Self-review is allowed only for pure docs. Config still requires review. Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit milestone multi-node smoke and Gate 3. An existing Gate 3 must pass. Keep the green receipt, actual test results and frontend screenshot with URL verification.
+
+Only an eligible tweak with all required inputs, genome seed and valid same-scope authorization already present may write the three blocks together. Otherwise write per stage and wait for missing decisions. Never pre-write approval. Check in order and stop on failure. Only §2b.3 permits merging a duplicate question.
+
+Required blocks in order: `goal-card` (create or refresh as needed), `gate1` with `court: none` quoting the user's clear ask (or the prior confirmation), and `gate2` per §2b.3. After validation and sign-off the next tool call is `Skill(neuron-looper-engineering)` with the ≤1000-char spec **and** `change_tier`. Do not run a full bg-memory redraw first. Do not open a court by default.
 
 The fast lane does not skip the genome seed: that `gate1` still carries `genome_seed` (`ground-and-rule.md` § Gate 1); a bugfix states which matched row's decision method or threshold the bug violates.
 
@@ -100,7 +107,7 @@ The fast lane does not skip the genome seed: that `gate1` still carries `genome_
 
 Skip ★EXPLICIT INVOKE★ `neuron-looper-bg-memory` full pass when any of:
 
-- a `🏗 奠基记录` line exists for **this slice** (milestone skip token — harness is not re-entered for grounding);
+- a valid grounding record exists for this slice (reuse evidence only, never skip a required invocation),
 - same-slice resume / continuation: panorama path in that record still on disk, no contradiction since, and the edit stays inside the recorded module scope → use panorama **head** + architecture-note **head** + 在办 head only (`grounding: reuse` in Gate 1 facts);
 - later slice on the same module already covered by doc-cadence delta grounding (`ground-and-rule.md`).
 
@@ -108,7 +115,7 @@ Fall back to full Stage 1 when the note/panorama is missing, the diff includes f
 
 ### 2b.3 Merge redundant Gate 2 confirmation (semantics kept)
 
-Still required: the `gate2` / `gate2-card` JSON marker and a visible sign-off **card** (discussion-protocol §6) so the record is durable.
+Still required: the `gate2` JSON marker and a visible sign-off **card** (discussion-protocol §6) so the record is durable.
 
 **Merge (no second panel)** when the user has already authorized the **same scope** this round with words like 开干 / go / take over / approve / 按方案改, and Gate 1 for that scope is already confirmed. Then: post the §6 card as a **report** (not a new question), quote the user's authorization inside the `gate2` marker, and proceed to engineering on the next tool call. Do **not** ask "approve / change / not now" again.
 
@@ -120,15 +127,15 @@ Declare exactly one tier in the Gate 2 card / compressed spec:
 
 | Tier | Fits when | Engineering must |
 |---|---|---|
-| `tweak` | ≤~2 files, ≤~50 net lines, no new mechanism, no API/contract change, not integration | Unit / self-run only for green; **self-review allowed only for docs / trivial edits** if said so (a code tweak still gets one lightweight independent review subagent); no testify→smoke ring before returning green to harness; still write a short review note; no distill required |
+| `tweak` | Clear, ordinary, non-core edit, ≤2 files, ≤50 net lines, no new mechanism, no API or contract change, no integration | Apply §2b.1, retain a short review note and test evidence. No distill required |
 | `slice` | Normal Gate 2 stride budget | Full engineering Stage 3 (testify plan card + independent review artifact) |
 | `paradigm` | New mechanism / cross-module / gear=paradigm rewrite | Full ring + independent review; smoke per milestone |
 
-Unknown → `slice`. Integration front+back still needs the screenshot rule regardless of tier.
+Uncertain scope → full core rules in §2b.1. Integration always requires visible evidence.
 
 ### 2b.5 Host entry reads (less preload)
 
-On the direct-engineering path, the next reads are only: working-spec head · this §2b · `gate2-handoff.md` (thin path) · then `Skill(neuron-looper-engineering)`. Do **not** preload courts.md, full bg-memory, initialize, or a whole `*-looper-milestone` SKILL.md.
+After entry seed and alignment, batch the working-spec head, this §2b and `gate2-handoff.md` (Thin path). Keep the triggered card and seed checks before `Skill(neuron-looper-engineering)`. Do **not** preload courts.md, full bg-memory, initialize, or a whole `*-looper-milestone` SKILL.md.
 
 ## 3. Closing record — what every task leaves for the next session
 

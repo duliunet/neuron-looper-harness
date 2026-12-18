@@ -15,11 +15,11 @@ Purpose: turn "I want to change X" into falsifiable spec sections and a go / kee
 | Start gate met | deliver architecture diagram + development plan, then offer 开干 |
 
 Fatal rules: ① No code before the user says yes. ② Any unanswered six-question item stops the proposal. ③ "开干" only when the start gate (§2b) holds. ④ A veto needs this-round live evidence. ⑤ Gate 0 carries the brainstorm-loaded receipt (else `brainstorm✗`). ⑥ No coined terms, and the model never adds one itself: settled concepts are rows of `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; the project genome / entry seed), admitted only by asking the user (name · definition · parent · category) and cited in human-facing text by the plain name only (never a bare ID); 开干 needs `term-gate: PASS` (`neuron-looper-core/references/term-pointers.md`).
-Rest: see the read table below — on entering a row, the next tool call is a `Read` of that file.
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 | Moment | Read |
 |---|---|
-| Every entry, before the working spec (the entry seed) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; rules: `neuron-looper-core/references/term-pointers.md`) |
+| Session entry, before the working spec (once per session) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; rules: `neuron-looper-core/references/term-pointers.md`). Refresh per `neuron-looper-harness/references/read-budget.md` §3. |
 | Fuzzy intent / high-stakes design needing relentless decision-tree alignment | `references/grill-protocol.md` |
 | Goal checklist, progress table, start-gate excuses, development-plan template | `references/goals-and-plan.md` |
 | Writing a veto, the case table, cost model, output contract, anti-patterns | `references/veto-cost-output.md` |

@@ -1,41 +1,48 @@
-# Read budget (context trimming, layer 3)
+# Read budget
 
-> **Read when**: every harness entry (first tool call); any non-fast path; before reading outside this skill. Lean form of `references/read-budget-detail.md` (same §); read the detail § when a source is not listed, a whole-file read seems needed, or a lint / budget changes.
+First harness batch except one-lookup answers. Applies before outside reads and throughout non-fast paths. Fast paths retain `work-kinds.md` §2a/2b exclusions.
 
-Fast lanes already say what not to load (`work-kinds.md` §2a / §2b); slow paths fill context "just in case" — avoid it.
+**Entry preflight (after the seed, before Stage 0, one command, no additional model reads)**: run the genome-alignment checker (`neuron-looper-core/references/spec-control.md` § ALIGN). Require a passing checker and exactly one `OK` verdict for the working spec. Copy the whole line, such as `Genome alignment: OK` or `Genome alignment: spec.md OK (12 rows)`, into the state head. A checked spec with no term references yields `OK (0 rows)`. Any other status including `DRIFT`, unknown, missing or ambiguous result → stop and resolve first, no spec or code write.
 
-**Entry preflight (before Stage 0, one command, no file reads)**: run the genome-alignment checker (`neuron-looper-core/references/spec-control.md` § ALIGN). `OK` / `N/A` → copy its `Genome alignment:` line into the state head and continue; `DRIFT` / `MISSING-TERMS` / `UNPARSABLE` → align first, no spec or code write.
+## 1. Heavy sources
 
-## 1. Three heavy sources and their only triggers
+Never preload courts, case law, initialize or archives. Only these triggers permit access:
+- `courts.md` only after Gate 1 rules a court, only that court and shared close/verdict, never at Stage 0/1 or on fast paths.
+- Instance `case-law.md` only after goal-card, by named mechanism/symbol at Gate −1, for a court veto/YAGNI argument or Stage 6 append. Fetch matching entries ± a few lines, never the whole file.
+- `neuron-looper-initialize` only for generation/upgrade or its authoring rules for skeleton edits. History only on explicit audit, migration or maintenance. For spec recall use only the matching closed record per core `spec-control-detail.md` § Whole-spec archive.
+- Only the calling milestone and fired references, never another project or a redundant full load.
 
-- `references/courts.md` — only after Gate 1 **ruled** a court; the ruled section only; never at Stage 0 / 1 or on a fast lane.
-- A milestone's case law / veto records — Gate -1 on a **named** mechanism · a court's YAGNI / veto argument · Stage 6 append; `grep -n` then matched entries ± a few lines; never whole-file or "to get oriented".
-- `neuron-looper-initialize` — only generating / upgrading an instance or editing a skeleton-family skill (that section); never as background.
-- The calling milestone's `SKILL.md` / references — already in context when it invoked this skill; a fired row's reference only; never a second full read after the last compaction, never another project's milestone.
+## Per-Stage Fetch Manifest
 
-## 2. Per-stage budget
+§2. Files under `neuron-looper-<skill>/references/` (harness unless scoped). Use one labeled shell call or parallel reads per ready batch. Arrows separate dependencies. Match headings and stop before the next same/higher heading, ignoring fenced examples. In step lists match the named label and its continuation. Include triggered entry-table rows, skip current sections per §3. Never read through a gate or replace a Skill call.
 
-| Stage | Reads | Not yet |
-|---|---|---|
-| Stage 0 | spec state head · goal / plan rows · standing decisions · `work-kinds.md` | courts, case law, initialize, bg-memory, full history |
-| Stage 1 ground | `ground-and-rule.md` · scoped bg-memory · architecture-note heads · case law by `grep` | courts; whole case law |
-| Gate 1 ruling | facts so far · `common-mistakes.md` | courts (until ruled) |
-| Court (ruled) | that `courts.md` section · cited case-law entries | other courts |
-| Gate 2 / handoff | `gate2-handoff.md` · `gate-contracts.md` · the slice's spec rows | no initialize; no whole milestone re-read |
-| Close / wrap | `work-kinds.md` §3 · `wording.md` · `doc-cadence.md` (+ §2b/§2c when they apply) · `git-report.md` | courts; case law beyond the append target |
+| Stage and trigger | Batch inputs in dependency order |
+|---|---|
+| Entry / grounding | `gear-mode.md`, `working-aloud.md`, core `spec-control.md` Genome/ALIGN + §3 seed → ALIGN → Stage 0–0d as applicable (first session calibration and user-facing gene scan only), spec state, pending, standing decisions, goals/current plan, `work-kinds.md` §1. Empty goal → core `router-detail.md` Entry only, patrol and ask. Ground: standing decisions first, `work-kinds.md` §§2–3 recall, `ground-and-rule.md` Stage 1, touched architecture heads, `doc-cadence.md` §4 delta → invoke bg-memory (`recall.md`) on full pass only (three heads per §2a or reuse §2b.2 when eligible) → Gate 1 section + `common-mistakes.md` before ruling. |
+| Brainstorm / court | Discussion: core `discussion.md`, `discussion-protocol.md` §§1–2c, core `term-pointers.md` §§1–3,7 for terms/start. Fuzzy idea or visible design fork without card → PM first. Gate 0 → invoke prefix brainstorm, its `project-lens.md`, brainstorm `goals-and-plan.md`, `veto-cost-output.md` §§3–7, `grill-protocol.md` for fuzzy/architecture forks. Before build: `spec-review.md` §§1,6 (review → §§2–5), live change → core `disciplines.md` Live-mechanism change sheet, causal claim → core `discussion-detail.md` Diagnose before build. Only after ruling → `courts.md` named Court + Court close + Verdict Contract, cited vetoes per §1. |
+| Build / engineering | Core `build.md`, `term-pointers.md` §7, `diagram.md`, instance `repo-map.md`, slice rows → plan-confirm, baseline, `gate2-handoff.md` Gate 2 + Called from a milestone, `discussion-protocol.md` §6 → sign-off and validated gate2 → invoke engineering. Engineering `entry-rules.md`, `stages.md`, `conduct.md`, `spec-routing.md` → `code-conventions.md`, `principles.md` on first implement/conflict, `core-loop.md`, testify `developer-side.md` §8 → review: engineering `review-brief.md`, `code-review-fallback.md` performance/elegance, `anti-patterns.md` → engineering `ship.md` (anti-patterns before SHIP), `distill.md` when applicable, `report.md`, harness `gate2-handoff-detail.md` Producer before green return. |
+| Gate 2 / testify | Outside shortcut, green → invoke testify **next**. Core `gates.md` Gates 1–2, slice handoff, `gate2-handoff.md` Consumer through Harness relay + `gate2-handoff-detail.md` Consumer, testify `depth-ladder.md` §§0–1b, `test-plan-card.md` §2, `screenshots.md` §1f (+ §§1d–1e visible/integration) → required smoke call → testify `verdicts.md` §1c, `findings.md` §6, `yield-ledger.md` §7, `anti-patterns.md` §9. Both routes: gate2-record + review receipt, phase check → `status-report.md` §3 immediately on smoke/build/deploy green. |
+| Gate 3 / ship / close | Applicable Gate 3: core `gates.md` Gate 3, `gates-detail.md` Verdict discipline, gear in `build-detail.md` Construction gears. Pass or authorized shortcut → core `ship.md` current stage, instance `project.md`, engineering `ship.md` + `anti-patterns.md` before SHIP. Slice capture: `doc-cadence.md` §§1–3 (§2b handoff, §2c delivered only). Close: `work-kinds.md` §3, `wording.md`, `gate-contracts-detail.md` Close self-check. Exits: `git-report.md`, `worktree-lifecycle.md`, `status-report.md`. |
+| Tweak fast-path | Entry seed + ALIGN first. `checklist-lite.md`, `work-kinds.md` §2b, `ground-and-rule.md` Gate 1 genome_seed, `gate2-handoff.md` Thin path, `discussion-protocol.md` §6. Keep applicable build prerequisites, ordered cards, engineering/review, evidence and exit checks. No full grounding preload. Failed eligibility → full path. |
 
-## 3. How to read less
+All rows: before spec writes read `wording.md`. For each card fetch `gate-contracts.md` Format + exact tag + Self-check (record → Slice record heading and Review receipt). Failed script → `error-classes.md`. For explanations use core `diagram.md`. First of kind → `gate-contracts-detail.md` Format example. Before a choice add `discussion-protocol.md` §§2b–2c, for progress/confirmation `status-report.md` §2b.
 
-Heading or symbol first (`grep -n '^#'`, then offset / limit); a whole-file read states its reason in the turn. Already in context counts (no re-read after the last compaction). Missing source → `skipped: <source> absent`, never a block. Subagents get the slice spec and coordinates, not heavy sources.
+## 3. Stage reads, genome refresh and batch checks
+
+Before acting fetch every currently triggered input together, heading/symbol first (one command with file headers and bounded ranges or parallel Read calls). State a reason for a whole-file read. Reuse only complete unchanged sections still in context since the last compaction. **Fail closed and re-read** if a required heading is missing, truncated or changed on disk. Stop and flag unresolved or unreadable inputs. Only optional background may be skipped, recorded as `skipped: <source> absent`. Give subagents the slice spec and coordinates only.
+
+Genome: first project file, once at session entry before the working spec, shared across skills. Use `<inst>/references/<prefix>.genome.md` (legacy fallback `terms.md`). Missing → stop. Check freshness alongside existing checks (e.g. file hash). Refresh only after compaction, on disk change or a new/changed term. A stage or write alone never triggers a refresh. Keep all gate and pre-write checks.
+
+**Batch checks.** Parallelize only independent read-only checks (such as git status/diff and receipt validation) and isolated tests. Builds and tests are stateful. Run builds and tests sharing output directories, ports or databases sequentially. Label each result and preserve every exit status, receipt and evidence. Respect dependencies, approvals and required Skill call order.
 
 ## 4. Skill loading
 
-One `Skill(...)` load per session; after compaction grep the skill's headings and read the needed section, never re-`Skill()`. Subagents load a skill at most once (re-audit: detail §4).
+Cache only unchanged instruction text still in context. Recover missing sections after compaction. Each required Skill invocation must actually run again for every slice, with a fresh coordinate receipt. This applies to subagents too.
 
 ## 5. Milestone reference files
 
-Budget by section: heading first, the current stage's section only; entry pack already injected → do not read it; once per session; at close `grep -n '^#'` the entry pack and read only the close section; missing file or heading → `skipped: <file> absent`.
+Use §3 on current-stage sections only, closing section at close. No full history by default.
 
 ## 6. Lint
 
-Editing a skill: every heavy-source read / load / reload line names its trigger or limit; budgets (bare ≤3.5k · disc ≤8k · build ≤12k · stage peak ≤18k, `wc -c` ÷ 4) are in detail §6.
+For skill edits check `read-budget-detail.md` §6 (triggers, limits and token budgets).

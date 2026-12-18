@@ -11,7 +11,7 @@ Purpose: turn one manual verification into a re-runnable case and a library that
 | Anti-patterns · family relation · contract catalogues (§7–§9) | `references/testcase/family-and-catalogues.md` |
 
 Fatal rules: ① Assertions are layered: every case has at least one API or system-layer assertion; UI-only proves nothing. ② Anchors are contracts (`data-smoke` / `testid` / RPC name), never CSS classes, DOM depth or per-run values. ③ Every run is isolated (own user data, case dir, port segment) and records its version coordinates. ④ A red smoke: one environment-only retry, then ask the user — never loop or toggle windows. ⑤ The library is append-only: retired cases stay.
-Rest: see the read table — on entering a row, the next tool call is a `Read` of that file (skip if read this session after the last compaction).
+Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
 ## Sections (one-line form)
 

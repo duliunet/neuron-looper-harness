@@ -242,11 +242,11 @@ class TermGate(unittest.TestCase):
         g, s = self.en("spec-noterms.md", spec, mode="hard")
         self.expect([g, "--spec", s], 1, "[FAIL #4]", "MISSING-TERMS")
 
-    def test_alignment_no_terms_and_no_citation_is_na(self):
+    def test_alignment_no_terms_and_no_citation_is_ok_zero_rows(self):
         spec = "## ▶ 状态头\n\n- 状态: 施工中\n\n## 目标与进度\n\n工具链改动，不引用领域术语。\n"
         g = self.write("zh-n/genome.md", ZH_GENOME.replace("spec-zh.md @", "spec-tool.md @"))
         s = self.write("zh-n/spec-tool.md", spec)
-        self.expect([g, "--spec", s], 0, "Genome alignment: spec-tool.md N/A")
+        self.expect([g, "--spec", s], 0, "Genome alignment: spec-tool.md OK (0 rows)")
 
     def test_alignment_cited_row_not_embedded_fails_4(self):
         genome = en_genome(mode="hard", scanned="spec-norow.md").replace(
