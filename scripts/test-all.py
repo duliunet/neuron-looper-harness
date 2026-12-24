@@ -2,7 +2,8 @@
 """test-all.py — run every suite in this repository (Python 3.8+ stdlib, any OS).
 
 Usage: python3 scripts/test-all.py
-Runs term-gate, spec-lock, receipt-check and workspace-hygiene in order.
+Runs term-gate, spec-lock, receipt-check, workspace-hygiene and testcase-runner
+in order. The runner's execution tests require POSIX and Bash.
 Exits 1 if a suite cannot start, fails or times out, otherwise 0.
 """
 import os
@@ -16,6 +17,7 @@ SUITES = [
     ("spec-lock", [sys.executable, os.path.join(SKILLS, "neuron-looper-harness", "scripts", "spec-lock.test.py")], ROOT, 120),
     ("receipt-check", [sys.executable, os.path.join(SKILLS, "neuron-looper-harness", "scripts", "receipt-check.test.py")], ROOT, 120),
     ("workspace-hygiene", [sys.executable, os.path.join(SKILLS, "neuron-looper-harness", "scripts", "workspace-hygiene.test.py")], ROOT, 120),
+    ("testcase-runner", [sys.executable, os.path.join(SKILLS, "neuron-looper-initialize", "references", "skeleton", "testcase-runner.test.py")], ROOT, 120),
 ]
 
 

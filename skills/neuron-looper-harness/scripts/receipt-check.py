@@ -18,6 +18,11 @@ A backend-only / library / framework slice passes `--strict` with `evidence_kind
 + `diagram` + test results in `evidence`; no screenshot and no `screenshot_gap` is asked of it. Frontend paths still require capture evidence on a shortcut.
 Non-doc changes require review. T1–T3 require a smoke coordinate. Only a non-integrated
 docs / config / eligible tweak may use reasoned `testify n/a` and omit Gate 3.
+A green record with T2/T3, smoke ✓ or bugfix (bugfix=true or work_kind/kind/type=bugfix on the record, card or goal)
+needs receipt.testcase or prose testcase✓ with a session, commit or existing .case.json file,
+or testcase n/a with a reason. Missing write-back warns and becomes an ERROR under strict mode
+for state-head receipt-schema v82+ or filename dates from 2026-12-25. Older specs only warn
+when --strict is explicit.
 `--phase` reads the state head `阶段` and checks the legal chain brainstorm → spec → engineering → testify →
 gates → ship → close: the cards each phase needs (goal-card · gate1 with `grounding` · gate2 · gate2-record ·
 gate3 pass), `Genome alignment`, pm / brainstorm receipts, tweak size limits. A missing or unknown `阶段` is
@@ -57,6 +62,13 @@ HEAD = re.compile(r"^##[ \t]*▶[ \t]*状态头[^\n]*\n(.*?)(?=^##[ \t]|\Z)", re
 CALL_ROLES = ("testify", "smoke", "harness", "engineering", "pm", "brainstorm", "crew", "testcase", "debug", "grounding")
 ROLE_MARK = re.compile(r"(?<![\w-])(%s)✓" % "|".join(CALL_ROLES))
 SCHEMA_DATE = "2026-12-08"
+TESTCASE_DATE = "2026-12-25"
+TESTCASE_MARK = re.compile(r"(?<![\w-])testcase✓\s*[:：]?\s*@?\s*`?((?:commit\s+`?)?[^\s`,，、;；|）)]+)", re.I)
+TESTCASE_NA = re.compile(r"(?<![\w-])testcase\s*[:：]?\s*n/a\s*([(（:：])", re.I)
+TESTCASE_ANGLE = re.compile(r"<[^\s<>][^<>]*>")
+TESTCASE_PLACEHOLDER = re.compile(rf"{TESTCASE_ANGLE.pattern}|\b(?:TODO|TBD)\b|待填", re.I)
+# Keep <reason | description> intact without consuming the next field after <10ms.
+TESTCASE_FIELD = re.compile(rf"(?:(?!<[\d=]){TESTCASE_ANGLE.pattern}|[^|;；])*")
 REMOTE = re.compile(r"\b(ssh|scp)\b|remote[ -](node|host|machine|desktop|terminal)|--node\b|\bnode[- ]?id\b", re.I)
 FRONT_GLOBS = ("*frontend*/*", "web/*", "*/web/*", "ui/*", "*/ui/*", "*.tsx", "*.jsx", "*.vue", "*.svelte", "*.css", "*.scss")
 PATH_TOKEN = re.compile(r"[\w.@~+-]+(?:/[\w.@~+-]+)+/?|[\w-]+\.(?:tsx|jsx|vue|svelte|css|scss|html)\b")
@@ -144,12 +156,25 @@ def header(text):
     return phase, raw, status, align
 
 
+def spec_date(spec):
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(spec))
+    return m.group(1) if m else ""
+
+
+def testcase_schema(text):
+    versions = head_values(text, "receipt-schema")
+    section = HEAD.search(text)
+    if section:
+        bare = re.findall(r"^receipt-schema[ \t]*[:：]([^\r\n]+)$", section.group(1), re.M)
+        versions.extend(v.replace("`", "").replace("*", "").strip() for v in bare)
+    return any(re.fullmatch(r"v\d+", v, re.I) and int(v[1:]) >= 82 for v in versions)
+
+
 def legacy_spec(text, spec, off):
     """A spec predating the v81 receipt schema: no `receipt-schema: v81` header row and a file date before 2026-12-08."""
     if off or any(v.lower().startswith("v8") for v in head_values(text, "receipt-schema")):
         return False
-    m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(spec))
-    return bool(m) and m.group(1) < SCHEMA_DATE
+    return "" < spec_date(spec) < SCHEMA_DATE
 
 
 def shortcut_allowed(kind, card, rec):
@@ -242,9 +267,95 @@ def check_slice_records(text, records, rep, find):
             rep.gap("%s: no `screenshot ✓ <path>` / `screenshot N/A <reason>` line (slice-exit checklist, status-report §3)" % tag)
 
 
+def testcase_coord(value, find):
+    if not nonempty(value) or TESTCASE_PLACEHOLDER.search(value):
+        return False
+    coord = value.strip()
+    commit = re.fullmatch(r"(?i:commit)\s+`?([0-9a-f]+)`?", coord)
+    if commit:
+        return bool(COORD.fullmatch(commit.group(1)))
+    return bool(COORD.fullmatch(coord) or (coord.endswith(".case.json") and find(coord, file_only=True)))
+
+
+def testcase_mark(line, find):
+    return any(testcase_coord(coord.rstrip(".。!！"), find) for coord in TESTCASE_MARK.findall(line))
+
+
+def testcase_reason(value):
+    return nonempty(value) and not TESTCASE_PLACEHOLDER.search(value) and any(c.isalnum() for c in value)
+
+
+def testcase_prose_reason(line):
+    na = TESTCASE_NA.search(line)
+    if not na:
+        return ""
+    opening = na.group(1)
+    if opening in ":：":
+        reason = TESTCASE_FIELD.match(line, na.end()).group()
+    else:
+        closing = ")" if opening == "(" else "）"
+        depth = 1
+        for i in range(na.end(), len(line)):
+            if line[i] == opening:
+                depth += 1
+            elif line[i] == closing:
+                depth -= 1
+                if not depth:
+                    break
+        else:
+            return ""
+        reason = line[na.end():i]
+    # An adjacent receipt cannot supply a reason or split a placeholder.
+    return re.split(r"\b[\w-]+[✓✗]", TESTCASE_ANGLE.sub("<...>", reason), maxsplit=1)[0]
+
+
+def testcase_prose(prose, records, find):
+    """Scope prose before --slice filtering so a sibling's receipt cannot be borrowed."""
+    default = next(iter(records)) if len(records) == 1 else None
+    owner = default
+    owners = {}
+    for sid, rec in records.items():
+        for key in slice_keys(sid or str(rec.get("slice", ""))):
+            owners[key] = sid if key not in owners else None
+    covered = set()
+    for line in prose.splitlines():
+        heading = re.match(r"^(#{2,3})[ \t]+(.*)$", line)
+        if heading:
+            keys = slice_keys(heading.group(2))
+            if keys:
+                owner = owners.get(next(iter(keys))) if len(keys) == 1 else None
+            elif heading.group(1) == "##":
+                owner = default
+        if owner is None or "testcase" not in line.lower():
+            continue
+        line = re.sub(r"<br\s*/?>", " | ", line, flags=re.I)
+        if testcase_mark(line, find) or testcase_reason(testcase_prose_reason(line)):
+            covered.add(owner)
+    return covered
+
+
+def needs_testcase(rec, card, goal, receipt):
+    if rec.get("result") != "green":
+        return False
+    smoke = receipt.get("smoke")
+    if rec.get("tier") in ("T2", "T3") or (isinstance(smoke, dict) and smoke.get("status") == "✓"):
+        return True
+    return any(src.get("bugfix") is True or any(str(src.get(k)).strip().lower() == "bugfix"
+               for k in ("work_kind", "kind", "type")) for src in (rec, card, goal))
+
+
+def testcase_receipt(value, find):
+    return isinstance(value, dict) and (
+        (value.get("status") == "✓" and testcase_coord(value.get("coordinate"), find)) or
+        (value.get("status") == "n/a" and testcase_reason(value.get("reason"))))
+
+
+def record_tag(rec):
+    return "gate2-record[%s]" % (rec.get("slice_id") or rec.get("slice") or "?")
+
+
 def check_record(rec, card, rep, find, work_kind):
-    sid = rec.get("slice_id") or rec.get("slice") or "?"
-    tag = "gate2-record[%s]" % sid
+    tag = record_tag(rec)
     if rec.get("result") != "green":
         rep.gap("%s: result must be green, got %r" % (tag, rec.get("result")))
         return False
@@ -374,7 +485,8 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
     auto = phase in STRICT_PHASES or "已收口" in status
     rep = Report(strict or auto)
     rep.auto = auto and not strict
-    rep.legacy = legacy_spec(text, spec, no_legacy)
+    enforce_testcase = spec_date(spec) >= TESTCASE_DATE or testcase_schema(text)
+    rep.legacy = legacy_spec(text, spec, no_legacy or enforce_testcase)
     hm = HEAD.search(text)
     heads = [g.strip(" `") for r in (re.findall(r"^\|[ \t]*frontend-globs[ \t]*\|[ \t]*([^|\r\n]+)\|", hm.group(1), re.M) if hm else [])
              for g in r.split(",") if g.strip(" `")]
@@ -404,6 +516,8 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
         rep.error("Genome alignment %r: exactly one OK verdict required" % align)
     if phase_mode and phase is None:
         rep.warn("phase: state-head `阶段` %s → %s" % ("missing" if not raw else "unknown/duplicate %r" % raw, RESTART))
+    prose = ANY_FENCE.sub("", text)
+    testcase_slices = testcase_prose(prose, records, find) if enforce_testcase or strict else set()
     # A phase transition always belongs to the latest card, even with a historical --slice filter.
     if slice_id is not None:
         if not (phase_mode or auto):
@@ -421,21 +535,26 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
         if sid == current or sid in records:
             check_tweak(card, rep)
     shortcut = False
+    goal = found.get("goal-card", {})
     for sid, rec in records.items():
         card = cards.get(sid, {})
-        work_kind = card.get("work_kind") or found.get("goal-card", {}).get("work_kind")
+        work_kind = card.get("work_kind") or goal.get("work_kind")
+        receipt = rec.get("receipt") if isinstance(rec.get("receipt"), dict) else {}
+        if (enforce_testcase or strict) and sid not in testcase_slices and needs_testcase(rec, card, goal, receipt) and \
+                not testcase_receipt(receipt.get("testcase"), find):
+            report = rep.gap if enforce_testcase else rep.warn
+            report("%s: receipt.testcase needs ✓ with coordinate or n/a with reason" % record_tag(rec))
         skipped = check_record(rec, card, rep, find, work_kind)
         if sid == current:
             shortcut = skipped
     if slice_id is None:
         check_slice_records(text, records, rep, find)
     check_cards(found, text, rep, phase if phase_mode or rep.strict else None, shortcut, align)
-    prose = ANY_FENCE.sub("", text)
     for no, line in enumerate(prose.splitlines(), 1):
         if "<" in line:
             continue
         for role in sorted(set(ROLE_MARK.findall(line))):
-            if not COORD.search(line):
+            if not COORD.search(line) and not (role == "testcase" and testcase_mark(line, find)):
                 rep.gap("line %d: `%s✓` without a coordinate (ses_…@HH:MM or commit hash) (✗ not invoked)" % (no, role))
         if "workspace✓" in line and not re.search(r"unregistered\s*\d", line):
             rep.gap("line %d: `workspace✓` without workspace-hygiene.py counts" % no)

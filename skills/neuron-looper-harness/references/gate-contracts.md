@@ -19,7 +19,7 @@ trip the validator.
 |---|---|---|
 | `goal` | string | non-empty |
 | `done_criteria` | string[] | at least 1; each observable |
-| `work_kind` | enum | `code` / `config` / `design` / `ops` / `research` / `docs` |
+| `work_kind` | enum | `code` / `bugfix` / `config` / `design` / `ops` / `research` / `docs` |
 | `out_of_scope` | string[] | may be empty; each non-empty |
 | `batch` | int | optional: independent issues in this batch; ≥ 3 → `neuron-looper-crew` must fire (`crew✓@<coordinate>` or `crew n/a: <reason>`) |
 
@@ -84,6 +84,7 @@ the same failure as a skipped review, only harder to see afterwards.
 | `screenshot_gap` | object | `{item, reason, fallback}` when a required `real` capture is impossible; all three non-empty; the user accepts it |
 | `receipt.testify` | object | `{status, coordinate, plan_card}` (coordinate = `Skill(neuron-looper-testify)` call `ses_…@HH:MM`, or a commit hash for work recorded by commit; `plan_card` = path of the test plan card) or `{status: "n/a", reason}` |
 | `receipt.smoke` | object | ✓ plus coordinate, or T0 n/a with reason |
+| `receipt.testcase` | object | `{"status":"✓","coordinate":"…"}` (existing `.case.json` file, commit or `ses_…@HH:MM`) or `{"status":"n/a","reason":"…"}` with a non-empty reason |
 | `receipt.review` | object | `{status: "✓" \| "skipped (user)", coordinate}` — review session / commit / review file; required for every non-docs slice (tweak included) |
 | `distill` | string | `<n> lessons → <where>` or `none: <reason>`; required except docs / config / tweak |
 
@@ -103,6 +104,9 @@ Cross-field rules:
 - Ship and close require `result=green` for the current slice. Require testify ✓ with invocation coordinate and existing plan card except on the reasoned shortcut. Run targeted unit tests for eligible tweaks, full relevant suite otherwise. Validate review, smoke tier, visible evidence and verdict independently.
 - `T1` / `T2` / `T3` green requires `receipt.smoke.status=✓` with a coordinate, even on the shortcut; only `T0`
   may use `smoke.status=n/a` plus a reason.
+- Testcase write-back is required for T2/T3, `receipt.smoke.status=✓` or a bugfix. Any of `gate2-record`, its `gate2` or `goal-card` may signal a bugfix with `bugfix: true` or `work_kind`, `kind` or `type` equal to `bugfix` (case-insensitive).
+  Use `receipt.testcase` or write `testcase✓ <coordinate>`, `testcase: n/a (<reason>)` or `testcase n/a: <reason>` in prose. In multi-slice specs put prose under a unique `## S<n>` heading.
+  With a state-head `receipt-schema: v82` or newer, or a filename dated 2026-12-25 or later, a missing receipt is a WARN and becomes an ERROR in strict mode. Earlier specs get this WARN only with explicit `--strict`.
 - `status=✓` without `coordinate` is a blocking error — a bare `✓` counts as `✗`. A coordinate is a real tool call (`ses_…@HH:MM`) or commit; "已调入 / 已加载" prose is none. Same for slice-record `harness✓` / `engineering✓`.
 - `status=n/a` requires `reason`; testify `n/a` only for a docs / config / tweak slice, never an `integration` one.
 - Visible UI (including frontend paths on non-integrated tweaks) requires an existing screenshot and URL verification or a complete user-accepted gap. An integration requires real evidence. A diagram alone never covers UI. Non-visible full checks may use diagram plus test results. Keep actual test results on shortcuts.

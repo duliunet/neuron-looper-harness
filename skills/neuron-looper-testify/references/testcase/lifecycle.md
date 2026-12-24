@@ -1,7 +1,5 @@
 # neuron-looper-testify testcase method — moved from references/testcase.md (§4, §5, §6, §6.5)
 
-Verbatim body; section numbers unchanged so `§N` references resolve here.
-
 ## 4. Writing UI steps (desktop or web)
 
 - Anchors only: `{"do":"ui","action":"fill","anchor":"connect.ip","value":"..."}`.
@@ -16,9 +14,20 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 | State | Meaning | Transition |
 |---|---|---|
 | `draft` | Just written, not yet stable | on creation |
-| `trusted` | Stable enough to gate | 3 consecutive green runs |
-| `quarantined` | Flaky, paused from gating | 2 red in the last 10 |
+| `trusted` | Stable enough to gate | `--promote` after 3 consecutive green runs |
+| `quarantined` | Flaky, paused from gating | Suggested after at least 2 reds in the last 10 |
 | `retired` | Feature removed; file and last coordinates kept | requirement retired |
+
+The [generic runner](case-method.md#3-runner-contract) appends one row per executed case to
+`<runs-dir>/testcase-history.jsonl`. The first row also points to the report and snapshot.
+Run-only rows do not affect streaks. Keep the case and archive roots stable because history
+matches on case ID and relative path.
+
+Use `--list` to check streaks and suggestions. `--promote PATH` uses existing history.
+`--run PATH --promote` archives the current verdict first, then counts it. Only an eligible
+`draft` changes, by atomic replacement. Serialize promotions. Symlinks and changed files are
+refused. Decide quarantine manually. Use `--run --trusted` for gating, since `--all` and
+`--domain` also select quarantined and retired cases.
 
 - **Append-only**: retired cases stay, so the same hole is not dug twice.
 - Every run records coordinates: build under test (commit / version) + backend version + target
@@ -35,6 +44,11 @@ round — never "we'll add cases later".
 - Bug fix → turn the reproduction steps into a case verbatim; the case is the regression evidence.
 - Every package → run the `trusted` set in artifact mode, so behaviour inside the package is what
   gets verified.
+
+For a green slice at T2/T3, with successful smoke or marked as a bugfix, write
+`receipt.testcase` in its `gate2-record`. Supply a session coordinate, commit or existing `.case.json` path with `✓`,
+or a concrete reason for `n/a`. For same-slice prose equivalents and enforcement see
+[gate contracts](../../../neuron-looper-harness/references/gate-contracts.md).
 
 ## 6.5 When a smoke goes red: ask, do not retry in a loop (user ruling)
 

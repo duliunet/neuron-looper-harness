@@ -39,6 +39,8 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 - **会话内复用基因表** — 先读基因表再读 spec，各技能共享同一份。上下文压缩、文件变化或词条新增、修改后才重读。对齐检查照常执行。
 - **统一分档和快速通道** — [轻量入口（lite）](skills/neuron-looper-harness/references/checklist-lite.md)只减少阅读量。`tweak` 限于范围明确的非核心改动，最多 2 个文件、净改动 ≤50 行，不新增机制、不改 API 或契约、不涉及集成。输入和授权齐备后，可一次写入目标卡、gate1 和 gate2，再按顺序校验。核心改动或拿不准时，走完整流程并另开会话独立评审。
 - **回执检查** — 13 项回归测试覆盖 7 类 P0 误放行问题和对齐解析修复。`Genome alignment` 行里的文件名带空格时，`DRIFT` 也会阻断流程。
+- **用例回写** — 切片判绿时，T2/T3、冒烟通过或修复缺陷任一条件都会触发 [Gate 2 回执检查](skills/neuron-looper-harness/references/gate-contracts.md)。记录用例坐标，或说明不适用的理由。
+- **用例运行器** — `initialize` 会把 [Python 运行器](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) 复制到每个新用例库。成功和失败都归档，自动比对前后两次运行，并跟踪哪些草稿已满足晋级条件。
 - **安装与归档** — 已移除 OpenCode 专用插件，保留四个轻量 Python 辅助脚本。[技能变更日志](docs/archive/neuron-looper/changelogs/)和 [initialize 历史资料](docs/archive/neuron-looper/initialize-archive/)已移到技能目录之外。
 
 实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
@@ -142,6 +144,8 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 
 **Gate 2 捷径。** 仅限不涉及集成的文档、配置或符合条件的 tweak。写明 `testify n/a` 和理由后，可省略多节点冒烟和 Gate 3。仍须保留全绿回执和实际测试结果，前端改动还要核验截图和 URL。已有的 Gate 3 必须通过。仅 T0 允许注明理由后写 `smoke n/a`，T1–T3 必须提供冒烟调用坐标。
 
+**用例回执。** 切片判绿且满足 T2/T3、`smoke✓` 或修复缺陷任一条件时，在该切片的 `gate2-record` 中填写 `receipt.testcase`，也可在同一切片正文写等价回执。`✓` 需附已存在的 `.case.json` 路径、会话坐标或提交哈希，`n/a` 需附理由。状态头为 `receipt-schema: v82` 及以上，**或**文件名日期不早于 2026-12-25 时，缺回执会告警，严格模式下阻断。旧 spec 仅在显式传入 `--strict` 时收到这项告警。
+
 落到项目里，入口是生成出来的 `<prefix>-looper-milestone`：它把每轮分到管理、讨论或施工道，并串起四道闸（完整施工流程：目标卡 → `bg-memory` 全景 → 你确认需求重述 → `engineering` 跑到全绿，Gate 1 → Gate 2 `testify` + 冒烟，由 `receipt-check.py --phase` 检查 → Gate 3 `gate3` 卡 → 回写）。
 
 一轮里需要人拍板的只有四处：开工面板、长跑点火签字、Gate 3 判红且指向设计、要动你钉过的哲学。其余默认自驱。
@@ -183,7 +187,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 | **bg-memory** | 阶段 1 · 接地 | 重建模块全景（在仓库哪、内部数据流、进度路线），并与架构笔记对账，标出漂移。 |
 | **engineering** | 工程循环 | 测 → 改（优先外科手术式；能复用框架则复用）→ 独立 code-review（含基因组忠实度）→ SHIP。任何仓库改动都走本循环，一行修复也不例外。 |
 | **pm** | 讨论态引子 | 想法说不清时先进场：挖出真实需求、边界，发散 2–3 个方向加 1 个激进方向，每个方向配一张原型静帧。产出需求确认单写进 spec。不投否决票、不写代码。 |
-| **initialize** | 骨架生成器 | 为项目生成或升级 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase`。v71 起生成薄实例（SKILL ≤ 60 行），通用规则不复制。 |
+| **initialize** | 骨架生成器 | 为项目生成或升级 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase`。milestone 入口保持精简（SKILL ≤ 60 行），新用例库自带 `scripts/run-case.py`。 |
 | **gitlab** | 任务源适配 | 解析凭据、列 issue、选一个、路由给所属 milestone。自身从不写业务代码。 |
 | **testify** | 测试经济学 | 除捷径外，Gate 2 首先调入它。按改动风险定测试档位、写测试计划卡、写明证据档（`real` 真机截图——模型能看图时要读进会话看过，或 `diagram` 图 + 测试结果），再交给项目的冒烟 skill。它的回执由 `receipt-check.py --phase` 检查。 |
 | **debug** | testify 执行延伸 | 诊断或验证要跨机器、进程或桌面会话时进场。`gate2` 的冒烟配方点名远端节点（`remote_node`）时自动触发（`debug✓@<coordinate>` 或 `debug n/a: <reason>`）。项目配方留在项目里。 |
@@ -252,7 +256,7 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 
 升级时按仓库布局保留 `docs/archive/neuron-looper/`。若按上方示例复制了技能，请将归档目录也复制到 `~/.config/opencode/docs/archive/neuron-looper/`。使用符号链接时，从链接目标定位仓库根目录。
 
-在仓库根目录用 Python 3.8+ 运行 `python3 scripts/test-all.py`，依次验证 term-gate、spec-lock、receipt-check 和 workspace-hygiene。四组测试只用标准库。
+在仓库根目录用 Python 3.8+ 运行 `python3 scripts/test-all.py`，验证 term-gate、spec-lock、receipt-check、workspace-hygiene 和用例运行器。五组测试只用 Python 标准库。进程测试需要带 Bash 和 `ps` 的 Unix 环境。
 
 ## 首次生成（initialize）
 
@@ -265,6 +269,8 @@ ln -s ~/src/neuron-looper-harness/skills ~/.config/opencode/skills
 | spec 放哪、有哪些兄弟 skill、哪个是 brainstorm？ | 定 Stage 0 装载路径与回写清单 | 缺 `<prefix>-brainstorm` 时会先生成它 |
 
 生成结果 = `<前缀>-looper-milestone`（路由）+ `<前缀>-brainstorm`（讨论态否决庭）+ `<前缀>-testcase`（用例库）。判例区刻意留空，靠后面每轮的判决写回。
+
+有了用例后，按[运行器指南](skills/neuron-looper-initialize/references/skeleton/testcase.md)用 `--validate` 校验，用 `--run --all --dry-run` 预览。只执行审查过的用例，`shell` 和 `ssh` 都在本机执行 Bash 命令。每轮在 `runs/testcase/` 下保存 `report.md`、`snapshot.json` 和逐例断言。报告自动对比上一次运行，也可用 `--diff` 只读比对归档。草稿连续三次通过后可用 `--promote` 晋级为 `trusted`。运行器会清理自己启动的进程组，失败或中断时也会清理。
 
 装完先按 `skills/neuron-looper-initialize/references/toolchain-probes.md` §3 的清单逐项检查这台机器（解释器、工作区、凭据文件、仓库、临时目录）。`FAIL` 必须修好；`WARN`（常见于「还没有 .active-spec 指针」）要记下来。
 
@@ -345,7 +351,7 @@ skill 文件正文、触发词、引用裁决一律英文（对模型更稳，�
 欢迎拉取请求。请：
 
 - 通用件保持**不绑定具体业务**：不写产品名、主机、IP 或聊天编号。
-- 提交前跑 `python3 scripts/test-all.py`（term-gate、spec-lock、receipt-check、workspace-hygiene）。
+- 提交前跑 `python3 scripts/test-all.py`（term-gate、spec-lock、receipt-check、workspace-hygiene、testcase-runner）。
 - 共享规则放到 `neuron-looper-core`，并守住 `SKILL.md` 的体积预算。
 - 同一说法已有中英两种形式时，两种都要认，不要再造第三种。
 - 不要添加本仓实际上没有的 CI 徽章或用量数字。

@@ -14,6 +14,7 @@
 - [ ] Every file under `references/` and `scripts/` is named by a read-table row; every row names an existing file
 - [ ] No generic rule text copied into the instance; no other project's vocabulary; no absolute paths or personal hosts in shareable files (`*.local.md` for those)
 - [ ] `<prefix>-brainstorm` points at `neuron-looper-brainstorm` and holds only `references/project-lens.md` (+ case files); `<prefix>-testcase` audited against `references/skeleton/testcase.md`
+- [ ] New testcase instance has a `scenarios/` directory. Its `scripts/run-case.py` is a copy of `references/skeleton/testcase-runner.py`. From the instance directory check `python3 scripts/run-case.py --help`, then `--validate` if cases exist. Verify §6 usage and §7 write-back against the installed runner and harness.
 - [ ] this prefix's entry paths measured (`neuron-looper-harness/references/read-budget-detail.md` §6): bare ≤ 3.5k · disc ≤ 8k · build ≤ 12k (warn-only); walk § Family hygiene below (FAIL = 0)
 - [ ] Toolchain and workspace anchor checked per `references/toolchain-probes.md` and recorded in the instance repo map.
 - [ ] Migration only: move list + verification report kept next to the spec, "missing" = 0

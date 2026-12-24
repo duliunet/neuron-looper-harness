@@ -221,6 +221,164 @@ def full(phase, *, goal=GOAL, g1=GATE1, g2=GATE2, rec=True, g3=GATE3, status="�
     return body
 
 
+class TestcaseWritebackTest(Base):
+    def body(self, rec, schema="v82"):
+        return head().replace("| 状态 |", "| receipt-schema | %s |\n| 状态 |" % schema) + fence("gate2-record", rec)
+
+    def no_smoke(self, tier="T0"):
+        r = record(tier=tier)
+        r["receipt"]["smoke"] = {"status": "n/a", "reason": "local"}
+        return r
+
+    def test_low_tiers_without_smoke_are_exempt_from_writeback(self):
+        for tier in ("T0", "T1"):
+            code, out = self.run_check(self.body(self.no_smoke(tier)), "--strict")
+            self.assertNotIn("testcase", out)
+            # The independent smoke gate still requires smoke for T1.
+            self.assertEqual(code, int(tier == "T1"), out)
+
+    def test_tier_and_smoke_triggers(self):
+        for r in (self.no_smoke("T2"), self.no_smoke("T3"), record(tier="T0"), record(tier="T1")):
+            code, out = self.run_check(self.body(r), "--strict")
+            self.assertEqual(code, 1, out)
+            self.assertIn("receipt.testcase", out)
+
+    def test_only_green_records_need_testcase(self):
+        for result in ("red", "no_power"):
+            code, out = self.run_check(self.body(record(result=result, bugfix=True)), "--strict")
+            self.assertEqual(code, 1, out)
+            self.assertIn("result must be green", out)
+            self.assertNotIn("receipt.testcase", out)
+        rec = record(slice="backend")
+        del rec["slice_id"]
+        self.assertIn("gate2-record[backend]: receipt.testcase", self.run_check(self.body(rec), "--strict")[1])
+
+    def test_bugfix_on_any_card(self):
+        for marker in ({"work_kind": "bugfix"}, {"bugfix": True}, {"kind": "BugFix"}, {"type": "bugfix"}):
+            for tag in ("gate2-record", "gate2", "goal-card"):
+                r = self.no_smoke()
+                if tag == "gate2-record":
+                    r.update(marker)
+                body = self.body(r)
+                if tag != "gate2-record":
+                    body += fence(tag, dict(marker, slice_id="S1"))
+                code, out = self.run_check(body, "--strict")
+                self.assertEqual(code, 1, out)
+                self.assertIn("receipt.testcase", out)
+
+    def test_coordinates_in_json_and_prose(self):
+        path = "skills/demo-testcase/scenarios/one.case.json"
+        os.makedirs(os.path.dirname(os.path.join(self.dir, path)))
+        open(os.path.join(self.dir, path), "w").close()
+        for tier in ("T2", "T3"):
+            for coord in (COORD, "3f9c2ab", path):
+                r = record(tier=tier)
+                for mark in ("testcase✓ %s", "testcase✓@%s", "testcase✓ %s.", "testcase✓ `%s`。"):
+                    code, out = self.run_check(self.body(r) + mark % coord, "--strict")
+                    self.assertEqual(code, 0, out)
+                r["receipt"]["testcase"] = {"status": "✓", "coordinate": coord}
+                code, out = self.run_check(self.body(r), "--strict")
+                self.assertEqual(code, 0, out)
+
+    def test_malformed_receipts(self):
+        for value in ({"status": "✓"}, {"status": "✓", "coordinate": "gone.case.json"},
+                      {"status": "n/a"}, {"status": "n/a", "reason": "  "}, "✓"):
+            r = record()
+            r["receipt"]["testcase"] = value
+            self.assertEqual(self.run_check(self.body(r), "--strict")[0], 1, value)
+        for line in ("testcase: n/a ()", "testcase: n/a (  )", "testcase n/a:  \nnext",
+                     "testcase n/a: ()", "`testcase n/a:  `", "testcase n/a: ( )。",
+                     "testcase n/a: , smoke✓ 3f9c2ab", "testcase n/a: · review✓ 3f9c2ab",
+                     "testcase n/a: smoke✓@3f9c2ab",
+                     "testcase n/a", "testcase✓ gone.case.json", "smoke✓@3f9c2ab testcase✓"):
+            self.assertEqual(self.run_check(self.body(record()) + line, "--strict")[0], 1, line)
+
+    def test_reason_in_json_and_prose(self):
+        for line in ("testcase: n/a (one-off)", "testcase n/a: no stable fixture"):
+            self.assertEqual(self.run_check(self.body(record()) + line, "--strict")[0], 0)
+        r = record()
+        r["receipt"]["testcase"] = {"status": "n/a", "reason": "one-off"}
+        self.assertEqual(self.run_check(self.body(r), "--strict")[0], 0)
+
+    def test_testcase_prose_variants(self):
+        for line in ("TestCase: N/A（一次性检查）", "TESTCASE n/a (latency < 10ms)",
+                     "x < 2 · TestCase n/a (latency > 10ms)",
+                     "x < 2 · TestCase✓: commit 3f9c2ab", "testcase✓：commit `3f9c2ab`",
+                     "testcase✓ 3f9c2ab、smoke✓ 3f9c2ab",
+                     "testcase✓ 3f9c2ab<br>smoke✓ 3f9c2ab"):
+            code, out = self.run_check(self.body(record()) + line, "--strict")
+            self.assertEqual(code, 0, (line, out))
+        r = record()
+        r["receipt"]["testcase"] = {"status": "✓", "coordinate": "commit 3f9c2ab"}
+        self.assertEqual(self.run_check(self.body(r), "--strict")[0], 0)
+
+    def test_comparisons_and_words_in_reasons(self):
+        for line in ("| S1 | testcase n/a (latency < 10ms) | x > 1 |",
+                     "testcase n/a (latency < 10ms)<br>y > 2",
+                     "testcase n/a (latency<10ms) | x > 1 |",
+                     "testcase n/a: latency <10ms | x > 1", "testcase n/a: latency <10ms<br>y > 2",
+                     "testcase n/a (one-off (tool (legacy)))", "testcase n/a (0 < latency > 1)",
+                     "testcase n/a: todos and tbdItems"):
+            with self.subTest(line=line):
+                code, out = self.run_check(self.body(record()) + line, "--strict")
+                self.assertEqual(code, 0, out)
+
+    def test_placeholders_never_supply_writeback(self):
+        for reason in ("-", "—", "–", "！…。，", "fix <reason>", "todo next", "TBD", "待填",
+                       "<原因；待补>", "<reason | description>", "<reason (why)>", "fix: TODO!", "TBD.",
+                       "原因<原因；待补>", "fix<reason | description>", "<reason | smoke✓ 3f9c2ab>"):
+            for line in ("testcase n/a（%s）" % reason, "testcase n/a (%s)" % reason,
+                         "testcase n/a: %s · smoke✓ 3f9c2ab" % reason):
+                self.assertIn("receipt.testcase", self.run_check(self.body(record()) + line, "--strict")[1], line)
+            self.assertFalse(rc.testcase_reason(reason), reason)
+        for marker in ("<path>", "todo", "TBD", "待填"):
+            self.assertFalse(rc.testcase_coord(marker + ".case.json", lambda *args, **kwargs: True), marker)
+
+    def test_unowned_slice_and_level_three_headings(self):
+        for heading in ("## S2", "### S2"):
+            body = self.body(record(slice_id="auth-fix")) + heading + "\ntestcase✓ 3f9c2ab"
+            self.assertIn("gate2-record[auth-fix]: receipt.testcase", self.run_check(body, "--strict")[1])
+        body = self.body(record()) + fence("gate2-record", record(slice_id="S2"))
+        body += "## 切片记录\n### S1\ntestcase✓ 3f9c2ab\n### S2\n"
+        code, out = self.run_check(body, "--strict")
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("gate2-record[S1]", out)
+        self.assertIn("gate2-record[S2]: receipt.testcase", out)
+        self.assertEqual(self.run_check(body + "testcase n/a（一次性检查）", "--strict")[0], 0)
+
+    def test_prose_bound_to_slice_even_with_filter(self):
+        body = self.body(record()) + "## S1 记录\ntestcase✓ 3f9c2ab\n## S2 记录\n" + fence("gate2-record", record(slice_id="S2"))
+        self.assertEqual(self.run_check(body, "--strict", "--slice", "S1")[0], 0)
+        code, out = self.run_check(body, "--strict", "--slice", "S2")
+        self.assertEqual(code, 1, out)
+        self.assertIn("gate2-record[S2]", out)
+
+    def test_bare_schema_formatting_does_not_change_legacy_detection(self):
+        for version in ("`v82`", "**v82**", "**`v100`**", "`v81`"):
+            body = head().replace("| 状态 |", "receipt-schema: %s\n| 状态 |" % version)
+            self.assertEqual(rc.testcase_schema(body), version != "`v81`")
+            self.assertTrue(rc.legacy_spec(body, "spec-2026-12-01.md", False))
+
+    def test_schema_and_date_cutoff(self):
+        for schema in ("v82", "v83", "v90", "v100"):
+            body = self.body(record(), schema)
+            code, out = self.run_check(body)
+            self.assertEqual(code, 0, out)
+            self.assertIn("WARN", out)
+            self.assertIn("receipt.testcase", out)
+            self.assertEqual(self.run_check(body, "--strict", name="spec-2026-12-01.md")[0], 1)
+        for date in ("2026-12-01", "2026-12-08", "2026-12-24"):
+            code, out = self.run_check(full("close"), "--strict", name="spec-%s.md" % date)
+            self.assertEqual(code, 0, out)
+            self.assertIn("WARN", out)
+            self.assertIn("receipt.testcase", out)
+        for phase in ("gates", "ship", "close"):
+            code, out = self.run_check(full(phase), name="spec-2026-12-25.md")
+            self.assertEqual(code, 1, out)
+            self.assertIn("receipt.testcase", out)
+        self.assertNotIn("testcase", self.run_check(full("close"))[1])
+
+
 class PhaseTest(Base):
     def test_p01_full_chain_passes_at_close(self):
         code, out = self.run_check(full("close"), "--phase")
@@ -552,7 +710,7 @@ class SiblingEvidenceTest(Base):
              rec="## S7-S9 batch record\n\n- backend only; tests green\n"):
         return "# spec\n\n" + fence("gate2-record", record(slice_id="S99-base")) + "\n" + sib_title + "\n\n" + sib_body + "\n" + rec
 
-    def test_e01_sibling_evidence_heading_with_a_screenshot_dir_counts(self):
+    def test_sibling_evidence_heading_with_a_screenshot_dir_counts(self):
         code, out = self.run_check(self.spec(), "--strict")
         self.assertEqual(code, 0, out)
 

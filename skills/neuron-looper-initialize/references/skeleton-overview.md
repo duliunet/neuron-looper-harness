@@ -63,6 +63,10 @@ From v71 generic rules live once in `neuron-looper-core` (lanes · stage chain �
 <prefix>-brainstorm/
 ├── SKILL.md              ← references/skeleton/brainstorm-skill.md (load the generic method · read the lens)
 └── references/project-lens.md  ← six-question domain examples · §4 veto rows · domain cost line
+<prefix>-testcase/
+├── SKILL.md              ← references/skeleton/testcase.md (coordinates · coverage · runner · receipt)
+├── scripts/run-case.py   ← references/skeleton/testcase-runner.py (verbatim)
+└── scenarios/            ← project cases by domain
 ```
 
 **Sibling instances generated in the same pass**: `<prefix>-brainstorm` and `<prefix>-testcase` (template `references/skeleton/testcase.md`); a generation is complete only when all three exist.

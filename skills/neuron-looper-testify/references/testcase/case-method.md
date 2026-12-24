@@ -1,7 +1,5 @@
 # neuron-looper-testify testcase method — moved from references/testcase.md (§0, §1, §2, §3)
 
-Verbatim body; section numbers unchanged so `§N` references resolve here.
-
 > Goal: one manual verification → one re-runnable case → a library that survives maintenance.
 > This skill covers **how to build a case**. It does not decide **whether** to test (that is
 > `neuron-looper-testify`) or **how to implement** (the project's engineering skill).
@@ -22,13 +20,15 @@ Verbatim body; section numbers unchanged so `§N` references resolve here.
 ## 1. What a case looks like
 
 A case = precondition + steps + assertions + artifacts. Steps are a **verb table** interpreted by
-the runner; assertions are layered.
+the runner. Assertions are layered. This example assumes a project runner with custom verbs.
+For a runnable example with the shipped verbs see §6 of the generated `<prefix>-testcase`.
 
 ```json
 {
   "name": "Deploy an agent to a Linux node (key auth)",
   "domain": "remote-delivery",
   "level": "integration",
+  "status": "draft",
   "requires": ["backend", "target:linux-ssh"],
   "params": { "host": "<target-host>", "port": 22, "user": "<user>", "auth": "privateKey", "keyPath": "<key-path>" },
   "steps": [
@@ -47,8 +47,8 @@ the runner; assertions are layered.
 }
 ```
 
-**Verb vocabulary** (extend as needed; a new verb needs implementation + documentation + a case
-using it in the same commit):
+**Example project verbs**. Include the implementation, documentation and a case using each
+new verb in the same commit.
 
 | Verb | Meaning |
 |---|---|
@@ -57,7 +57,7 @@ using it in the same commit):
 | `attachArtifact` | Attach an input artifact, producing `artifactId` |
 | `deployAgent` | Deploy an agent to a target host (parameters in `params`), producing `deploy` |
 | `waitNodeOnline` | Poll the topology until the target node appears |
-| `ssh` | Run a bounded command on the target, producing stdout for assertions |
+| `ssh` | Run a bounded command on the test host. The generic runner executes it locally. |
 | `ui` | See §4 — anchor-driven only, no coordinate clicks |
 | `cleanup` | Release the records, processes and temp files this run created |
 
@@ -75,10 +75,38 @@ feature works.**
 
 ## 3. Runner contract
 
-- The runner is **decoupled from the product repo**: no test dependencies added to the product's
-  package manifest; the runner lives in the project instance's runner directory or a separate tool.
-- One run always produces: `asserts.json` (per-layer result) + `screenshots/` + relevant backend /
-  target logs + version coordinates.
-- Failures must answer "which layer is red": every assertion carries `layer`, and the report is
-  grouped by layer.
-- `--dry-run` is mandatory: print the steps and precondition checks without touching a real target.
+Initialize copies [the generic runner](../../../neuron-looper-initialize/references/skeleton/testcase-runner.py)
+to `<prefix>-testcase/scripts/run-case.py`. It uses the Python 3.8+ standard library on Unix
+and adds no dependencies to the product. See [case-schema.md](case-schema.md) for supported
+verbs and the instance's §6 for commands.
+
+- Inspect coverage with `--list`, check structure with `--validate`, then preview requirements
+  and steps with `--run PATH --dry-run`. Confirm the host has the required capabilities.
+  Execute trusted inputs only. Both `shell` and `ssh` invoke local Bash.
+- Run one file or select `--trusted`, `--domain NAME` or `--all` with `--run`. Pass the build
+  under test via `--version` when it differs from Git HEAD. Supply environment overrides with
+  repeated `--param K=V`. UI steps are skipped. Capture required screenshots and target logs
+  separately and mark any unmeasured UI checks in the verdict.
+- For isolation, `--launch-app DIR --app-bin RELATIVE_PATH` starts a temporary copy per case.
+  `--app-args` defaults to `--port {port}`. Steps receive `CASE_PORT` and `CASE_BASE_URL`.
+  Repeat `--exclude-port` for reserved ports and `--watch-process` for warning-only checks of
+  existing processes. Both lists start empty.
+- Force cleanup of each command group after its step and the app group on success, failure,
+  SIGINT or SIGTERM. The runner sends SIGTERM then SIGKILL to its own groups and removes the
+  temporary copy. Detached children and a runner killed by SIGKILL need separate checks.
+
+### Run archive and deltas
+
+Each execution creates a directory under `--runs-dir` (default `<project root>/runs/testcase`),
+including on failure. `report.md` shows failed assertions and links to the per-case results
+that identify their layers.
+`snapshot.json` records version, time, verdicts, durations, metrics and errors.
+Each executed case writes `asserts.json` (batch name `asserts-<index>-<safe-id>.json`) with
+`layer`, `expr`, `expect`, `got` and `pass`. See [lifecycle.md](lifecycle.md) for promotion.
+
+The first run sets a baseline. Later reports compare against the nearest earlier snapshot
+by start time. Cases match by ID and relative path. Inspect new passes, regressions,
+unchanged, added and removed cases alongside duration and metric deltas (current minus
+previous). Keep selections comparable when interpreting changes. Read-only `--diff` uses
+the latest two runs, `--diff CURRENT` finds its predecessor, and `--diff PREVIOUS CURRENT`
+accepts directories or snapshot files. A successful comparison exits zero even with regressions.

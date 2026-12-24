@@ -39,6 +39,8 @@ The latest public release is **v1.2**. The working tree keeps the `neuron-looper
 - **Session genome** — Read the genome before the spec and reuse it across skills. Refresh after context compaction, a file change or a new or changed term. Alignment checks still run.
 - **One set of tier rules** — [Lite entry](skills/neuron-looper-harness/references/checklist-lite.md) reduces reading. Only a clear, non-core edit touching ≤2 files and ≤50 net lines qualifies as a `tweak`. It must introduce no mechanism, change no API or contract, and involve no integration. With inputs and approval in place, write the goal and both gate cards together, then validate in order. Core and uncertain changes require the full process and independent review in a fresh session.
 - **Receipt checks** — 13 regression tests cover the P0 fixes for seven classes of false passes and alignment parsing. A multi-word filename can no longer hide a `DRIFT` verdict on the `Genome alignment` line.
+- **Testcase write-back** — For green slices, [Gate 2](skills/neuron-looper-harness/references/gate-contracts.md) checks for a testcase receipt whenever the tier is T2/T3, smoke passed or the slice fixed a bug. Record the case or explain why it does not apply.
+- **Testcase runner** — `initialize` now copies a [Python runner](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) into each new case library. It archives successes and failures, compares runs and tracks which drafts are ready to promote.
 - **Portable setup** — The OpenCode-specific plugin has been removed. The four lightweight Python helpers remain. [Skill changelogs](docs/archive/neuron-looper/changelogs/) and [initialize history](docs/archive/neuron-looper/initialize-archive/) now live outside the runtime skills.
 
 An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
@@ -142,6 +144,8 @@ The genome constrains wording throughout. The loop itself, once a project instan
 
 **Gate 2 shortcut.** Only non-integrated docs, config or eligible tweaks may record `testify n/a` with a reason and omit multi-node smoke and Gate 3. Keep a green receipt and actual test results. Verify frontend changes with a screenshot and URL. Any existing Gate 3 must pass. Only T0 permits `smoke n/a` with a reason. T1–T3 need a smoke invocation coordinate.
 
+**Testcase receipt.** For a green slice at T2/T3, with `smoke✓`, or marked as a bug fix, put `receipt.testcase` in its `gate2-record` or write the equivalent in that slice’s prose. Give `✓` with an existing `.case.json` path, session coordinate or commit hash, or `n/a` with a reason. If the schema is `receipt-schema: v82` or newer **or** the filename date is 2026-12-25 or later, a missing receipt produces a warning and fails strict checks. Earlier specs get this warning only with explicit `--strict`.
+
 On a live project the entry point is the generated `<prefix>-looper-milestone`: it routes each turn to the manage, discuss or build lane and runs the four gates (full build: goal card → `bg-memory` panorama → you confirm the restatement → `engineering` to green, Gate 1 → Gate 2 `testify` + smoke, checked by `receipt-check.py --phase` → Gate 3 `gate3` card → write-back).
 
 People are asked to decide in four places: the start-work panel, the long-run ignition sign-off, a Gate 3 red that points at design, and any change to a philosophy they already pinned. Everything else defaults to self-driving.
@@ -183,7 +187,7 @@ People are asked to decide in four places: the start-work panel, the long-run ig
 | **bg-memory** | Stage 1 grounding | Rebuild a module panorama (where it lives, data flow, progress) and flag drift against the architecture note. |
 | **engineering** | Engineering loop | Test → edit (surgical first; reuse a framework when one exists) → independent code review (including genome fidelity) → SHIP. Every repository edit uses this loop, including a one-line fix. |
 | **pm** | Discussion-lane lead-in | When the idea is still fuzzy: a real need, boundaries, 2–3 directions plus one aggressive direction, each with a prototype still. Writes a need card into the spec. No veto, no code. |
-| **initialize** | Skeleton generator | Generates or upgrades `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase`. From v71 the instances are thin (SKILL ≤ 60 lines); generic rules are not copied. |
+| **initialize** | Skeleton generator | Generates or upgrades `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase`. The milestone entry stays thin (SKILL ≤ 60 lines). New testcase instances include `scripts/run-case.py`. |
 | **gitlab** | Task-source adapter | Credentials → project → list issues → pick one → route to the owning milestone. Never writes product code. |
 | **testify** | Test economy | First call at Gate 2 outside the shortcut. Size verification to risk, write a test-plan card, name the evidence tier (`real` real-device screenshot, viewed in-session when the model can read images, or `diagram` + test results), then hand off to the project's smoke skill. Its receipt is checked by `receipt-check.py --phase`. |
 | **debug** | Testify, extended | When diagnosis or verification must cross machines, processes, or desktop sessions. A `gate2` whose smoke recipe names a remote node (`remote_node`) fires it automatically (`debug✓@<coordinate>` or `debug n/a: <reason>`). Project recipes stay in the project. |
@@ -252,7 +256,7 @@ If you also store generated project instances in an OpenCode skills directory, p
 
 For upgrades, keep `docs/archive/neuron-looper/` beside the skills tree. If you copied the skills, also copy that directory to `~/.config/opencode/docs/archive/neuron-looper/`. If you linked the skills, resolve the repository root from the link target.
 
-From the repository root, run `python3 scripts/test-all.py` with Python 3.8+ to check term-gate, spec-lock, receipt-check and workspace-hygiene. All four suites use the standard library.
+From the repository root, run `python3 scripts/test-all.py` with Python 3.8+ to check term-gate, spec-lock, receipt-check, workspace-hygiene and the testcase runner. All five suites use the Python standard library. Run on Unix with Bash and `ps` for process tests.
 
 ## First generate (`initialize`)
 
@@ -265,6 +269,8 @@ Installing the generic skills does not create an entry point. `initialize` gener
 | Where do specs live, which sibling skills exist, which one is brainstorm? | Stage 0 load path and the write-back list | If `<prefix>-brainstorm` is missing, it is generated first |
 
 The result is `<prefix>-looper-milestone` (router) + `<prefix>-brainstorm` (discussion-lane veto court) + `<prefix>-testcase` (case library). Case law starts empty and is written back from later verdicts.
+
+Once you have cases, use the [runner guide](skills/neuron-looper-initialize/references/skeleton/testcase.md) to validate and preview them with `--validate` and `--run --all --dry-run`. Run only reviewed cases. Both `shell` and `ssh` execute local Bash commands. Each run under `runs/testcase/` saves `report.md`, `snapshot.json` and per-case assertions. The report compares against the previous run. Use `--diff` to compare saved runs without writing files. After three consecutive passes, `--promote` can move a draft to `trusted`. The runner cleans up its own process groups, including on failure or interruption.
 
 Then check the machine by hand with the checklist in `skills/neuron-looper-initialize/references/toolchain-probes.md` §3 (interpreters, workspace, credentials file, repos, temp directory). Every `FAIL` must be fixed; a `WARN` (often a missing `.active-spec` pointer) is written down.
 
@@ -345,7 +351,7 @@ Runtime output still follows `AGENTS.md` when that file sets a language, unless 
 PRs are welcome. Please:
 
 - Keep generic skills **project-agnostic**: no product names, hosts, IPs or chat ids.
-- Run `python3 scripts/test-all.py` before you send a change (term-gate, spec-lock, receipt-check, workspace-hygiene).
+- Run `python3 scripts/test-all.py` before you send a change (term-gate, spec-lock, receipt-check, workspace-hygiene, testcase-runner).
 - Treat `neuron-looper-core` as the place for shared rules, and keep the resident `SKILL.md` budgets small.
 - When a wording or a heading has a Chinese and an English form, accept both; do not invent a third.
 - Do not add CI badges or usage statistics that this repository does not actually have.

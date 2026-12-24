@@ -6,8 +6,8 @@ Purpose: turn one manual verification into a re-runnable case and a library that
 
 | Moment | Read |
 |---|---|
-| Iron rules in full · case shape · assertion layers · runner contract (§0–§3) | `references/testcase/case-method.md` (schema: `references/testcase/case-schema.md`, anchors: `references/testcase/anchor-contract.md`) |
-| UI steps · lifecycle · accumulation cadence · red smoke (§4–§6.5) | `references/testcase/lifecycle.md` |
+| Case shape · assertion layers · runner, cleanup and archive diffs (§0–§3) | `references/testcase/case-method.md` (schema: `references/testcase/case-schema.md`, anchors: `references/testcase/anchor-contract.md`) |
+| UI steps · history, promotion and quarantine · write-back · red smoke (§4–§6.5) | `references/testcase/lifecycle.md` |
 | Anti-patterns · family relation · contract catalogues (§7–§9) | `references/testcase/family-and-catalogues.md` |
 
 Fatal rules: ① Assertions are layered: every case has at least one API or system-layer assertion; UI-only proves nothing. ② Anchors are contracts (`data-smoke` / `testid` / RPC name), never CSS classes, DOM depth or per-run values. ③ Every run is isolated (own user data, case dir, port segment) and records its version coordinates. ④ A red smoke: one environment-only retry, then ask the user — never loop or toggle windows. ⑤ The library is append-only: retired cases stay.

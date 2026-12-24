@@ -61,13 +61,15 @@ Copy the thin templates (§1 layout, v71): `skeleton/milestone-skill.md` → `<p
 
 **Fill `progress_file`** in `references/project.md` from ① evidence (the working spec carrying the state head); no such file yet → leave it out and record the open question. The `## 0 Reply tier` block is copied with the skeleton and has no other slot.
 
-**Then generate the sibling `<prefix>-testcase`** from `references/skeleton/testcase.md`, as a
-separate skill next to the milestone (not a file inside it). Every coordinate must come from
-evidence collected in ①: case root, runner, anchor sources, backend method sources, isolation,
-version coordinates, coverage matrix. A runner that does not exist yet is written as
-`not built yet` plus what is used today — inventing a path or a command makes the whole case
-library untrustworthy on its first run. The method (assertion layers, anchor contract, schema,
-lifecycle) is not copied here; the instance points at `neuron-looper-testify/references/testcase.md`.
+**Then generate the sibling `<prefix>-testcase`** next to the milestone.
+
+1. Create `<prefix>-testcase/scripts/` and `<prefix>-testcase/scenarios/`. Copy
+   `references/skeleton/testcase-runner.py` verbatim to `<prefix>-testcase/scripts/run-case.py`.
+   The template test suite stays in initialize. Preserve any existing project runner and cases.
+2. Generate `<prefix>-testcase/SKILL.md` from `references/skeleton/testcase.md`. Fill the
+   case root, anchor sources, backend method sources, isolation, version coordinates and coverage
+   matrix from ①. Adapt §6 examples to the installed runner and verified project commands.
+   Keep §7 and the pointer to `neuron-looper-testify/references/testcase.md` for the method.
 
 **Disciplines 5 and 6 ship verbatim** (translated into the target skill's
 language). Their only slot is vocabulary: name the project's own long-run
