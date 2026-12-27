@@ -38,7 +38,7 @@ At a milestone's first invocation per session (`neuron-looper-core/references/sp
 
 | Artifact | Traces to a term by |
 |---|---|
-| spec section | a line `依据：` plus the term names or IDs (exempt: state head, ⏳, terms, goals, decisions list, plan, records) |
+| spec section | a line `依据：` plus the term names or IDs (exempt: state head, round ledger, ⏳, terms, goals, decisions list, plan, records) |
 | plan row (`▶ 开发计划`) | a column `依据术语` with at least one term name or ID |
 | architecture / flow diagram | every box and arrow labelled with a term name; the README beside it holds a box → term table |
 | code | `see Txx` at the definition site (constant, threshold, decision function) and at any inline site that re-implements it; commit message ends `Terms: T03,T05` |

@@ -4,6 +4,8 @@
 
 ### 2026-12-27
 
+- Round ledger exempt from the term-gate section basis check (term-gate.py EXEMPT, with a regression test); the continuation prompt is limited to multi-round campaigns, and a bare "继续" adopts it unless the user names another scope; the spec counts as exhausted only when no postponed item is still open, and the brainstorm invitation goes through the question panel and waits for the user's answer.
+
 - Multi-round campaigns converge round by round ([status flow §5](skills/neuron-looper-harness/references/status-report.md)): an optional append-only `## ▶ 轮次台账` round ledger after the spec state head; a round-end closing block (round conclusion, newly exposed residue, leftovers and blockers, deferred items, next-round scope of 1–3 items, campaign completion with denominator and excluded scope, estimated remaining rounds); slice progress kept separate from campaign progress; a stall check when remaining rounds do not drop for 2 rounds; the initial round order and explicit replanning rows; a copyable recommended continuation prompt at each round exit; and, when the spec is exhausted, a declaration that it is closed plus an invitation to brainstorm the next goal with a copyable start prompt. Pointers added in `gear-mode.md`, harness `SKILL.md`, core discipline 7, core `spec-control-detail.md`, core `discussion.md`, brainstorm and the initialize milestone skeleton.
 
 ### 2026-12-24

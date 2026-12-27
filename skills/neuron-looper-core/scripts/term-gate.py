@@ -47,7 +47,8 @@ ID_RE = re.compile(r"\bT[0-9]{2,}\b")
 CATEGORIES = {"需求", "need", "Need", "架构", "architecture", "Architecture", "算法", "algorithm", "Algorithm",
               "理论", "theory", "Theory", "逻辑", "logic", "Logic", "约束", "constraint", "Constraint"}
 EXEMPT = re.compile("状态头|待你决定|术语与口径|目标与进度|用户既有决定|开发计划|Terms|决定清单|追记|记录|State head|"
-                    "Awaiting you|Goals and progress|Standing decisions|Development plan|Decision list")
+                    "Awaiting you|Goals and progress|Standing decisions|Development plan|Decision list|"
+                    "轮次台账|Round ledger")
 FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 GIT_TIMEOUT = 30
 

@@ -128,8 +128,9 @@
    closing block, and the ledger gets one appended row; the block ends with the
    recommended continuation prompt, so a bare "继续" can be replaced by a scope-bearing
    reply. When the spec is exhausted (no open slice or round left), no continuation prompt
-   and no next-item panel for this spec: declare it closed, list deferred and postponed
-   items as candidates, and invite a brainstorm for the next goal with its start prompt.
+   and no next-round scope: declare it closed, list deferred and postponed
+   items as candidates, and invite a brainstorm for the next goal with its start prompt,
+   asked through the question panel like any other choice.
    Rules: `neuron-looper-harness/references/status-report.md` §5.
 
 ## Options explained before asking (v72 #15, outside the 0–7 numbering)

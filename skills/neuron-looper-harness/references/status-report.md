@@ -164,17 +164,18 @@ Users often reply with a bare "继续", which carries too little information and
 ```
 
 - It names the next round number and its concrete scope (1–3 items), the verification constraint / sample / targeted re-check that fits this round, and the figures to update (ledger, campaign completion, remaining rounds).
-- A single-round task with a clear next step may also give one.
+- Single-round small changes and eligible tweaks give none (they skip §5).
+- If the user still replies with a bare "继续", treat it as adopting this prompt: take its scope as the next round's scope, copy it into the `goal-card`, and restate that scope at the start of the round. A reply that names a different scope wins over the prompt.
 - When the user adopts it ("按建议继续第 N 轮"), copy its scope into this round's `goal-card`.
 - When the spec has no open item left, give no continuation prompt; use §5.7.
 
 ### 5.7 Spec exhausted → invite a brainstorm for the next goal
 
-Trigger: every planned slice and every multi-round campaign of the current spec is cleared (open items = 0) and no slice can continue.
+Trigger: every planned slice and every multi-round campaign of the current spec is cleared (open items = 0), no slice can continue, and no postponed item from a replanning row (§5.5) is still open. Items the user deferred or shelved do not block this trigger. Never declare the spec exhausted while planned or postponed work is still open.
 
 - Say plainly that this spec is exhausted / fully closed (`本 spec 已耗尽 / 全部收口`), and give no "continue next round" prompt.
 - List the deferred / shelved items and the postponed items recorded during this spec (round ledger, `⏳ 待你决定`, state head) as candidate directions.
-- Invite the user into the discussion lane (`<prefix>-brainstorm` / `neuron-looper-brainstorm`) to define the next goal, with a copyable start prompt:
+- Invite the user into the discussion lane (`<prefix>-brainstorm` / `neuron-looper-brainstorm`) to define the next goal, with a copyable start prompt. The invitation is a question, so it goes through the question-panel tool (core discipline 7) with the candidate directions as options and custom input allowed; do not start the brainstorm, pick a direction, or write code until the user answers:
 
 ```
 Brainstorm 启动 Prompt：

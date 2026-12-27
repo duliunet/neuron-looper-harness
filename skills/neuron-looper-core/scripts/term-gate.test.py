@@ -218,6 +218,13 @@ class TermGate(unittest.TestCase):
         self.write("cfg/spec-fence.md", fenced + "\n```\n## swallowed\n")
         self.expect([g, "--spec", s], 0, "没闭合的代码围栏")
 
+    # --- the optional round ledger is a control section like the state head: no 依据 line needed
+    def test_round_ledger_section_is_exempt(self):
+        g = self.write("cfg/demo.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-ledger.md @"))
+        ledger = "## ▶ 轮次台账 (可选 · 仅多轮专项)\n| 专项 | 轮次 |\n|---|---|\n| c | 1 |\n\n"
+        s = self.write("cfg/spec-ledger.md", ZH_SPEC.replace("## 术语与口径", ledger + "## 术语与口径", 1))
+        self.expect([g, "--spec", s], 0, absent=("轮次台账",))
+
     # --- an option without its value is a usage error
     def test_option_without_value_is_usage_error(self):
         g, _ = self.en()
