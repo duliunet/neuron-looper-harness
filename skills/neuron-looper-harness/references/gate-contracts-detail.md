@@ -21,7 +21,7 @@ Written when a slice asserts a root cause; self-check it (the rules below) whene
 
 ## Close self-check (read-and-follow; replaces the old close script)
 
-Before writing `已收口`, read the spec once and tick each line; a missing key item (1, 2, 6, 7) means the spec may not be marked closed (item 6 included: more than one `goal-card` is never downgraded to 遗留); the others are named in 遗留 or fixed.
+Before writing `已收口`, read the spec once and tick each line; a missing key item (1, 2, 6, 7) means the spec may not be marked closed (item 6 included: more than one `goal-card` is never downgraded to a leftover); the others are named in 遗留 or fixed.
 
 1. [ ] state head (状态头) present and current.
 2. [ ] `▶ 结论记录` present and non-empty.

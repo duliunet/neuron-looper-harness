@@ -31,8 +31,8 @@ That language is `user_language` from the milestone's `references/project.md` lo
 ⑤ Progress + next   (2026-10-31) the working spec's done share and ONE recommended focus:
                     Spec progress: <done>/<total> plan rows ≈ <pct>% (<left> left, <half> ◐) · source <which table>
                     Next focus: <one item> — why it is next (unblocks / risk / cheapest proof)
-                    (multi-round campaign, references/round-convergence.md §5: a slice line such as `本轮 x/x，剩 0` is followed by
-                    `专项完成度: <done>/<total> <denominator> ≈ <p>% · 不计入: <excluded scope> · 预计剩余轮数: <k>`)
+                    (multi-round campaign, references/round-convergence.md §5: a slice line such as `This round x/x, 0 left` is followed by
+                    `Campaign completion: <done>/<total> <denominator> ≈ <p>% · excluded: <excluded scope> · estimated rounds left: <k>`)
 ```
 
 Worked example (all five blocks): `references/status-report-detail.md` § Example.
@@ -91,7 +91,7 @@ Only non-integrated docs, config or eligible tweaks may record `testify n/a` wit
 - `screenshot` is its own checklist line because a combined testify line gets dropped in batch and post-compaction reports; `receipt-check.py` scans every slice record (whatever it is called) for it and errors when a frontend path or a `前端 / Frontend / UI` bullet has no screenshot path or gap.
 - `supersede` is closed by whoever landed the wording change; the other side only verifies it (a reviewer never edits specs to close it).
 - `review` is an independent subagent or a person — never a self-review; for a core back-end algorithm slice round 1 is a fresh session that took no earlier review round, and round 2 is the main thread confirming each finding (`main-confirm`) — no third reviewer round.
-- Multi-round campaign (`多轮专项: on` only; `references/round-convergence.md`): when a round closes, update the ledger and state head before the exit commit (`spec✓`), then post the round-end closing block and, per `round-convergence.md` §5–§6, the continuation prompt, the unblocking recommendation (blocked round) or the exhaustion invite (formal `close` succeeded and exhausted); an 【自动档】 turn that keeps working in the same turn omits the copyable prompt.
+- Multi-round campaign (`Multi-round campaign: on` only; `references/round-convergence.md`): when a round closes, update the ledger and state head before the exit commit (`spec✓`), then post the round-end closing block and, per `round-convergence.md` §5–§6, the continuation prompt, the unblocking recommendation (blocked round) or the exhaustion invite (formal `close` succeeded and exhausted); an 【自动档】 turn that keeps working in the same turn omits the copyable prompt.
 - Goal-loop and manual advancing follow the same checklist. The checklist is the rule on every runtime; no plugin gate replaces it.
 - Self-check before posting: every line above is ticked with a coordinate or carries `✗` + reason; p = round(x/y·100) ±1; for code, the receipt's reviewed head equals the final head (`references/gate-contracts.md` § Review receipt).
 - **【自动档】** (`references/gear-mode.md`): still fill this checklist into the slice record every exit; do **not** open a per-slice chat panel — chat gets at most a one-line progress tick, plus the 【剩余估算】 / [remaining estimate] block before each auto-continued next slice (`references/gear-mode.md` 5b); a turn that ends and hands control back to the user never claims automatic continuation and gives a paste-and-run next message (`references/gear-mode.md` 5c); the full ①–⑤ status flow is posted once at the closing report.
@@ -106,4 +106,4 @@ See `references/status-report-detail.md` §4 (always a summary on top, never a r
 
 Single-round slices, ordinary small changes, and eligible `change_tier: tweak` edits skip this section completely.
 
-When the working spec enables `多轮专项: on`, carries an active `## ▶ 轮次台账` without a `多轮专项: off` marker (or the user advances round by round), load `references/round-convergence.md` on demand for the single source of truth on: the optional state-head `专项摘要` row (Tier R readable), recoverable `## ▶ 轮次台账` ledger, single `goal-card` + fixed-denominator residue binding, round vs slice boundary, unified stall check, non-redundant round-end closing block & continuation prompt (status flow `⑤` keeps the single recommended next focus), and the formal-close spec-exhaustion brainstorm invitation.
+When the working spec enables `Multi-round campaign: on`, carries an active `## ▶ Round ledger` without a `Multi-round campaign: off` marker (or the user advances round by round), load `references/round-convergence.md` on demand for the single source of truth on: the optional state-head `Campaign summary` row (Tier R readable), recoverable `## ▶ Round ledger`, single `goal-card` + fixed-denominator residue binding, round vs slice boundary, unified stall check, non-redundant round-end closing block & continuation prompt (status flow `⑤` keeps the single recommended next focus), and the formal-close spec-exhaustion brainstorm invitation.

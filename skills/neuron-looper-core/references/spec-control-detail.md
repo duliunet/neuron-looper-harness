@@ -37,10 +37,10 @@ nothing in the spec body overrides it:
 | 下一步 | <一句话, 下一次工具调用要做什么> |
 | ⏳ 待你决定 | <n> 项 (见 ⏳ 节) / 无 |
 | 最近证据 | <runs/ 路径 · commit · 判决表所在节> |
-| 专项摘要 | (可选 · 仅多轮专项) <track-id> · 多轮专项: on · <done>/<total> (<固定分母口径>) · 预计剩余 <k> 轮 |
+| Campaign summary | (optional · multi-round campaigns only) <track-id> · Multi-round campaign: on · <done>/<total> (<fixed-denominator basis>) · estimated <k> rounds left |
 ```
 
-**Optional round ledger** (only when `多轮专项: on`, an active ledger exists without `多轮专项: off`, or advancing by rounds; single-round slices and tweaks omit both `专项摘要` and the ledger): a `## ▶ 轮次台账` table right after the state head (append-only; distinguishes `轮末` round-end rows from non-counting `重规划` event rows; written before the exit commit). After compaction or in a new session, filter by the active `专项` (track ID) to read the latest valid `轮末` row, all open item IDs + active re-verification constraints, and the last 3 valid `轮末` remaining-round estimates (never blindly read the last two lines). Tier R reads `专项摘要` directly from the state head. Full rules: `neuron-looper-harness/references/round-convergence.md`.
+**Optional round ledger** (only when `Multi-round campaign: on`, an active ledger exists without `Multi-round campaign: off`, or advancing by rounds; single-round slices and tweaks omit both `Campaign summary` and the ledger): a `## ▶ Round ledger` table right after the state head (append-only; distinguishes `round-end` rows from non-counting `replan` event rows; written before the exit commit). After compaction or in a new session, filter by the active `Track` (track ID) to read the latest valid `round-end` row, all open item IDs + active re-verification constraints, and the last 3 valid `round-end` remaining-round estimates (never blindly read the last two lines). Tier R reads `Campaign summary` directly from the state head. Full rules: `neuron-looper-harness/references/round-convergence.md`.
 
 ### Phase → next action
 
@@ -381,5 +381,5 @@ whole spec states the exact rule; regardless of wording, apply these guards:
 
 ### Keep the working spec light
 
-- When a slice ships, move its slice spec + construction report into `<spec name>-归档.md` beside the spec and leave a one-line pointer. The working spec keeps only: current-state audit · six questions · plan · item table · standing user decisions · 💸 ledger · veto records · calibration log · current slice · state head (including `专项摘要`) · `## ▶ 轮次台账` (multi-round campaigns) · every slice's gate cards, `gate2-record` and Gate 3 verdict (kept in the working spec itself, never replaced by an archive pointer, because the checkers read them there).
+- When a slice ships, move its slice spec + construction report into `<spec name>-归档.md` beside the spec and leave a one-line pointer. The working spec keeps only: current-state audit · six questions · plan · item table · standing user decisions · 💸 ledger · veto records · calibration log · current slice · state head (including `Campaign summary`) · `## ▶ Round ledger` (multi-round campaigns) · every slice's gate cards, `gate2-record` and Gate 3 verdict (kept in the working spec itself, never replaced by an archive pointer, because the checkers read them there).
 - A fixed top section **`★ 用户既有决定清单`** (standing user decisions) holds every user ruling, one dated line each. Harness reads it first; an agent asking a question already answered there is a process incident.

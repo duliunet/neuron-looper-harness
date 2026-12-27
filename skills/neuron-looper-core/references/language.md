@@ -44,6 +44,31 @@ Status words in the genome or the candidate table are likewise aliases: `pending
 
 Category aliases: `need` / `需求`, `architecture` / `架构`, `algorithm` / `算法`, `theory` / `理论`, `logic` / `逻辑`, `constraint` / `约束`. Kind aliases: `root` / `根`, `grown` / `长`.
 
+## Multi-round campaign aliases
+
+The multi-round rules and templates (`neuron-looper-harness/references/round-convergence.md`) are written English-first. Write these headings, labels, markers and template phrases in the user's language; when reading or matching, every form in a row is the same token. `term-gate.py` exempts both ledger headings (`## ▶ Round ledger` and `## ▶ 轮次台账`).
+
+| Canonical (English) | Chinese alias | Where |
+|---|---|---|
+| Multi-round campaign | 多轮专项 | State-head marker: `Multi-round campaign: on` / `off` · `多轮专项: on` / `off` |
+| Campaign summary | 专项摘要 | Optional state-head row (Tier R readable) |
+| Round ledger | 轮次台账 | Optional section `## ▶ Round ledger` / `## ▶ 轮次台账` after the state head |
+| Track | 专项 | Ledger column (track ID) |
+| Round | 轮次 | Ledger column |
+| Row kind | 行类型 | Ledger column |
+| discussion | 讨论 | Ledger row kind (`R0`) |
+| round-end | 轮末 | Ledger row kind (`R1`, `R2`, …; the only kind that counts as a round) |
+| replan | 重规划 | Ledger event row kind (`R<n>·replan` / `R<n>·重规划`; does not count as a round) |
+| Open item IDs | 未结项编号 | Ledger column |
+| Campaign completion | 专项完成度 | Round-end closing block and [remaining estimate] block |
+| Round-end convergence | 轮末收束 | Title of the round-end closing block |
+| Recommended next-round message | 推荐下一轮这样发 | Label of the recommended continuation prompt |
+| continue | 继续 | Bare reply that may adopt the last recommended continuation prompt |
+| Spec exhausted | 本 spec 已耗尽 | Derived state after formal `close` succeeds |
+| Do not start now | 暂不启动 | Option on the next-goal brainstorm invitation |
+| Brainstorm start prompt | Brainstorm 启动 Prompt | Label of the next-goal brainstorm start prompt |
+| Development plan | 开发计划 | Plan section `## ▶ Development plan` / `## ▶ 开发计划` |
+
 ## Machine keys (verbatim, no English form)
 
 Some templates are emitted and read back literally by the verification tools, so their Chinese headings and tokens stay verbatim in every language: the spec state head and slice card (`## ▶ 状态头`, `## ▶ 当前切片卡`, `## ⏳ 待你决定`; `neuron-looper-harness/references/work-kinds.md`), the PM card (`neuron-looper-pm/references/phases.md`), the gitlab issue skeleton (`neuron-looper-gitlab/references/issues-write.md` §3.8), the note / recall templates (`neuron-looper-bg-memory/references/note-template.md`, `recall.md`) and the batch-regression file (`neuron-looper-harness/references/batch-regression.md`). Cell values inside them follow the current language.

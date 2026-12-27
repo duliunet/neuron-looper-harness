@@ -74,7 +74,7 @@ The panel's option descriptions only repeat what the card already said; **nothin
 
 ## 2c. Define every option before asking — no coined codes
 
-**Why**: a real session offered panels labelled `P1+P2（推荐） / 只做 P2 / P1+P2+P3` and `A / B / C / A+B 合体` with the codes never defined, and the user dismissed the re-asked panel; option images sent to a preview pane partly never reached the user. A code the user has never seen is jargon (§3).
+**Why**: a real session offered panels labelled `P1+P2 (recommended) / P2 only / P1+P2+P3` and `A / B / C / A+B combined` with the codes never defined, and the user dismissed the re-asked panel; option images sent to a preview pane partly never reached the user. A code the user has never seen is jargon (§3).
 
 Binds every lane and both gears, panels and plain-text questions alike:
 

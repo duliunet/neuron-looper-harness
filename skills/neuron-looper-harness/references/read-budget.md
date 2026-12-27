@@ -10,7 +10,7 @@ Never preload courts, case law, initialize or archives. Only these triggers perm
 - `courts.md` only after Gate 1 rules a court, only that court and shared close/verdict, never at Stage 0/1 or on fast paths.
 - Instance `case-law.md` only after goal-card, by named mechanism/symbol at Gate −1, for a court veto/YAGNI argument or Stage 6 append. Fetch matching entries ± a few lines, never the whole file.
 - `neuron-looper-initialize` only for generation/upgrade or its authoring rules for skeleton edits. History only on explicit audit, migration or maintenance. For spec recall use only the matching closed record per core `spec-control-detail.md` § Whole-spec archive.
-- `round-convergence.md` only when `多轮专项: on`, an active `## ▶ 轮次台账` exists without a `多轮专项: off` marker, or the user advances a campaign round by round; `多轮专项: off` disables it; never preload on single-round slices or tweaks.
+- `round-convergence.md` only when `Multi-round campaign: on`, an active `## ▶ Round ledger` exists without a `Multi-round campaign: off` marker, or the user advances a campaign round by round; `Multi-round campaign: off` disables it; never preload on single-round slices or tweaks.
 - Only the calling milestone and fired references, never another project or a redundant full load.
 
 ## Per-Stage Fetch Manifest

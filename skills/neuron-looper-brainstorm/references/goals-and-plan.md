@@ -53,24 +53,25 @@ Ask rule: each round, the smallest unchecked short-term item (discussion protoco
 2. Development plan, one module per row:
 
 ```markdown
-## ▶ 开发计划 (开工交付, 进度 0 / N)
-| # | 功能模块 | 文件 + 符号 | 目标 | 切片 | 状态 | 证据 (commit · 判据数字) | 依据术语 |
+## ▶ Development plan (start-of-work delivery, progress 0 / N)
+| # | Feature module | File + symbol | Goal | Slice | Status | Evidence (commit · criterion numbers) | Basis terms |
 |---|---|---|---|---|---|---|---|
-| 1 | ... | | 短期 | P0 | ☐ | | <术语名或编号, 至少一个> |
+| 1 | ... | | short-term | P0 | ☐ | | <term name or ID, at least one> |
 ```
 
+- The heading and column names above are the canonical English forms; write them in the user's language, and when reading accept the aliases in `neuron-looper-core/references/language.md` (e.g. `## ▶ 开发计划`, `功能模块`, `依据术语`).
 - States: ☐ todo / ◐ doing (≤ 1 row) / ☑ done (evidence required) / ⚠ blocked (reason required).
 - Diagram nodes and plan rows map one-to-one.
 - The user then picks 开干 / 继续讨论 / 搁置; a missing module or unreadable diagram = keep discussing.
 
 ## Round order and replanning (multi-round campaign)
 
-- When discussion lays out a multi-round order, enable `多轮专项: on` in the state head (`专项摘要`), fix the initial acceptance-item IDs (`A1..Ak`) and denominator, and write the `R0` discussion row into `## ▶ 轮次台账` (`neuron-looper-harness/references/round-convergence.md` §§1–3).
-- Later departures from that order append a non-counting `重规划` event row (`R<n>·重规划`) recording the reason, postponed items, and where each goes; postponed items stay open until done, deferred, or canceled by the user.
+- When discussion lays out a multi-round order, enable `Multi-round campaign: on` in the state head (`Campaign summary` row), fix the initial acceptance-item IDs (`A1..Ak`) and denominator, and write the `R0` discussion row into `## ▶ Round ledger` (`neuron-looper-harness/references/round-convergence.md` §§1–3).
+- Later departures from that order append a non-counting `replan` event row (`R<n>·replan`) recording the reason, postponed items, and where each goes; postponed items stay open until done, deferred, or canceled by the user.
 
 ## Spec exhausted: next goal
 
-"Spec exhausted" is derived only after formal `close` succeeds (`neuron-looper-harness/references/round-convergence.md` §6). The exit lists verified meaningful candidates with a `暂不启动` option, never writes a new open `⏳` row back into the closed spec, and starts the new brainstorm (three-layer goals + `R0` order) only after the user answers.
+"Spec exhausted" is derived only after formal `close` succeeds (`neuron-looper-harness/references/round-convergence.md` §6). The exit lists verified meaningful candidates with a "Do not start now" option, never writes a new open `⏳` row back into the closed spec, and starts the new brainstorm (three-layer goals + `R0` order) only after the user answers.
 
 ## Wording check
 

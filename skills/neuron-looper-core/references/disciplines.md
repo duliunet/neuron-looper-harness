@@ -129,12 +129,12 @@
    automatic continuation and give one paste-and-run next message (gear-mode 5c); the
    panel, when shown, sits beside that message and never turns it into a direction question.
 
-   **Multi-round campaign (round-end closing).** Only when `多轮专项: on`, an active `## ▶ 轮次台账` exists without `多轮专项: off` (or advancing by
+   **Multi-round campaign (round-end closing).** Only when `Multi-round campaign: on`, an active `## ▶ Round ledger` exists without `Multi-round campaign: off` (or advancing by
    rounds), load `neuron-looper-harness/references/round-convergence.md`: at round close
-   (before the exit commit), append the `轮末` row and update the state head, then post the
+   (before the exit commit), append the `round-end` row and update the state head, then post the
    non-redundant round-end closing block and recommended continuation prompt before the
    panel. "Spec exhausted" is derived only after formal `close` succeeds; its next-goal
-   brainstorm panel lists verified candidates plus a `暂不启动` option and **never** writes a
+   brainstorm panel lists verified candidates plus a "Do not start now" option and **never** writes a
    new open `⏳` row back into the closed spec.
 
 ## Options explained before asking (v72 #15, outside the 0–7 numbering)
