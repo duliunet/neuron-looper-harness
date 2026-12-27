@@ -206,12 +206,9 @@ Each round:
      and record a new receipt (`neuron-looper-harness/references/gate-contracts.md`
      § Review receipt). Dispatch every review with `references/review-brief.md`.
 
-   Counter-example (a real lesson from when this document was written): one round
-   exited on "4-5 findings, none blocking"; only when the user pushed back did it
-   turn out 2 clearly needed fixing (inconsistent `Args` type / progress
-   misreporting). The root cause was treating "nothing blocking" as "cleaned up" —
-   but **as long as a fixable item remains among the findings, the review has not
-   converged.**
+   Counter-example: a round exited on "4-5 findings, none blocking", yet 2 clearly
+   needed fixing. **As long as a fixable item remains among the findings, the
+   review has not converged.**
 
 Repeat the round until **both** exit criteria hold:
 

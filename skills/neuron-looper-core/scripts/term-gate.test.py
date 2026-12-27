@@ -218,12 +218,77 @@ class TermGate(unittest.TestCase):
         self.write("cfg/spec-fence.md", fenced + "\n```\n## swallowed\n")
         self.expect([g, "--spec", s], 0, "没闭合的代码围栏")
 
-    # --- the optional round ledger is a control section like the state head: no 依据 line needed
-    def test_round_ledger_section_is_exempt(self):
-        g = self.write("cfg/demo.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-ledger.md @"))
-        ledger = "## ▶ 轮次台账 (可选 · 仅多轮专项)\n| 专项 | 轮次 |\n|---|---|\n| c | 1 |\n\n"
-        s = self.write("cfg/spec-ledger.md", ZH_SPEC.replace("## 术语与口径", ledger + "## 术语与口径", 1))
-        self.expect([g, "--spec", s], 0, absent=("轮次台账",))
+    # --- the optional round ledger is a control section (exact title match, ZH/EN); same-prefix normal sections must still fail #11
+    def test_round_ledger_section_is_exempt_zh_and_en(self):
+        g_zh = self.write("rl/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rl.md @"))
+        ledger_zh = "## ▶ 轮次台账（可选 · 仅多轮专项）\n| 专项 | 轮次 | 行类型 |\n|---|---|---|\n| c | R1 | 轮末 |\n\n"
+        s_zh = self.write("rl/spec-rl.md", ZH_SPEC.replace("## 术语与口径", ledger_zh + "## 术语与口径"))
+        self.expect([g_zh, "--spec", s_zh], 0, absent=("轮次台账",))
+
+        g_en = self.write("rle/a.genome.md", en_genome(mode="hard", scanned="spec-rle.md"))
+        ledger_en = "## ▶ Round ledger (optional)\n| Track | Round | Kind |\n|---|---|---|\n| c | R1 | round-end |\n\n"
+        s_en = self.write("rle/spec-rle.md", EN_SPEC.replace("## Terms & definitions", ledger_en + "## Terms & definitions"))
+        self.expect([g_en, "--spec", s_en], 0, absent=("Round ledger",))
+
+    def test_heading_with_control_prefix_substring_is_not_exempt(self):
+        g = self.write("rlp/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rlp.md @"))
+        bad_sec = "\n## ▶ 轮次台账导入接口\n\n这里描述导入接口但没写依据行。\n"
+        s = self.write("rlp/spec-rlp.md", ZH_SPEC + bad_sec)
+        self.expect([g, "--spec", s], 1, "轮次台账导入接口", "没有「依据：」")
+
+    def test_slice_record_heading_is_exempt_zh_and_en(self):
+        g = self.write("sr/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-sr.md @"))
+        recs = ("## S1 接口 · 记录\n- smoke✓@abc1234 → 3/3\n\n"
+                "## S2 接口 · Record\n- smoke✓@abc1234 → 3/3\n\n"
+                "## Slice S3 record\n- smoke✓@abc1234 → 3/3\n\n"
+                "## 切片 S4 汇报\n- smoke✓@abc1234 → 3/3\n\n")
+        s = self.write("sr/spec-sr.md", ZH_SPEC + "\n" + recs)
+        self.expect([g, "--spec", s], 0, absent=("没有「依据：」",))
+
+    def test_slice_heading_without_record_word_is_not_exempt(self):
+        g = self.write("srn/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-srn.md @"))
+        s = self.write("srn/spec-srn.md", ZH_SPEC + "\n## S1 接口设计\n\n这里描述接口设计但没写依据行。\n")
+        self.expect([g, "--spec", s], 1, "S1 接口设计", "没有「依据：」")
+
+    def test_colon_subtitle_on_control_title_is_not_exempt(self):
+        g = self.write("rlc/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rlc.md @"))
+        s = self.write("rlc/spec-rlc.md", ZH_SPEC + "\n## ▶ 轮次台账：导入接口\n\n这里描述导入接口但没写依据行。\n")
+        self.expect([g, "--spec", s], 1, "轮次台账：导入接口", "没有「依据：」")
+
+    def test_postscript_colon_topic_stays_exempt(self):
+        g = self.write("psc/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-psc.md @"))
+        s = self.write("psc/spec-psc.md", ZH_SPEC + "\n## 追记：S0 思考字段适配（2026-12-07）\n\n- 已改。\n")
+        self.expect([g, "--spec", s], 0, absent=("没有「依据：」",))
+
+    def test_plan_table_scoped_to_development_plan_section(self):
+        # Ledger before 开发计划 contains "功能模块" in header/cells: compliant spec must PASS
+        g = self.write("rls/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rls.md @"))
+        ledger_with_kw = (
+            "## ▶ 轮次台账 (可选)\n"
+            "| 专项 | 轮次 | 本轮范围（功能模块） |\n"
+            "|---|---|---|\n"
+            "| c | R1 | 涉及功能模块 A |\n\n"
+        )
+        s_ok = self.write("rls/spec-rls.md", ZH_SPEC.replace("## 术语与口径", ledger_with_kw + "## 术语与口径"))
+        self.expect([g, "--spec", s_ok], 0)
+
+        # Even with a ledger carrying "功能模块" + "依据" columns ahead, a broken 开发计划 table must still FAIL #11
+        ledger_tricky = (
+            "## ▶ 轮次台账 (可选)\n"
+            "| 功能模块 | 依据术语 |\n"
+            "|---|---|\n"
+            "| c | 请求时限 |\n\n"
+        )
+        broken_plan = ZH_SPEC.replace("| 功能模块 | 依据术语 |\n|---|---|\n| 截止 | 请求时限 |",
+                                      "| 功能模块 | 说明 |\n|---|---|\n| 截止 | 无依据列 |")
+        g2 = self.write("rls2/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rls2.md @"))
+        s_bad = self.write("rls2/spec-rls2.md", broken_plan.replace("## 术语与口径", ledger_tricky + "## 术语与口径"))
+        self.expect([g2, "--spec", s_bad], 1, "开发计划表没有「依据术语」")
+
+        broken_row = ZH_SPEC.replace("| 截止 | 请求时限 |", "| 截止 |  |")
+        g3 = self.write("rls3/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-rls3.md @"))
+        s_bad2 = self.write("rls3/spec-rls3.md", broken_row.replace("## 术语与口径", ledger_tricky + "## 术语与口径"))
+        self.expect([g3, "--spec", s_bad2], 1, "开发计划表有 1 行没写依据术语")
 
     # --- an option without its value is a usage error
     def test_option_without_value_is_usage_error(self):
@@ -447,6 +512,37 @@ class TermGate(unittest.TestCase):
     def test_old_format_table_skips(self):
         g = self.write("o/a.genome.md", "| ID | 术语 | 定义 |\n|---|---|---|\n| T01 | a | b |\n")
         self.expect([g], 0, "term-gate: SKIP (1 rows")
+
+
+    # --- review round 3: heading exemptions and every plan table
+    def _zh(self, tag):
+        return self.write(tag + "/a.genome.md", ZH_GENOME.replace("基因闸门: 宽限", "基因闸门: hard").replace("spec-zh.md @", "spec-%s.md @" % tag))
+
+    def test_bare_and_em_dash_range_slice_records_are_exempt(self):
+        g = self._zh("srb")
+        recs = "## 切片记录\n- smoke✓@abc1234 → 3/3\n\n## S1—S3 记录\n- smoke✓@abc1234 → 3/3\n\n## Slice record\n- smoke✓@abc1234 → 3/3\n\n"
+        s = self.write("srb/spec-srb.md", ZH_SPEC + "\n" + recs)
+        self.expect([g, "--spec", s], 0, absent=("没有「依据：」",))
+
+    def test_bracket_note_then_colon_subtitle_is_not_exempt(self):
+        g = self._zh("rln")
+        s = self.write("rln/spec-rln.md", ZH_SPEC + "\n## ▶ 轮次台账（可选）：导入接口\n\n这里描述导入接口但没写依据行。\n")
+        self.expect([g, "--spec", s], 1, "轮次台账（可选）：导入接口", "没有「依据：」")
+
+    def test_english_postscript_colon_topic_is_exempt(self):
+        g = self._zh("pse")
+        s = self.write("pse/spec-pse.md", ZH_SPEC + "\n## Postscript: Topic\n\n- done.\n\n## 追记（讨论 · 2026-11-03）：子进程\n\n- done.\n")
+        self.expect([g, "--spec", s], 0, absent=("没有「依据：」",))
+
+    def test_second_plan_table_in_plan_section_is_checked(self):
+        g = self._zh("pt2")
+        second = "\n| 功能模块 | 说明 |\n|---|---|\n| 重试 | 无依据列 |\n"
+        s = self.write("pt2/spec-pt2.md", ZH_SPEC.rstrip("\n") + "\n" + second)
+        self.expect([g, "--spec", s], 1, "开发计划表没有「依据术语」")
+        g2 = self._zh("pt3")
+        second_ok = "\n| 功能模块 | 依据术语 |\n|---|---|\n| 重试 |  |\n"
+        s2 = self.write("pt3/spec-pt3.md", ZH_SPEC.rstrip("\n") + "\n" + second_ok)
+        self.expect([g2, "--spec", s2], 1, "开发计划表有 1 行没写依据术语")
 
 
 if __name__ == "__main__":

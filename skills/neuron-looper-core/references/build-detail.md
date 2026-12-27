@@ -21,7 +21,7 @@ Before editing, verify the route and current slice receipts. Refresh stale groun
 
 Single-variable A/B is the right verdict for a parameter change and a
 structural killer of refactors: many variables → "no verdict power" → never
-ships. The construction lane therefore runs in three gears, declared in the
+ships. The construction lane therefore runs in four gears, declared in the
 spec's 【current workable item】 as `档位:`; a missing gear is a one-question
 panel at Gate 0', never a guess.
 
@@ -32,7 +32,7 @@ panel at Gate 0', never a guess.
 | **Paradigm rewrite** (范式重写) | A whole new mechanism set replacing the old one | The new paradigm is **one independent arm** A/B'd against baseline as a whole; component-level historical vetoes are leads against it, not rulings | The variable is the whole paradigm |
 | **Wrap-up** | No product-code change: merge a branch, open an MR, reply to a ticket, align wording | **No ignition**: build + full unit tests green on the target branch, plus `git merge-base --is-ancestor <target commit> <mainline>` proving the commit is on mainline | None |
 
-The identity switch (gates.md "Verdict discipline") applies to all three gears. A pure refactor whose
+The identity switch (gates.md "Verdict discipline") applies to all four gears. A pure refactor whose
 replay is not bit-identical is a broken refactor, not floating-point noise — it
 either becomes declared parameter tuning or goes back. A wrap-up round shrinks the entry checks to the
 commits the state head names and skips the tester dispatch; running the full chain for a pure
@@ -56,7 +56,7 @@ covers: <1–3 items of the working spec, by item id>
 done-when: <the smoke / probe that proves the goal; must be runnable by Gate 2's recipe>
 regression-set: <smoke recipes of every previously landed slice this slice could break>
 out-of-scope: <every other item of the working spec, by id — explicitly out, not merely unmentioned>
-gear: <parameter tuning / pure refactor / paradigm rewrite>
+gear: <parameter tuning / pure refactor / paradigm rewrite / wrap-up>
 change_tier: <tweak / slice / paradigm>  (optional; required on the work-kinds §2b.1 thin path)
 ```
 

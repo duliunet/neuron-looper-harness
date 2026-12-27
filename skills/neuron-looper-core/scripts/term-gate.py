@@ -46,9 +46,71 @@ HEADER_KEYS = {
 ID_RE = re.compile(r"\bT[0-9]{2,}\b")
 CATEGORIES = {"需求", "need", "Need", "架构", "architecture", "Architecture", "算法", "algorithm", "Algorithm",
               "理论", "theory", "Theory", "逻辑", "logic", "Logic", "约束", "constraint", "Constraint"}
-EXEMPT = re.compile("状态头|待你决定|术语与口径|目标与进度|用户既有决定|开发计划|Terms|决定清单|追记|记录|State head|"
-                    "Awaiting you|Goals and progress|Standing decisions|Development plan|Decision list|"
-                    "轮次台账|Round ledger")
+EXEMPT_TITLES = {
+    "状态头", "待你决定", "术语与口径", "术语与定义", "术语表", "目标与进度",
+    "用户既有决定", "用户既有决定清单", "开发计划", "决定清单", "结论记录",
+    "追记", "记录", "轮次台账",
+    "state head", "awaiting you", "pending decisions", "terms",
+    "terms & definitions", "terms and definitions", "goals and progress",
+    "standing decisions", "development plan", "decision list",
+    "conclusion record", "postscript", "record", "records", "round ledger",
+}
+PLAN_TITLES = {"开发计划", "development plan"}
+LEADING_MARKER_RE = re.compile(r"^(?:[\u25b6\u23f3\u2605\u2606\U0001f4cc\U0001f512\U0001f9fe\u2022\-\*]+\s*)+")
+# Trailing notes: a bracketed note, or a `·` / dash note. A colon (`:` / `：`) starts a subtitle, not a
+# note, so `## ▶ 轮次台账：导入接口` is an ordinary section; only `## 追记：<topic>` (a dated postscript form) keeps it.
+# A bracketed note followed by a colon subtitle (`## ▶ 轮次台账（可选）：导入接口`) is handled by the subtitle branch.
+TRAILING_NOTE_RE = re.compile(r"\s*(?:[\(\（\[\【·—–]|\s-\s).*$")
+COLON_NOTE_RE = re.compile(r"\s*[:：].*$")
+COLON_NOTE_TITLES = {"追记", "postscript"}
+BRACKET_TAIL_RE = re.compile(r"\s*[\(\（\[\【][^()\[\]（）【】]*[\)\）\]\】]\s*$")
+OPENERS, CLOSERS = "(（[【", ")）]】"
+
+
+def split_subtitle(t):
+    """Split at the first colon outside brackets: (head, True) when one exists, else (t, False)."""
+    depth = 0
+    for i, ch in enumerate(t):
+        if ch in OPENERS:
+            depth += 1
+        elif ch in CLOSERS:
+            depth = max(depth - 1, 0)
+        elif ch in ":：" and depth == 0:
+            return t[:i].strip(), True
+    return t, False
+# Slice records (`## S1 接口 · 记录`, `## Slice S2 record`, `## S1—S3 记录`, `## 切片记录`): a slice token plus a record word.
+SLICE_TOKEN_RE = re.compile(r"(?:^|[\s·])(?:S\d+[a-z]?(?:\s*[–—~～-]\s*S?\d+[a-z]?)?|切片|slices?)(?=$|[\s·:：(（])", re.I)
+GLUED_SLICE_RECORD_RE = re.compile(r"^(?:切片|slices?)\s*(?:记录|汇报|收口|records?|reports?)$", re.I)
+RECORD_WORD_RE = re.compile(r"记录|汇报|收口|\brecords?\b|\breports?\b", re.I)
+
+
+def heading_title(line):
+    """Normalize an H2 heading (`## ...`) to its bare control title without leading marker or trailing note."""
+    t = line[3:].strip() if line.startswith("## ") else line.strip()
+    t = LEADING_MARKER_RE.sub("", t).strip()
+    head, subtitle = split_subtitle(t)
+    if subtitle:
+        # A colon subtitle keeps the heading ordinary, unless the head (minus a bracketed note) is a postscript.
+        head = BRACKET_TAIL_RE.sub("", head).strip()
+        return head if head.lower() in COLON_NOTE_TITLES else t
+    return TRAILING_NOTE_RE.sub("", t).strip()
+
+
+def is_slice_record_heading(line):
+    """Restricted slice-record heading: names a slice (S<n> / 切片 / slice) and a record word."""
+    t = line[3:].strip() if line.startswith("## ") else line.strip()
+    t = LEADING_MARKER_RE.sub("", t).strip()
+    return bool(GLUED_SLICE_RECORD_RE.match(t) or (SLICE_TOKEN_RE.search(t) and RECORD_WORD_RE.search(t)))
+
+
+def is_exempt_heading(line):
+    title = heading_title(line)
+    return title in EXEMPT_TITLES or title.lower() in EXEMPT_TITLES or is_slice_record_heading(line)
+
+
+def is_plan_heading(line):
+    title = heading_title(line)
+    return title in PLAN_TITLES or title.lower() in PLAN_TITLES
 FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 GIT_TIMEOUT = 30
 
@@ -559,15 +621,13 @@ class Gate:
             if not closed:
                 self.gene(11, "%s 有没闭合的代码围栏 (``` 或 ~~~), 之后的内容都没检查" % bn)
             orphan = 0
-            for h in [l for l in content if l.startswith("## ")]:
-                if EXEMPT.search(h):
+            h2_indices = [idx for idx, l in enumerate(content) if l.startswith("## ")]
+            for pos, idx in enumerate(h2_indices):
+                h = content[idx]
+                if is_exempt_heading(h):
                     continue
-                start = content.index(h) + 1
-                body = []
-                for l in content[start:]:
-                    if l.startswith("## "):
-                        break
-                    body.append(l)
+                end = h2_indices[pos + 1] if pos + 1 < len(h2_indices) else len(content)
+                body = content[idx + 1:end]
                 bline = next((l for l in body if re.match(r"(\*\*)?(依据|Basis)(\*\*)?[:：]", l)), "")
                 if not bline or not self.has_term_ref(bline):
                     orphan += 1
@@ -575,25 +635,30 @@ class Gate:
                         self.gene(11, "%s 章节「%s」没有「依据：」加术语名或编号的行" % (bn, h[3:]))
             if orphan > 3:
                 self.gene(11, "%s 另有 %d 个章节没有「依据：」加术语名或编号的行 (共 %d 个)" % (bn, orphan - 3, orphan))
-            # plan table
-            hl = next((n for n, l in enumerate(content) if re.match(r"\|.*(功能模块|Feature module)", l)), None)
-            if hl is not None:
-                header = content[hl]
-                if not re.search("依据术语|依据|Basis terms|Terms cited|Basis", header):
-                    self.gene(11, "%s 开发计划表没有「依据术语」/Basis terms 列" % bn)
-                else:
-                    hs = header.split("|")
-                    ix = max((k for k, c in enumerate(hs) if re.search("依据|Basis|Terms cited", c)), default=-1)
-                    miss = 0
-                    for prow in content[hl + 2:]:
-                        if not prow.startswith("|"):
-                            break
-                        cells = prow.split("|")
-                        cell = cells[ix] if 0 <= ix < len(cells) else ""
-                        if not self.has_term_ref(cell):
-                            miss += 1
-                    if miss:
-                        self.gene(11, "%s 开发计划表有 %d 行没写依据术语 (请写术语名或编号)" % (bn, miss))
+            # plan table (scoped strictly to the Development plan section)
+            for pos, idx in enumerate(h2_indices):
+                if not is_plan_heading(content[idx]):
+                    continue
+                end = h2_indices[pos + 1] if pos + 1 < len(h2_indices) else len(content)
+                plan_body = content[idx + 1:end]
+                heads = [n for n, l in enumerate(plan_body) if re.match(r"\|.*(功能模块|Feature module)", l)]
+                for hl in heads:  # every plan table in the section, not only the first
+                    header = plan_body[hl]
+                    if not re.search("依据术语|依据|Basis terms|Terms cited|Basis", header):
+                        self.gene(11, "%s 开发计划表没有「依据术语」/Basis terms 列" % bn)
+                    else:
+                        hs = header.split("|")
+                        ix = max((k for k, c in enumerate(hs) if re.search("依据|Basis|Terms cited", c)), default=-1)
+                        miss = 0
+                        for prow in plan_body[hl + 2:]:
+                            if not prow.startswith("|"):
+                                break
+                            cells = prow.split("|")
+                            cell = cells[ix] if 0 <= ix < len(cells) else ""
+                            if not self.has_term_ref(cell):
+                                miss += 1
+                        if miss:
+                            self.gene(11, "%s 开发计划表有 %d 行没写依据术语 (请写术语名或编号)" % (bn, miss))
             # IDs in the spec must point at live rows (IDs themselves are fine: the spec is agent-to-agent)
             for n, line in enumerate(content, 1):
                 if not ID_RE.search(line) or re.match(r"\| *T[0-9]+ *\|", line):

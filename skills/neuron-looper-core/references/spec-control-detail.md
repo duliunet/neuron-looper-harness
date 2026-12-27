@@ -31,14 +31,16 @@ nothing in the spec body overrides it:
 | 阶段 | brainstorm / spec / engineering / testify / gates / ship / close (只填当前一个; 旧 `阶段规则` 作别名接受) |
 | 目标进度 | 短期 x% · 中期 y% · 长期 z% (详见 ▶ 目标与进度; 短期 ≥90% 且三硬项勾上才许问开干) |
 | 当前切片 | <切片名> · 档位 · 分支 / commit |
+| 节奏 | 自动档 / 手动档 (缺省手动档; gear-mode 档位开关 — 不是切片的 `档位` / `gear`, 也不是 `change_tier`; 每次重写状态头都保留) |
 | 走到哪 | <阶段链位置, 例: Gate 2 冒烟两臂已跑, Gate 3 未点火> |
 | Genome alignment | Copy the checker verdict. Only OK permits advancement. |
 | 下一步 | <一句话, 下一次工具调用要做什么> |
 | ⏳ 待你决定 | <n> 项 (见 ⏳ 节) / 无 |
 | 最近证据 | <runs/ 路径 · commit · 判决表所在节> |
+| 专项摘要 | (可选 · 仅多轮专项) <track-id> · 多轮专项: on · <done>/<total> (<固定分母口径>) · 预计剩余 <k> 轮 |
 ```
 
-**Optional round ledger** (only for a multi-round campaign or round-by-round advancing; single-round small changes omit it): a `## ▶ 轮次台账` table right after the state head, one appended row per round exit, history rows never rewritten. After a compaction or in a new session, read its last two rows and deferred items to resume the funnel. Columns, initial order and replanning rows: `neuron-looper-harness/references/status-report.md` §5.1, §5.5.
+**Optional round ledger** (only when `多轮专项: on`, an active ledger exists without `多轮专项: off`, or advancing by rounds; single-round slices and tweaks omit both `专项摘要` and the ledger): a `## ▶ 轮次台账` table right after the state head (append-only; distinguishes `轮末` round-end rows from non-counting `重规划` event rows; written before the exit commit). After compaction or in a new session, filter by the active `专项` (track ID) to read the latest valid `轮末` row, all open item IDs + active re-verification constraints, and the last 3 valid `轮末` remaining-round estimates (never blindly read the last two lines). Tier R reads `专项摘要` directly from the state head. Full rules: `neuron-looper-harness/references/round-convergence.md`.
 
 ### Phase → next action
 
@@ -89,11 +91,13 @@ through here, never deleted; an agent that asks a question already answered in
 the standing list has produced a process incident (existing rule) — an agent
 that shows a panel with no row here has produced the same incident.
 
+**Exception — closed spec**: the next-goal brainstorm invitation after formal `close`
+(`neuron-looper-harness/references/round-convergence.md` §6) is a question about the
+**next** goal, not an open item of the closed spec; it is asked without writing a `⏳` row.
+
 ### Loading and writing (one file, progressive reading)
 
-- **One spec, one file.** Head and body are no longer split; there is no `body/<model-id>/`
-  directory and no `整理模型` row. Existing split specs were merged in place and their
-  pointer lines removed.
+- **One spec, one file** (no `body/<model-id>/` split, no `整理模型` row).
 - **Resume blocks first.** Every model reads the state head, goals, current slice, pending and
   standing decisions, then targets history as needed; no model-version or stamp-based gating.
   If the state head is missing, read the file once and establish one when writing is authorized;
@@ -113,10 +117,8 @@ IDs and user names → `<账号>`; internal host addresses, host numbers and sha
 neutral forensic-engineering terms. Decisions, issue numbers, file coordinates, symbol
 names and commits all stay.
 
-Why: a rule-only boundary leaks — a scan prints whole specs, a wide `grep` reaches
-sensitive prose — so the boundary is a reading discipline, not a promise. Specs are
-single-file (v35), so the sanitize list applies to every write; the loading guard
-below still limits how a sensitive line is read.
+The sanitize list applies to every write; the loading guard below limits how a
+sensitive line is read.
 
 ### Session spec lock (advisory, optional, v61)
 
@@ -212,13 +214,9 @@ verification — never rewrite conclusions, never re-litigate settled verdicts.
 Cost is minutes; the failure it prevents is designing against a fact that
 expired weeks ago.
 
-Why this is mandatory rather than nice-to-have: the failure it catches is a
-**parenthetical qualifier lost during requoting** — a scoped finding ("N is zero
-*(under path A's accounting)*") gets requoted as a global fact, and a design
-proposal is built on a premise that never existed. A live probe settles it in
-minutes; skipping the pass costs a whole design cycle. The inverse failure is
-equally real: a spec to-do that has silently been completed makes the next
-session redo finished work.
+Why mandatory: a scoped finding ("N is zero *(under path A's accounting)*") can be
+requoted as a global fact, and a design is then built on a premise that never
+existed; a silently completed to-do makes the next session redo finished work.
 
 Four passes, in order:
 
@@ -304,7 +302,7 @@ handoff that cannot be written down is a handoff defect.
 4. **Next-step confirmation**: write the question as a row in `⏳ 待你决定`
    first (discipline 7), then show one panel — recommended option first, each
    option states its consequence. One actionable item → say so and wait for
-   confirmation. On confirmation, move the decision into `★ 用户既有决定清单`
+   confirmation (this entry recap always confirms the next step; mid-construction, discipline 7 starts a single actionable item within existing authorization, except at a manual-gear round end, which pauses). Exceptions: a bare progress question is answered without a panel; 【自动档】 auto-answers the routine next item and records `节奏=自动档 assumed` (`neuron-looper-harness/references/gear-mode.md`), unless a gear-mode "still stop and ask" bullet fires. On confirmation, move the decision into `★ 用户既有决定清单`
    and write the new `下一步` into the state head.
 
 **Boundaries**: no spec → Gate 0 + Stage 1 create one, never spin; if Stage 0b
@@ -341,9 +339,8 @@ Placement follows coupling to code, not document type (user ruling):
 | Runs evidence | `.vscode/runs/<prefix>/` | same as spec; `runs/README.md` stays at the root as the policy page |
 | Skills | `.vscode/skills/` | the user's own corpus |
 
-One subdir per prefix — never a flat shared `docs/`: a flat pool forces every
-milestone to "verify the domain" before trusting `ls -t`, and a stale file from
-another product line is the classic way a wrong premise enters a round. A cross-repo
+One subdir per prefix — never a flat shared `docs/`, where a stale file from
+another product line can seed a wrong premise. A cross-repo
 slice lives in the primary repo's prefix dir with a one-line pointer in the other.
 Repos not present in the workspace park their notes at `.vscode/docs/<prefix>/architecture/`
 with a "待迁回代码仓" banner until they are.
@@ -384,5 +381,5 @@ whole spec states the exact rule; regardless of wording, apply these guards:
 
 ### Keep the working spec light
 
-- When a slice ships, move its slice spec + construction report into `<spec name>-归档.md` beside the spec and leave a one-line pointer. The working spec keeps only: current-state audit · six questions · plan · item table · standing user decisions · 💸 ledger · veto records · calibration log · current slice.
+- When a slice ships, move its slice spec + construction report into `<spec name>-归档.md` beside the spec and leave a one-line pointer. The working spec keeps only: current-state audit · six questions · plan · item table · standing user decisions · 💸 ledger · veto records · calibration log · current slice · state head (including `专项摘要`) · `## ▶ 轮次台账` (multi-round campaigns) · every slice's gate cards, `gate2-record` and Gate 3 verdict (kept in the working spec itself, never replaced by an archive pointer, because the checkers read them there).
 - A fixed top section **`★ 用户既有决定清单`** (standing user decisions) holds every user ruling, one dated line each. Harness reads it first; an agent asking a question already answered there is a process incident.

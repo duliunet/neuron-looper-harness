@@ -45,7 +45,11 @@ Stage 8b TICKET CLOSE-OUT — only when the round came from a tracked ticket:
 Stage 9  HANDOFF: post the "📊 harness 测评报告" (v24, six sections, every number
          measured live from git / changelog / run archives — template: `ship-detail.md`
          § "Stage 9 evaluation report"), then put the
-         "which item next" choice to the user through the question-panel tool (discipline 7)
+         "which item next" choice to the user through the question-panel tool (discipline 7).
+         After formal `close`: a single-round spec ends with the closing report; a
+         multi-round spec that is exhausted gets the next-goal brainstorm invite
+         (`neuron-looper-harness/references/round-convergence.md` §6). Neither writes a
+         new `⏳` row into the closed spec.
 ```
 
 ### Stage 5 — SHIP

@@ -494,6 +494,7 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
     find = resolver(spec, root)
     cards, records, verdicts, found = {}, {}, {}, {}
     current = ""
+    goal_cards = 0
     for kind, data in blocks(text):
         if isinstance(data, Exception):
             rep.error("block `%s` is not valid JSON: %s" % (kind, data))
@@ -505,6 +506,8 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
             continue
         if kind in ("goal-card", "gate1"):
             found[kind] = data
+        if kind == "goal-card":
+            goal_cards += 1
         if kind == "gate2":
             current = data.get("slice_id", "")
             cards[current] = data
@@ -512,12 +515,17 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
             verdicts[data.get("slice_id", current)] = data
         elif kind == "gate2-record":
             records[data.get("slice_id", "")] = data  # the latest record per slice wins
+    if goal_cards > 1 and rep.strict:
+        rep.error("%d `goal-card` blocks: exactly one goal-card per spec (merge or remove the extras)" % goal_cards)
+    elif goal_cards > 1:
+        rep.warn("%d `goal-card` blocks: exactly one goal-card per spec" % goal_cards)
     if (phase_mode or rep.strict) and align and (len(align) != 1 or not ALIGN_OK.fullmatch(align[0])):
         rep.error("Genome alignment %r: exactly one OK verdict required" % align)
     if phase_mode and phase is None:
         rep.warn("phase: state-head `阶段` %s → %s" % ("missing" if not raw else "unknown/duplicate %r" % raw, RESTART))
     prose = ANY_FENCE.sub("", text)
     testcase_slices = testcase_prose(prose, records, find) if enforce_testcase or strict else set()
+    all_records = records  # close checks every slice, even under a historical --slice filter
     # A phase transition always belongs to the latest card, even with a historical --slice filter.
     if slice_id is not None:
         if not (phase_mode or auto):
@@ -547,6 +555,29 @@ def check(spec, slice_id, root, strict, phase_mode=False, no_legacy=False, globs
         skipped = check_record(rec, card, rep, find, work_kind)
         if sid == current:
             shortcut = skipped
+    if rep.strict and (phase == "close" or "已收口" in status):
+        # Close checks every slice, not only the latest: a historical slice without its receipt,
+        # or whose latest Gate 3 verdict is not pass, blocks close.
+        for sid in cards:
+            if sid not in all_records:
+                rep.error("close: slice %s has a gate2 card but no gate2-record" % (sid or "?"))
+        for sid in dict.fromkeys([*cards, *verdicts]):
+            v = verdicts.get(sid)
+            if v is None:
+                rec = all_records.get(sid)
+                card = cards.get(sid, {})
+                t = (rec.get("receipt") or {}).get("testify") if isinstance(rec, dict) and isinstance(rec.get("receipt"), dict) else None
+                shortcut = (isinstance(t, dict) and t.get("status") == "n/a" and nonempty(t.get("reason"))
+                            and shortcut_allowed(card.get("work_kind") or goal.get("work_kind"), card, rec))
+                if rec is not None and not shortcut:
+                    rep.error("close: slice %s has no gate3 verdict card (only reasoned docs / config / tweak shortcuts may omit it)" % (sid or "?"))
+                continue
+            if not isinstance(v, dict):
+                continue
+            if v.get("verdict") != "pass":
+                rep.error("close: slice %s latest gate3 verdict is %s, not pass" % (sid or "?", v.get("verdict")))
+            elif not nonempty(v.get("gear")) or not COORD.search(str(v.get("coordinate", ""))):
+                rep.error("close: slice %s gate3 verdict needs gear and a ses_…@HH:MM / commit coordinate" % (sid or "?"))
     if slice_id is None:
         check_slice_records(text, records, rep, find)
     check_cards(found, text, rep, phase if phase_mode or rep.strict else None, shortcut, align)

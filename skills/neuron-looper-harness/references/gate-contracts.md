@@ -117,7 +117,7 @@ Cross-field rules:
 
 Cross-block rules:
 
-- exactly one `goal-card` per spec;
+- exactly one `goal-card` per spec (multi-round campaigns keep that single campaign `goal-card` and place per-round narrowed scope in the state head and current slice card citing `R<n>`; `references/round-convergence.md` §3);
 - The latest Gate 2 determines the current slice. Only its latest matching receipt counts. An untagged Gate 3 belongs to the preceding Gate 2.
 - Tweak size requires explicit integer files, net_lines and mechanisms within the limits above. Missing data blocks.
 - Only an explicit user skip on ordinary non-doc work can replace independent review. Config and code tweaks still require lightweight independent review.
@@ -169,8 +169,8 @@ these fields: `neuron-looper-engineering/references/review-brief.md`.
 | Field | Type | Rule |
 |---|---|---|
 | `diagram` | string | path to the approach diagram; must exist under some ancestor of the spec's directory |
-| `confirmed` | bool | must be `true` — no explicit yes means no block (stay in discussion) |
-| `user_words` | string | non-empty; the user's confirming words, quoted |
+| `confirmed` | bool | must be `true` — no explicit yes means no block (stay in discussion); 【自动档】 only: `true` with `user_words: "节奏=自动档 assumed"` stands in for the explicit yes |
+| `user_words` | string | non-empty; the user's confirming words, quoted. 【自动档】 only: the literal `节奏=自动档 assumed`, never invented user words; record the user's gear instruction (message coordinate) beside the block |
 | `slice_id` | string | optional; the slice this confirmation opens |
 
 Self-check before construction's first edit: the block exists and meets all four rules above.

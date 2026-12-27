@@ -4,12 +4,12 @@
 
 
 Applies to: every `<prefix>-brainstorm`, `neuron-looper-pm`, a milestone's discussion lane, and the harness's court close and gate questions.
-**Gear override**: when the working spec is in 【自动档】 (`references/gear-mode.md`), skip routine gate / next-item question panels; use this protocol only if a gear-mode "still stop and ask" bullet fires.
+**Gear override**: when the working spec is in 【自动档】 (`references/gear-mode.md`), skip routine gate / next-item question panels; use this protocol only if a gear-mode "still stop and ask" bullet fires. Whenever a turn ends and returns control to the user, in either gear, follow `references/gear-mode.md` 5c: never claim automatic continuation, and make any recommended reply paste-and-run.
 Rhythm borrowed from `superpowers:brainstorming`: understand → show a recommended option plus alternatives → present in sections, asking "is this right?" after each.
 Domain brainstorm skills state only their domain deltas; they never restate these rules (copies drift apart).
 All user-facing text is written in the user's language; this file is English only so it stays shareable.
 
-**Why this exists**: a discussion that consists of short abstract questions ("which pain point is it?") gives the user nothing to react to. The user cannot see what was found, why the question matters, or what their answer changed — so every answer is a guess and every correction arrives late.
+**Why**: short abstract questions give the user nothing to react to, so every answer is a guess and every correction arrives late.
 
 ## 1. One turn = four blocks, fixed order
 
@@ -74,7 +74,7 @@ The panel's option descriptions only repeat what the card already said; **nothin
 
 ## 2c. Define every option before asking — no coined codes
 
-**Why**: a real milestone session offered panels labelled `P1+P2（推荐） / 只做 P2 / P1+P2+P3`, `A / B / C / A+B 合体` and `先做 S1+S2`. The codes were never defined in the chat, so the user answered "你给我的反馈里并没有p1-p3的具体释义，我该如何理解？" and then dismissed the re-asked panel. The option images went to a preview pane, so one of the three never reached the user ("我只能看到a和c b没发给我"). A code the user has never seen is jargon (§3).
+**Why**: a real session offered panels labelled `P1+P2（推荐） / 只做 P2 / P1+P2+P3` and `A / B / C / A+B 合体` with the codes never defined, and the user dismissed the re-asked panel; option images sent to a preview pane partly never reached the user. A code the user has never seen is jargon (§3).
 
 Binds every lane and both gears, panels and plain-text questions alike:
 
@@ -208,14 +208,4 @@ Rules:
 
 ## 7. Brainstorm close: required alignment-report page
 
-**Hard rule.** A brainstorm discussion usually has several questions in one batch. When that batch has been asked and the model judges the batch can be closed, deliver one alignment-report page right away. Do not wait for the user to say the discussion is finished, to start building, or to shelve it. It is an openable Page, kept short. Write it in the user's preferred language; if none is set, use the language of the current discussion. Do not hardcode one language. A chat summary, or leaving the discussion draft only in the spec, does not replace it.
-
-Form only: an openable page, concise, with figures, and one table of settled definitions. Do not copy any project's model definitions into this generic rule.
-
-- Open with one sentence that states the aligned conclusion.
-- Prefer figures.
-- One table of settled definitions: number, definition, conclusion, status and decision time.
-- Do not list the model's own extra reading as still to be aligned. List only definitions the user has settled, and items the user named as still open.
-
-Full text lives in `neuron-looper-brainstorm/references/veto-cost-output.md` §6, "Required alignment-report page when a question batch can close". Project `<prefix>-brainstorm` instances do not restate it.
-
+**Hard rule.** When a brainstorm question batch has been asked and the model judges it can close, deliver one short, openable alignment-report page right away, in the user's language — do not wait for the user to end the discussion. A chat summary or a spec-only draft does not replace it. Content and form: `neuron-looper-brainstorm/references/veto-cost-output.md` §6, "Required alignment-report page when a question batch can close". Project `<prefix>-brainstorm` instances do not restate it.

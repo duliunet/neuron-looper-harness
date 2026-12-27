@@ -27,6 +27,7 @@ Every request that is not a cheap question (one grep / one Read settles it) gets
 | 目标 | <一句话: 做完之后什么变了, 用户看得见的> |
 | 完成标准 | <1–3 条, 每条可观测: 跑出某数 / 用户签字某节 / 某探测返回某值> |
 | 不做 | <明确排除的范围> |
+| 节奏 | 自动档 / 手动档 (缺省手动档; 见 `references/gear-mode.md`) |
 | 下一步 | <一句话> |
 | 最近证据 | <runs/ 路径 · commit · spec 节名> |
 ```

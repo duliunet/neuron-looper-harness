@@ -54,9 +54,9 @@ Ask rule: each round, the smallest unchecked short-term item (discussion protoco
 
 ```markdown
 ## ▶ 开发计划 (开工交付, 进度 0 / N)
-| # | 功能模块 | 文件 + 符号 | 目标 | 切片 | 状态 | 证据 (commit · 判据数字) |
-|---|---|---|---|---|---|---|
-| 1 | ... | | 短期 | P0 | ☐ | |
+| # | 功能模块 | 文件 + 符号 | 目标 | 切片 | 状态 | 证据 (commit · 判据数字) | 依据术语 |
+|---|---|---|---|---|---|---|---|
+| 1 | ... | | 短期 | P0 | ☐ | | <术语名或编号, 至少一个> |
 ```
 
 - States: ☐ todo / ◐ doing (≤ 1 row) / ☑ done (evidence required) / ⚠ blocked (reason required).
@@ -65,12 +65,12 @@ Ask rule: each round, the smallest unchecked short-term item (discussion protoco
 
 ## Round order and replanning (multi-round campaign)
 
-- When the discussion lays out an order of rounds for a multi-round campaign, write that order as the first row of the optional round ledger (`轮次 0 讨论`), with deferred items in the user's words (`neuron-looper-harness/references/status-report.md` §5.1).
-- When later execution departs from that order, append a row `重规划: <reason> · 原计划推迟: <items> · 去向: <where each goes>`; postponed items stay visible until done, deferred or dropped by the user.
+- When discussion lays out a multi-round order, enable `多轮专项: on` in the state head (`专项摘要`), fix the initial acceptance-item IDs (`A1..Ak`) and denominator, and write the `R0` discussion row into `## ▶ 轮次台账` (`neuron-looper-harness/references/round-convergence.md` §§1–3).
+- Later departures from that order append a non-counting `重规划` event row (`R<n>·重规划`) recording the reason, postponed items, and where each goes; postponed items stay open until done, deferred, or canceled by the user.
 
 ## Spec exhausted: next goal
 
-When every planned slice and multi-round campaign of the spec is cleared (open items = 0), the exit declares the spec exhausted, lists its deferred / shelved and postponed items as candidate directions, and invites the user to start a brainstorm for the next goal with the copyable start prompt (`neuron-looper-harness/references/status-report.md` §5.7). The new brainstorm starts from the three-layer goals above and, for multi-round work, writes the round order into the ledger.
+"Spec exhausted" is derived only after formal `close` succeeds (`neuron-looper-harness/references/round-convergence.md` §6). The exit lists verified meaningful candidates with a `暂不启动` option, never writes a new open `⏳` row back into the closed spec, and starts the new brainstorm (three-layer goals + `R0` order) only after the user answers.
 
 ## Wording check
 

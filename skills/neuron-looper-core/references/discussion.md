@@ -31,10 +31,10 @@ HANDOFF  Question panel (discipline 7): start building / keep discussing / shelv
          (next question: item N) / shelve, and the state head's next-step row must not say build.
          "start building" → core ⑦ diagram gate first
          Between rounds: ask about the lowest-numbered unticked short-term item, tick, refresh ▶ 目标与进度.
-         A discussion round that orders several rounds of work writes that order as the first row of the optional
-         round ledger; later departures from it get an explicit replanning row (reason · postponed items · where they go)
-         (`neuron-looper-harness/references/status-report.md` §5.5). A spec whose plan is exhausted is declared closed and
-         the user is invited to brainstorm the next goal (§5.7).
+         A discussion round that orders several rounds enables `多轮专项: on` and writes `R0` into the optional
+         round ledger; later departures append a `重规划` event row (does not count as a round) with reason and postponed
+         destinations. Only after formal `close` succeeds and the spec is exhausted, invite a next-goal brainstorm without
+         writing `⏳` into the closed spec (`neuron-looper-harness/references/round-convergence.md`).
          Any 💸 row past the forced re-review threshold (≥2 vetoes or ≥30 days) is an
          option on this panel. "Start building" flips the spec to 施工中 → construction
 ```

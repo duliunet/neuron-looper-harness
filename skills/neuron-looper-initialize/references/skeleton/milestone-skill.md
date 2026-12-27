@@ -15,10 +15,10 @@ Purpose: `<prefix>` thin instance of the looper milestone — generic rules live
 | X diagnose · D develop | why · broken · investigate · any edit, spec write, run, ticket | steps 1–4 below | core rules |
 1. Q and R skip steps 1–4, Stage 0, gates, the status flow, the git sweep, builds and tests. The Skill call that loaded this file does not count.
 2. Limit reached → no more tool calls: answer now, mark unchecked claims `(unverified)`, ask once whether to dig deeper.
-3. R reports from `progress_file` only, never rebuilt from git history, archives, builds or tests; missing or stale → say so with its date. Shape: state line · done / in progress / blocked · open decisions · unverified · one next step.
+3. R reports from `progress_file` only, never rebuilt from git history, archives, builds or tests; missing or stale → say so with its date (read the state-head `专项摘要` row directly when present). Shape: state line · done / in progress / blocked · open decisions · unverified · one next step.
 4. Never raise the tier yourself: work that needs an edit, build or test → ask; a yes starts a new tier D entry. Unsure → the lighter tier.
 5. A tier D slice exit that moves plan state rewrites the `progress_file` state head in the same pass.
-6. Multi-round campaign exits append one round-ledger row and post the round-end closing block with the recommended continuation prompt; when the spec is exhausted, declare it closed and invite a brainstorm for the next goal (`neuron-looper-harness/references/status-report.md` §5).
+6. Multi-round campaigns (on-demand, only when `多轮专项: on` or advancing by rounds; single-round / tweak skips): follow `neuron-looper-harness/references/round-convergence.md`.
 
 ## 0a Entry keyword (only when `references/project.md` sets `entry_keyword`)
 User mentions `entry_keyword` → include `pointer_table` in the first read batch (current context counts); then list recent session docs / recorded user decisions missing from it or from `references/<prefix>.genome.md` (fallback `terms.md`) as candidates in that file's `Candidates & rejected` (status `pending`). Never guess a definition; a row lands only on the user's answer (`neuron-looper-core/references/term-pointers.md` §3).

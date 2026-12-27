@@ -88,7 +88,7 @@ and the spec's two status words if the project spells them differently.
 
 **The anti-paralysis trio ships verbatim** — veto-record coordinates + the
 Gate -1 iron-rule/lead check, the 💸 ledger with its sixth question / ballot
-format / forced re-review, and the three gears with their Gate-3 verdicts. Its
+format / forced re-review, and the four construction gears (parameter tuning / pure refactor / paradigm rewrite / wrap-up) with their Gate-3 verdicts. Its
 slots: `<domain equivalence metrics>` (what a pure refactor's replay must match
 bit-for-bit — leave a labelled empty slot if the project has not yet had a pure
 refactor round; the first one fills it), `<complexity metrics>` (default LOC /

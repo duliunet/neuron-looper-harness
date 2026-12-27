@@ -21,14 +21,14 @@ Written when a slice asserts a root cause; self-check it (the rules below) whene
 
 ## Close self-check (read-and-follow; replaces the old close script)
 
-Before writing `已收口`, read the spec once and tick each line; a missing key item (1, 2, 7) means the spec may not be marked closed; the others are named in 遗留 or fixed.
+Before writing `已收口`, read the spec once and tick each line; a missing key item (1, 2, 6, 7) means the spec may not be marked closed (item 6 included: more than one `goal-card` is never downgraded to 遗留); the others are named in 遗留 or fixed.
 
 1. [ ] state head (状态头) present and current.
 2. [ ] `▶ 结论记录` present and non-empty.
 3. [ ] 开发计划: no row still `☐` / `◐`, or each one named in 遗留 (`need_user`).
 4. [ ] no open `⏳` row (answered / decided / struck-through rows excluded).
 5. [ ] a `corpus-out` anchor names where the lesson went (skill / case law).
-6. [ ] at least one `goal-card` and one `gate2-record`, both passing `references/gate-contracts.md` § Self-check.
+6. [ ] exactly one `goal-card` and at least one `gate2-record`, both passing `references/gate-contracts.md` § Self-check.
 7. [ ] every slice record passes the slice-exit checklist (`references/status-report.md` §3): `testify✓` with a `Skill(neuron-looper-testify)` coordinate + plan card + evidence tier or a reasoned shortcut per `gate-contracts.md` (`receipt-check.py --phase` OK), review evidence (review file path or `ses_…`) plus a current review receipt for code slices, and `已完成 x/y ≈ p%` with p = round(x/y·100) ±1 (legacy `剩余` / `Spec remaining` still accepted).
 8. [ ] every `切片出口 S<n>` has a matching `改动汇报 S<n>`.
 9. [ ] prose receipts outside `gate2-record` use `role✓@<coordinate>`: search the spec for `✓` and fix any bare one (`references/error-classes.md` § Prose receipt coordinates).

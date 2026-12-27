@@ -122,22 +122,26 @@
    **The finished-work report stays prose** — only the forward-looking choice moves
    into the panel. If exactly one item is actionable and everything else is blocked,
    say so in one line and start it; a single-option panel is noise.
+   At a manual-gear multi-round round end, the round-end pause wins: present the
+   recommended continuation prompt and wait (`neuron-looper-harness/references/round-convergence.md` §5).
+   【自动档】 skips the routine between-slice panel (`neuron-looper-harness/references/gear-mode.md`).
+   Whenever a turn ends and returns control to the user, in either gear, never claim
+   automatic continuation and give one paste-and-run next message (gear-mode 5c); the
+   panel, when shown, sits beside that message and never turns it into a direction question.
 
-   **Multi-round campaign (round-end closing).** When a campaign spans rounds or the user
-   advances by rounds, the finished-work report before the panel ends with the round-end
-   closing block, and the ledger gets one appended row; the block ends with the
-   recommended continuation prompt, so a bare "继续" can be replaced by a scope-bearing
-   reply. When the spec is exhausted (no open slice or round left), no continuation prompt
-   and no next-round scope: declare it closed, list deferred and postponed
-   items as candidates, and invite a brainstorm for the next goal with its start prompt,
-   asked through the question panel like any other choice.
-   Rules: `neuron-looper-harness/references/status-report.md` §5.
+   **Multi-round campaign (round-end closing).** Only when `多轮专项: on`, an active `## ▶ 轮次台账` exists without `多轮专项: off` (or advancing by
+   rounds), load `neuron-looper-harness/references/round-convergence.md`: at round close
+   (before the exit commit), append the `轮末` row and update the state head, then post the
+   non-redundant round-end closing block and recommended continuation prompt before the
+   panel. "Spec exhausted" is derived only after formal `close` succeeds; its next-goal
+   brainstorm panel lists verified candidates plus a `暂不启动` option and **never** writes a
+   new open `⏳` row back into the closed spec.
 
 ## Options explained before asking (v72 #15, outside the 0–7 numbering)
 
 **Rule**: no choice question — `question` panel or plain text — until the chat has, for every option: a self-describing plain-words name, then 是什么 · 改了什么 · 代价/风险 · 推荐与否. When the options differ in structure or flow, an option diagram rendered to PNG is embedded inline in the same message first. A coined code (A/B/C, P1–P3, S1–S3, 方案一/二) never appears before its definition and is never the only name of an option. Procedure, template and self-check: `neuron-looper-harness/references/discussion-protocol.md` §2c; drawing: `neuron-looper-core/references/diagram.md` § Option diagram.
 
-**Why**: in a real milestone session the user was asked to pick `P1+P2 / 只做 P2 / P1+P2+P3` and `A / B / C / A+B 合体` with no definitions in the chat, replied "你给我的反馈里并没有p1-p3的具体释义，我该如何理解？", and dismissed the re-asked panel; option images sent to a preview pane went missing. A blind pick is not a decision, and every misunderstood pick costs a rebuild later.
+**Why**: undefined option codes forced a blind pick in a real session, and the re-asked panel was dismissed. Every misunderstood pick costs a rebuild later.
 
 ## Live-mechanism change sheet (outside the 0–7 numbering)
 
@@ -165,4 +169,4 @@
 - A construction checkpoint counts as narration.
 - Write in the user's language, name no tool internals, and never paste raw output as a substitute for a sentence.
 
-**Why**: model families differ widely here. Some narrate every step; others run fifty tool calls without a word, and from the outside that is indistinguishable from an agent that has lost the thread or is doing unrelated work. The user cannot audit a silent run, cannot interrupt it early, and only learns what happened from the final report — which is exactly the report that arrives too late to steer. Autonomy is not silence; the two got conflated because a silent run *looks* productive in the transcript while being invisible to the person paying for it.
+**Why**: a silent run looks productive in the transcript but is invisible to the user, who cannot audit it, interrupt it early, or steer before the final report. Autonomy is not silence.

@@ -208,7 +208,7 @@ def head(phase=None, status="施工中", align="OK"):
 GOAL = {"goal": "g", "done_criteria": ["d"], "work_kind": "code", "out_of_scope": []}
 GATE1 = {"restatement": "r", "facts": [], "court": "none", "pending": [], "grounding": COORD}
 GATE2 = {"slice_id": "S1", "change_tier": "slice", "slice": {"items": 1, "module": "m", "files": 2, "net_lines": 40, "mechanisms": 0}}
-GATE3 = {"verdict": "pass", "gear": "slice", "coordinate": COORD}
+GATE3 = {"verdict": "pass", "gear": "parameter tuning", "coordinate": COORD}
 
 
 def full(phase, *, goal=GOAL, g1=GATE1, g2=GATE2, rec=True, g3=GATE3, status="施工中", align="OK"):
@@ -735,6 +735,72 @@ class BodyDirEvidenceTest(Base):
         code, out = self.run_check(self.rec("- frontend list page\n- evidence: runs/screenshots-nope/"), "--strict")
         self.assertEqual(code, 1, out)
         self.assertIn("not found", out)
+
+
+class CloseScopeTest(Base):
+    """Close checks goal-card uniqueness and every slice, not only the latest."""
+
+    def closed(self, *parts):
+        return head("close", "已收口") + "".join(parts)
+
+    def two_slices(self, s1_record=True, s1_verdict="pass"):
+        g2a = dict(GATE2, slice_id="S1")
+        g2b = dict(GATE2, slice_id="S2")
+        body = self.closed(fence("goal-card", GOAL), fence("gate1", GATE1), fence("gate2", g2a))
+        if s1_record:
+            body += fence("gate2-record", record(slice_id="S1"))
+        body += fence("gate3", dict(GATE3, slice_id="S1", verdict=s1_verdict))
+        body += fence("gate2", g2b) + fence("gate2-record", record(slice_id="S2")) + fence("gate3", dict(GATE3, slice_id="S2"))
+        return body
+
+    def test_two_green_slices_pass_close(self):
+        code, out = self.run_check(self.two_slices(), "--phase")
+        self.assertEqual(code, 0, out)
+
+    def test_duplicate_goal_card_blocks_strict_close(self):
+        body = self.two_slices().replace(fence("goal-card", GOAL), fence("goal-card", GOAL) + fence("goal-card", dict(GOAL, goal="g2")), 1)
+        code, out = self.run_check(body, "--phase")
+        self.assertEqual(code, 1, out)
+        self.assertIn("exactly one goal-card", out)
+
+    def test_historical_slice_without_receipt_blocks_close(self):
+        code, out = self.run_check(self.two_slices(s1_record=False), "--phase")
+        self.assertEqual(code, 1, out)
+        self.assertIn("slice S1 has a gate2 card but no gate2-record", out)
+
+    def test_historical_slice_gate3_fail_blocks_close(self):
+        code, out = self.run_check(self.two_slices(s1_verdict="fail"), "--phase")
+        self.assertEqual(code, 1, out)
+        self.assertIn("slice S1 latest gate3 verdict is fail", out)
+
+
+    def test_slice_filter_keeps_historical_receipts_at_close(self):
+        for sid in ("S1", "S2"):
+            code, out = self.run_check(self.two_slices(), "--phase", "--slice", sid)
+            self.assertEqual(code, 0, out)
+
+    def test_historical_slice_without_gate3_blocks_close(self):
+        body = self.two_slices().replace(fence("gate3", dict(GATE3, slice_id="S1", verdict="pass")), "", 1)
+        code, out = self.run_check(body, "--phase")
+        self.assertEqual(code, 1, out)
+        self.assertIn("slice S1 has no gate3 verdict card", out)
+
+    def test_historical_slice_gate3_without_coordinate_or_gear_blocks_close(self):
+        full_s1 = fence("gate3", dict(GATE3, slice_id="S1", verdict="pass"))
+        for partial in ({"slice_id": "S1", "verdict": "pass", "gear": "parameter tuning"},
+                        {"slice_id": "S1", "verdict": "pass", "coordinate": COORD}):
+            code, out = self.run_check(self.two_slices().replace(full_s1, fence("gate3", partial), 1), "--phase")
+            self.assertEqual(code, 1, out)
+            self.assertIn("slice S1 gate3 verdict needs gear", out)
+
+    def test_historical_docs_shortcut_may_omit_gate3_at_close(self):
+        r1 = record(slice_id="S1")
+        r1["receipt"]["testify"] = {"status": "n/a", "reason": "docs only"}
+        body = self.two_slices().replace(fence("gate3", dict(GATE3, slice_id="S1", verdict="pass")), "", 1)
+        body = body.replace(fence("gate2-record", record(slice_id="S1")), fence("gate2-record", r1), 1)
+        body = body.replace(fence("goal-card", GOAL), fence("goal-card", dict(GOAL, work_kind="docs")), 1)
+        code, out = self.run_check(body, "--phase")
+        self.assertEqual(code, 0, out)
 
 
 if __name__ == "__main__":

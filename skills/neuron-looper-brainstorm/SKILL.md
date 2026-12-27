@@ -13,8 +13,8 @@ Purpose: turn "I want to change X" into falsifiable spec sections and a go / kee
 | Direction depends on external facts | §2a feasibility card + reuse-vs-new comparison → ask once |
 | Verdict "keep" | build three-layer goals + checklists (§2b); ask the smallest unchecked short-term item |
 | Start gate met | deliver architecture diagram + development plan, then offer 开干 |
-| Multi-round campaign ordered in discussion | write the round order as the first row of the optional round ledger; later departures get a replanning row (`references/goals-and-plan.md` § Round order and replanning) |
-| Spec exhausted (all slices / rounds cleared) | take the deferred and postponed items as candidate directions and run a brainstorm for the next goal: three-layer goals, round order, no code (`neuron-looper-harness/references/status-report.md` §5.7) |
+| Multi-round campaign ordered in discussion | enable `多轮专项: on`, write `R0` into the optional round ledger; later departures append a non-counting `重规划` event row (`references/goals-and-plan.md` § Round order and replanning) |
+| Spec exhausted (after formal `close` succeeds) | take verified deferred items as next-goal candidates (with a `暂不启动` option, never writing `⏳` into the closed spec) and run a brainstorm once the user chooses (`neuron-looper-harness/references/round-convergence.md` §6) |
 
 Fatal rules: ① No code before the user says yes. ② Any unanswered six-question item stops the proposal. ③ "开干" only when the start gate (§2b) holds. ④ A veto needs this-round live evidence. ⑤ Gate 0 carries the brainstorm-loaded receipt (else `brainstorm✗`). ⑥ No coined terms, and the model never adds one itself: settled concepts are rows of `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; the project genome / entry seed), admitted only by asking the user (name · definition · parent · category) and cited in human-facing text by the plain name only (never a bare ID); 开干 needs `term-gate: PASS` (`neuron-looper-core/references/term-pointers.md`).
 Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
