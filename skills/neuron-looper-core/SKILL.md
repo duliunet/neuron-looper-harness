@@ -63,7 +63,7 @@ Parallelize only independent read-only checks or isolated tests. Keep order, app
 4. ★EXPLICIT INVOKE★ = real Skill call, every slice; found late → invoke now with spec and diff, record "invoked after N edits".
 5. Every repository edit invokes `neuron-looper-engineering`. Core back-end algorithms, framework base and uncertainty always require full harness and mandatory fresh-session independent review. Prior grounding never waives either. Otherwise default to harness. Direct engineering requires an eligible tweak or the user's explicit request for engineering (work-kinds.md §2b.1).
 6. Change ledger from the first edit; Stage 3 ends with a prose construction report opened by the status flow.
-7. Next-item handoff = question panel (one question, recommended first, name preconditions), after a `⏳ 待你决定` row and Stage 0c recap. One actionable item → announce and start within authorization. In crew mode the authorization card replaces the between-slice panel only within scope.
+7. Next-item handoff = question panel (one question, recommended first, name preconditions), after a `⏳ 待你决定` row and Stage 0c recap. One actionable item → announce and start within authorization. In crew mode the authorization card replaces the between-slice panel only within scope. Multi-round campaign: the round-end closing block + recommended continuation prompt precede the panel; spec exhausted → no continuation prompt, invite a brainstorm for the next goal (`neuron-looper-harness/references/status-report.md` §5).
 
 Before any choice: plain names (no undefined codes), meaning, change, cost/risk and recommendation per option, inline PNG in the same message for structural/flow differences (`references/disciplines.md`).
 

@@ -38,6 +38,8 @@ nothing in the spec body overrides it:
 | 最近证据 | <runs/ 路径 · commit · 判决表所在节> |
 ```
 
+**Optional round ledger** (only for a multi-round campaign or round-by-round advancing; single-round small changes omit it): a `## ▶ 轮次台账` table right after the state head, one appended row per round exit, history rows never rewritten. After a compaction or in a new session, read its last two rows and deferred items to resume the funnel. Columns, initial order and replanning rows: `neuron-looper-harness/references/status-report.md` §5.1, §5.5.
+
 ### Phase → next action
 
 When spec writes are authorized, maintain exactly one `阶段` value in the state head on

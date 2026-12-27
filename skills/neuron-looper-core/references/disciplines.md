@@ -123,6 +123,15 @@
    into the panel. If exactly one item is actionable and everything else is blocked,
    say so in one line and start it; a single-option panel is noise.
 
+   **Multi-round campaign (round-end closing).** When a campaign spans rounds or the user
+   advances by rounds, the finished-work report before the panel ends with the round-end
+   closing block, and the ledger gets one appended row; the block ends with the
+   recommended continuation prompt, so a bare "继续" can be replaced by a scope-bearing
+   reply. When the spec is exhausted (no open slice or round left), no continuation prompt
+   and no next-item panel for this spec: declare it closed, list deferred and postponed
+   items as candidates, and invite a brainstorm for the next goal with its start prompt.
+   Rules: `neuron-looper-harness/references/status-report.md` §5.
+
 ## Options explained before asking (v72 #15, outside the 0–7 numbering)
 
 **Rule**: no choice question — `question` panel or plain text — until the chat has, for every option: a self-describing plain-words name, then 是什么 · 改了什么 · 代价/风险 · 推荐与否. When the options differ in structure or flow, an option diagram rendered to PNG is embedded inline in the same message first. A coined code (A/B/C, P1–P3, S1–S3, 方案一/二) never appears before its definition and is never the only name of an option. Procedure, template and self-check: `neuron-looper-harness/references/discussion-protocol.md` §2c; drawing: `neuron-looper-core/references/diagram.md` § Option diagram.

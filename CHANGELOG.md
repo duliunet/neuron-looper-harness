@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 2026-12-27
+
+- Multi-round campaigns converge round by round ([status flow §5](skills/neuron-looper-harness/references/status-report.md)): an optional append-only `## ▶ 轮次台账` round ledger after the spec state head; a round-end closing block (round conclusion, newly exposed residue, leftovers and blockers, deferred items, next-round scope of 1–3 items, campaign completion with denominator and excluded scope, estimated remaining rounds); slice progress kept separate from campaign progress; a stall check when remaining rounds do not drop for 2 rounds; the initial round order and explicit replanning rows; a copyable recommended continuation prompt at each round exit; and, when the spec is exhausted, a declaration that it is closed plus an invitation to brainstorm the next goal with a copyable start prompt. Pointers added in `gear-mode.md`, harness `SKILL.md`, core discipline 7, core `spec-control-detail.md`, core `discussion.md`, brainstorm and the initialize milestone skeleton.
+
 ### 2026-12-24
 
 - Added the [testcase write-back gate](skills/neuron-looper-harness/references/gate-contracts.md) for green slices at T2/T3, with passing smoke or marked as bug fixes. Supply a case path, session coordinate or commit hash in `receipt.testcase` or the slice’s prose, or explain `n/a`. Missing write-back blocks strict checks from schema v82 or filename date 2026-12-25. Earlier specs only warn with explicit `--strict`.

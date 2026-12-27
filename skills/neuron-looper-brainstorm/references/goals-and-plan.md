@@ -63,6 +63,15 @@ Ask rule: each round, the smallest unchecked short-term item (discussion protoco
 - Diagram nodes and plan rows map one-to-one.
 - The user then picks 开干 / 继续讨论 / 搁置; a missing module or unreadable diagram = keep discussing.
 
+## Round order and replanning (multi-round campaign)
+
+- When the discussion lays out an order of rounds for a multi-round campaign, write that order as the first row of the optional round ledger (`轮次 0 讨论`), with deferred items in the user's words (`neuron-looper-harness/references/status-report.md` §5.1).
+- When later execution departs from that order, append a row `重规划: <reason> · 原计划推迟: <items> · 去向: <where each goes>`; postponed items stay visible until done, deferred or dropped by the user.
+
+## Spec exhausted: next goal
+
+When every planned slice and multi-round campaign of the spec is cleared (open items = 0), the exit declares the spec exhausted, lists its deferred / shelved and postponed items as candidate directions, and invites the user to start a brainstorm for the next goal with the copyable start prompt (`neuron-looper-harness/references/status-report.md` §5.7). The new brainstorm starts from the three-layer goals above and, for multi-round work, writes the round order into the ledger.
+
 ## Wording check
 
 Every spec section uses neutral engineering vocabulary from its first line; scan before the handoff panel and fix to zero hits (`neuron-looper-harness/references/wording.md`).
