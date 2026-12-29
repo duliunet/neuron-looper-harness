@@ -23,27 +23,26 @@
 
 # neuron-looper-harness
 
-一套自驱开发循环的 agent skill 家族：把「一句需求」变成「一次落地的提交」，中间的接地、判断、实现、测试、评审、回写全部有章可循，人只在闸口上确认。
+防止 Claude Code、Codex、Cursor 等 AI 编程助手在长周期项目里把概念和术语越做越跑偏：一句需求会变成一次经过验证的提交，人只在关键闸口确认。背后的共同词表就是**词条觉醒系统**（Term Awakening System），Spec 和代码都指向同一套词条，不再各写一份定义。
 
-卖点是**词条觉醒系统**（Term Awakening System）。开发过程用词条约束住说法，让人和 AI 大模型始终讲同一套话。Spec 和代码都指向这些词条，不再各写一份定义，口径也不会越做越跑偏。
+```mermaid
+flowchart LR
+  A["需求"] --> B["接地与词表闸门"]
+  B --> C["头脑风暴 / Spec"]
+  C --> D["实现与测试"]
+  D --> E["独立评审"]
+  E --> F["提交与回写"]
+```
 
-这里收录的是 **12 个通用件**——不绑定任何具体业务仓库。v71 起通用规则集中在 `neuron-looper-core`（milestone 共享核心）与 `neuron-looper-brainstorm`（通用决策法）。各项目自己的 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase` 是只放项目路由与项目事实的薄实例，由 `neuron-looper-initialize` 在项目里现场生成，不在本仓。
+**快速上手** — OpenCode 的全局安装。其他支持技能的客户端可以装到各自的技能目录。符号链接装法见[安装](#安装)。
 
-neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里带几个可选的辅助脚本（只用 Python 3 标准库）：给词条表打分、并输出基因对齐结论的 `term-gate.py`，回执检查脚本 `receipt-check.py`，多会话共用工作区时才用的咨询性 spec 锁 `spec-lock.py`，以及只读的 worktree / 临时目录盘点脚本 `workspace-hygiene.py`。
-
-最新公开版本是 **v1.2**。当前开发版沿用 `neuron-looper-core` 的骨架版本 `(v80)`，新 spec 的状态头仍写 `receipt-schema: v81`。
-
-**v1.2 之后的变化**（尚未发布，含 harness v83e）
-
-- **按阶段批量读取** — 六阶段[按阶段读取清单（Per-Stage Fetch Manifest）](skills/neuron-looper-harness/references/read-budget.md#per-stage-fetch-manifest)合并了重复的引用。一次读齐当前需要的章节，同一道闸内独立的只读检查一起跑，有依赖的检查仍按顺序执行。
-- **会话内复用基因表** — 先读基因表再读 spec，各技能共享同一份。上下文压缩、文件变化或词条新增、修改后才重读。对齐检查照常执行。
-- **统一分档和快速通道** — [轻量入口（lite）](skills/neuron-looper-harness/references/checklist-lite.md)只减少阅读量。`tweak` 限于范围明确的非核心改动，最多 2 个文件、净改动 ≤50 行，不新增机制、不改 API 或契约、不涉及集成。输入和授权齐备后，可一次写入目标卡、gate1 和 gate2，再按顺序校验。核心改动或拿不准时，走完整流程并另开会话独立评审。
-- **回执检查** — 13 项回归测试覆盖 7 类 P0 误放行问题和对齐解析修复。`Genome alignment` 行里的文件名带空格时，`DRIFT` 也会阻断流程。
-- **用例回写** — 切片判绿时，T2/T3、冒烟通过或修复缺陷任一条件都会触发 [Gate 2 回执检查](skills/neuron-looper-harness/references/gate-contracts.md)。记录用例坐标，或说明不适用的理由。
-- **用例运行器** — `initialize` 会把 [Python 运行器](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) 复制到每个新用例库。成功和失败都归档，自动比对前后两次运行，并跟踪哪些草稿已满足晋级条件。
-- **安装与归档** — 已移除 OpenCode 专用插件，保留四个轻量 Python 辅助脚本。[技能变更日志](docs/archive/neuron-looper/changelogs/)和 [initialize 历史资料](docs/archive/neuron-looper/initialize-archive/)已移到技能目录之外。
-
-实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
+```bash
+git clone https://github.com/duliunet/neuron-looper-harness.git ~/src/neuron-looper-harness
+mkdir -p ~/.config/opencode/skills
+cp -r ~/src/neuron-looper-harness/skills/* ~/.config/opencode/skills/
+ls ~/.config/opencode/skills | wc -l
+# → 12   （少一个说明 cp 的源路径写错了）
+```
 
 ## 目录
 
@@ -59,6 +58,7 @@ neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。�
 - [怎么用](#怎么用)
 - [生成物的抽屉](#生成物的抽屉)
 - [语言约定](#语言约定)
+- [架构与版本说明](#架构与版本说明)
 - [常见问题](#常见问题)
 - [参与贡献](#参与贡献)
 - [许可证](#许可证)
@@ -333,6 +333,26 @@ skill 文件正文、触发词、引用裁决一律英文（对模型更稳，�
 问句、选项、新写的 spec 和文档、以及回复，跟**你当前使用的语言**走。已经存在的项目文件保持原来的语言，不会为了迁就后一轮对话而去改写。固定标题（「术语与口径」/ `Terms & definitions`，「候选与不收」/ `Candidates & rejected`，以及基因表里其他标题）和你随手打的选项（`收` / `accept`，`改` / `edit`，`不收` / `reject`，`以后再问` / `later`，`【自动档】` / `[auto]`，`【手动档】` / `[manual]`）彼此等效。`term-gate.py` 两种写法都认。完整对照表在 `skills/neuron-looper-core/references/language.md`。
 
 运行时对用户的输出默认仍跟 `AGENTS.md` 走；若本轮对话明显是另一种语言，就跟本轮走。
+
+## 架构与版本说明
+
+这里收录的是 **12 个通用件**——不绑定任何具体业务仓库。v71 起通用规则集中在 `neuron-looper-core`（milestone 共享核心）与 `neuron-looper-brainstorm`（通用决策法）。各项目自己的 `<prefix>-looper-milestone`、`<prefix>-brainstorm`、`<prefix>-testcase` 是只放项目路由与项目事实的薄实例，由 `neuron-looper-initialize` 在项目里现场生成，不在本仓。
+
+neuron-looper-harness 靠提示词运转，技能和清单就是框架本身。仓库里带几个可选的辅助脚本（只用 Python 3 标准库）：给词条表打分、并输出基因对齐结论的 `term-gate.py`，回执检查脚本 `receipt-check.py`，多会话共用工作区时才用的咨询性 spec 锁 `spec-lock.py`，以及只读的 worktree / 临时目录盘点脚本 `workspace-hygiene.py`。
+
+最新公开版本是 **v1.2**。当前开发版沿用 `neuron-looper-core` 的骨架版本 `(v80)`，新 spec 的状态头仍写 `receipt-schema: v81`。
+
+**v1.2 之后的变化**（尚未发布，含 harness v83e）
+
+- **按阶段批量读取** — 六阶段[按阶段读取清单（Per-Stage Fetch Manifest）](skills/neuron-looper-harness/references/read-budget.md#per-stage-fetch-manifest)合并了重复的引用。一次读齐当前需要的章节，同一道闸内独立的只读检查一起跑，有依赖的检查仍按顺序执行。
+- **会话内复用基因表** — 先读基因表再读 spec，各技能共享同一份。上下文压缩、文件变化或词条新增、修改后才重读。对齐检查照常执行。
+- **统一分档和快速通道** — [轻量入口（lite）](skills/neuron-looper-harness/references/checklist-lite.md)只减少阅读量。`tweak` 限于范围明确的非核心改动，最多 2 个文件、净改动 ≤50 行，不新增机制、不改 API 或契约、不涉及集成。输入和授权齐备后，可一次写入目标卡、gate1 和 gate2，再按顺序校验。核心改动或拿不准时，走完整流程并另开会话独立评审。
+- **回执检查** — 13 项回归测试覆盖 7 类 P0 误放行问题和对齐解析修复。`Genome alignment` 行里的文件名带空格时，`DRIFT` 也会阻断流程。
+- **用例回写** — 切片判绿时，T2/T3、冒烟通过或修复缺陷任一条件都会触发 [Gate 2 回执检查](skills/neuron-looper-harness/references/gate-contracts.md)。记录用例坐标，或说明不适用的理由。
+- **用例运行器** — `initialize` 会把 [Python 运行器](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) 复制到每个新用例库。成功和失败都归档，自动比对前后两次运行，并跟踪哪些草稿已满足晋级条件。
+- **安装与归档** — 已移除 OpenCode 专用插件，保留四个轻量 Python 辅助脚本。[技能变更日志](docs/archive/neuron-looper/changelogs/)和 [initialize 历史资料](docs/archive/neuron-looper/initialize-archive/)已移到技能目录之外。
+
+实例 `references/project.md` 的 `core_min` 写它要求的最低 core 版本，core 缺失或过旧即停。
 
 ## 常见问题
 

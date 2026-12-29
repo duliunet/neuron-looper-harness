@@ -23,27 +23,26 @@
 
 # neuron-looper-harness
 
-A family of agent skills for a self-driving development loop: turn one request into a landed commit, with grounding, judgment, implementation, tests, review, and write-back all written down, and people confirming only at the gates.
+Stops concept and terminology drift when AI coding agents such as Claude Code, Codex, and Cursor work on long-running projects: one request becomes a verified commit, and a person confirms only at the key gates. The shared glossary behind this is the **Term Awakening System**, so specs and code point at the same terms instead of redefining them.
 
-The hook is the **Term Awakening System**. Development is constrained by glossary terms, so the human and the model stay on one vocabulary. Specs and code point at those terms instead of redefining them, and wording does not drift as the work goes on.
+```mermaid
+flowchart LR
+  A["Request"] --> B["Ground & Glossary Gate"]
+  B --> C["Brainstorm / Spec"]
+  C --> D["Implement & Test"]
+  D --> E["Independent Review"]
+  E --> F["Commit & Write-back"]
+```
 
-This repository ships **12 generic skills**. They are not tied to any one product or company. From v71 on, shared rules live in `neuron-looper-core` (the milestone core) and `neuron-looper-brainstorm` (the generic decision method). Each project's `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase` are thin instances that hold only project routing and project facts. `neuron-looper-initialize` generates those instances in the project itself; they are not part of this repo.
+**Quick start** — global install for OpenCode. Other clients that support skills can use their own skills directory. See [Install](#install) for the symlink option.
 
-neuron-looper-harness is prompt-driven: the skills and checklists are the framework. It ships a few optional helper scripts (Python 3 stdlib): the term-table checker `term-gate.py` (which also prints the genome-alignment verdict), the receipt checker `receipt-check.py`, the advisory spec lock `spec-lock.py` for multi-session work, and the read-only worktree / scratch inventory `workspace-hygiene.py`.
-
-The latest public release is **v1.2**. The working tree keeps the `neuron-looper-core` skeleton stamp `(v80)` and `receipt-schema: v81` for new specs.
-
-**Since v1.2** (unreleased, including harness v83e)
-
-- **Stage reads** — The six-stage [Per-Stage Fetch Manifest](skills/neuron-looper-harness/references/read-budget.md#per-stage-fetch-manifest) replaces duplicate reading lists. Batch the sections needed now and run independent read-only checks together within one gate. Keep dependent checks in order.
-- **Session genome** — Read the genome before the spec and reuse it across skills. Refresh after context compaction, a file change or a new or changed term. Alignment checks still run.
-- **One set of tier rules** — [Lite entry](skills/neuron-looper-harness/references/checklist-lite.md) reduces reading. Only a clear, non-core edit touching ≤2 files and ≤50 net lines qualifies as a `tweak`. It must introduce no mechanism, change no API or contract, and involve no integration. With inputs and approval in place, write the goal and both gate cards together, then validate in order. Core and uncertain changes require the full process and independent review in a fresh session.
-- **Receipt checks** — 13 regression tests cover the P0 fixes for seven classes of false passes and alignment parsing. A multi-word filename can no longer hide a `DRIFT` verdict on the `Genome alignment` line.
-- **Testcase write-back** — For green slices, [Gate 2](skills/neuron-looper-harness/references/gate-contracts.md) checks for a testcase receipt whenever the tier is T2/T3, smoke passed or the slice fixed a bug. Record the case or explain why it does not apply.
-- **Testcase runner** — `initialize` now copies a [Python runner](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) into each new case library. It archives successes and failures, compares runs and tracks which drafts are ready to promote.
-- **Portable setup** — The OpenCode-specific plugin has been removed. The four lightweight Python helpers remain. [Skill changelogs](docs/archive/neuron-looper/changelogs/) and [initialize history](docs/archive/neuron-looper/initialize-archive/) now live outside the runtime skills.
-
-An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
+```bash
+git clone https://github.com/duliunet/neuron-looper-harness.git ~/src/neuron-looper-harness
+mkdir -p ~/.config/opencode/skills
+cp -r ~/src/neuron-looper-harness/skills/* ~/.config/opencode/skills/
+ls ~/.config/opencode/skills | wc -l
+# → 12   (a smaller number means the source path was wrong)
+```
 
 ## Contents
 
@@ -59,6 +58,7 @@ An instance's `references/project.md` records the minimum core it needs as `core
 - [How to use](#how-to-use)
 - [Artifact drawers](#artifact-drawers)
 - [Language](#language)
+- [Architecture and version notes](#architecture-and-version-notes)
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [License](#license)
@@ -333,6 +333,26 @@ Skill bodies, trigger words, and cited rulings are English (more stable for the 
 Questions, option lists, new specs, new docs and replies follow the **user's current language**. Existing project files keep the language they were written in; they are not rewritten to match a later turn. Fixed headings (`Terms & definitions` / `术语与口径`, `Candidates & rejected` / `候选与不收`, and the other genome headings) and the picks you type (`accept` / `收`, `edit` / `改`, `reject` / `不收`, `later` / `以后再问`, `[auto]` / `【自动档】`, `[manual]` / `【手动档】`) are aliases of each other, as are the multi-round campaign headings and markers (`## ▶ Round ledger` / `## ▶ 轮次台账`, `Multi-round campaign: on` / `多轮专项: on`). Templates in the skill files are written English-first and rendered in the user's language. `term-gate.py` accepts both forms. The full table is `skills/neuron-looper-core/references/language.md`.
 
 Runtime output still follows `AGENTS.md` when that file sets a language, unless the current turn is clearly in another language.
+
+## Architecture and version notes
+
+This repository ships **12 generic skills**. They are not tied to any one product or company. From v71 on, shared rules live in `neuron-looper-core` (the milestone core) and `neuron-looper-brainstorm` (the generic decision method). Each project's `<prefix>-looper-milestone`, `<prefix>-brainstorm`, and `<prefix>-testcase` are thin instances that hold only project routing and project facts. `neuron-looper-initialize` generates those instances in the project itself; they are not part of this repo.
+
+neuron-looper-harness is prompt-driven: the skills and checklists are the framework. It ships a few optional helper scripts (Python 3 stdlib): the term-table checker `term-gate.py` (which also prints the genome-alignment verdict), the receipt checker `receipt-check.py`, the advisory spec lock `spec-lock.py` for multi-session work, and the read-only worktree / scratch inventory `workspace-hygiene.py`.
+
+The latest public release is **v1.2**. The working tree keeps the `neuron-looper-core` skeleton stamp `(v80)` and `receipt-schema: v81` for new specs.
+
+**Since v1.2** (unreleased, including harness v83e)
+
+- **Stage reads** — The six-stage [Per-Stage Fetch Manifest](skills/neuron-looper-harness/references/read-budget.md#per-stage-fetch-manifest) replaces duplicate reading lists. Batch the sections needed now and run independent read-only checks together within one gate. Keep dependent checks in order.
+- **Session genome** — Read the genome before the spec and reuse it across skills. Refresh after context compaction, a file change or a new or changed term. Alignment checks still run.
+- **One set of tier rules** — [Lite entry](skills/neuron-looper-harness/references/checklist-lite.md) reduces reading. Only a clear, non-core edit touching ≤2 files and ≤50 net lines qualifies as a `tweak`. It must introduce no mechanism, change no API or contract, and involve no integration. With inputs and approval in place, write the goal and both gate cards together, then validate in order. Core and uncertain changes require the full process and independent review in a fresh session.
+- **Receipt checks** — 13 regression tests cover the P0 fixes for seven classes of false passes and alignment parsing. A multi-word filename can no longer hide a `DRIFT` verdict on the `Genome alignment` line.
+- **Testcase write-back** — For green slices, [Gate 2](skills/neuron-looper-harness/references/gate-contracts.md) checks for a testcase receipt whenever the tier is T2/T3, smoke passed or the slice fixed a bug. Record the case or explain why it does not apply.
+- **Testcase runner** — `initialize` now copies a [Python runner](skills/neuron-looper-initialize/references/skeleton/testcase-runner.py) into each new case library. It archives successes and failures, compares runs and tracks which drafts are ready to promote.
+- **Portable setup** — The OpenCode-specific plugin has been removed. The four lightweight Python helpers remain. [Skill changelogs](docs/archive/neuron-looper/changelogs/) and [initialize history](docs/archive/neuron-looper/initialize-archive/) now live outside the runtime skills.
+
+An instance's `references/project.md` records the minimum core it needs as `core_min`. If the core is missing or older than that, the instance stops.
 
 ## FAQ
 
