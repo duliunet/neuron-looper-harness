@@ -34,7 +34,16 @@ flowchart LR
   E --> F["提交与回写"]
 ```
 
-**快速上手** — OpenCode 的全局安装。其他支持技能的客户端可以装到各自的技能目录。符号链接装法见[安装](#安装)。
+**快速上手** — 不用会 git。把下面这段话直接贴给 OpenCode、Codex、Claude Code、Cursor 或任何编程助手：
+
+```text
+请帮我把 https://github.com/duliunet/neuron-looper-harness 里的技能安装到当前环境，通读它的 README 学会用法，并带我在当前项目里完成初始化。
+```
+
+<details>
+<summary>手动安装（可选，适合会用 git 的人）</summary>
+
+OpenCode 的全局安装。其他支持技能的客户端可以装到各自的技能目录。符号链接装法见[安装](#安装)。
 
 ```bash
 git clone https://github.com/duliunet/neuron-looper-harness.git ~/src/neuron-looper-harness
@@ -43,6 +52,8 @@ cp -r ~/src/neuron-looper-harness/skills/* ~/.config/opencode/skills/
 ls ~/.config/opencode/skills | wc -l
 # → 12   （少一个说明 cp 的源路径写错了）
 ```
+
+</details>
 
 ## 目录
 

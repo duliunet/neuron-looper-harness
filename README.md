@@ -34,7 +34,16 @@ flowchart LR
   E --> F["Commit & Write-back"]
 ```
 
-**Quick start** — global install for OpenCode. Other clients that support skills can use their own skills directory. See [Install](#install) for the symlink option.
+**Quick start** — no git needed. Paste this into OpenCode, Codex, Claude Code, Cursor, or any coding agent:
+
+```text
+Please install the skills from https://github.com/duliunet/neuron-looper-harness for this environment, read its README to learn the workflow, and walk me through initializing it for my project.
+```
+
+<details>
+<summary>Manual install with git (optional)</summary>
+
+Global install for OpenCode. Other clients that support skills can use their own skills directory. See [Install](#install) for the symlink option.
 
 ```bash
 git clone https://github.com/duliunet/neuron-looper-harness.git ~/src/neuron-looper-harness
@@ -43,6 +52,8 @@ cp -r ~/src/neuron-looper-harness/skills/* ~/.config/opencode/skills/
 ls ~/.config/opencode/skills | wc -l
 # → 12   (a smaller number means the source path was wrong)
 ```
+
+</details>
 
 ## Contents
 
