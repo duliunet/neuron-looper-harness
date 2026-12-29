@@ -23,18 +23,9 @@
 
 # neuron-looper-harness
 
-Stops concept and terminology drift when AI coding agents such as Claude Code, Codex, and Cursor work on long-running projects: one request becomes a verified commit, and a person confirms only at the key gates. The shared glossary behind this is the **Term Awakening System**, so specs and code point at the same terms instead of redefining them.
+Stops concept and terminology drift in long-running sessions with Claude Code, Codex, OpenCode, Cursor, and other coding agents. The **Term Awakening System** keeps specs, code, and commits on one shared glossary, so one request becomes a verified commit and a person confirms only at the key gates.
 
-```mermaid
-flowchart LR
-  A["Request"] --> B["Ground & Glossary Gate"]
-  B --> C["Brainstorm / Spec"]
-  C --> D["Implement & Test"]
-  D --> E["Independent Review"]
-  E --> F["Commit & Write-back"]
-```
-
-**Quick start** — no git needed. Paste this into OpenCode, Codex, Claude Code, Cursor, or any coding agent:
+**Quick start** — no Git knowledge needed. Paste this into OpenCode, Codex, Claude Code, Cursor, or any coding agent:
 
 ```text
 Please install the skills from https://github.com/duliunet/neuron-looper-harness for this environment, read its README to learn the workflow, and walk me through initializing it for my project.

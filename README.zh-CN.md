@@ -23,16 +23,7 @@
 
 # neuron-looper-harness
 
-防止 Claude Code、Codex、Cursor 等 AI 编程助手在长周期项目里把概念和术语越做越跑偏：一句需求会变成一次经过验证的提交，人只在关键闸口确认。背后的共同词表就是**词条觉醒系统**（Term Awakening System），Spec 和代码都指向同一套词条，不再各写一份定义。
-
-```mermaid
-flowchart LR
-  A["需求"] --> B["接地与词表闸门"]
-  B --> C["头脑风暴 / Spec"]
-  C --> D["实现与测试"]
-  D --> E["独立评审"]
-  E --> F["提交与回写"]
-```
+防止 Claude Code、Codex、OpenCode、Cursor 等 AI 编程助手在长周期会话里把概念和术语越做越跑偏。**词条觉醒系统**（Term Awakening System）让 Spec、代码和提交始终用同一套词表：一句需求变成一次经过验证的提交，人只在关键闸口确认。
 
 **快速上手** — 不用会 git。把下面这段话直接贴给 OpenCode、Codex、Claude Code、Cursor 或任何编程助手：
 
