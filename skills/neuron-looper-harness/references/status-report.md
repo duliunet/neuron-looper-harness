@@ -11,6 +11,8 @@ That language is `user_language` from the milestone's `references/project.md` lo
 
 ## 1. Five blocks, fixed order
 
+- Every test report opens with the three-part summary defined in `neuron-looper-testify/references/findings.md` (§6), followed by the status flow below. Other reports are unchanged.
+
 ```
 ① State line      one sentence: what is finished, what is not started, whether anything live was affected
 ② Status table    `item | state` — the things the user cares about staying safe (running services,
