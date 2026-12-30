@@ -43,6 +43,21 @@ The instance lens adds its domain line (e.g. mixed-version cost).
 否决留档      按 §4 字段, 带坐标
 ```
 
+**Discussion briefing.** Before each question and whenever you summarize the spec, open the message with this brief in the user's preferred language or, if unset, the language of the current discussion. Keep the status flow, option cards and alignment-report page. The brief precedes the question panel.
+
+1. State the conclusion or deliverable and its path in one sentence.
+2. Draw a compact plain-text tree (`├─`, `└─`) of modules, slices or steps, followed by exactly one flow line using `->`.
+3. Number the open items or decisions, one short line each with a recommended default. If none remain, say so.
+
+```
+The draft at <spec path> adds a preview before import.
+Import
+├─ Preview
+└─ Confirm
+Select -> Preview -> Confirm
+1. Invalid rows — recommend skipping them and listing the errors.
+```
+
 Before any panel run the term-pointer gate items that `neuron-looper-core/references/term-pointers.md` §7 assigns to `brainstorm panel`; before offering 开干 run the items it assigns to `brainstorm 开干`. FAIL → ask the user (never add a term yourself), never offer 开干; in the grace period the §7 grace-period items are warnings the panel must say aloud.
 
 Close with the question panel: gate met and ▶ 开发计划 delivered → 开干 / 继续讨论 / 搁置; else 继续讨论 (下一问: 第 N 项) / 搁置. Every answer card / question widget (答题卡) is preceded by an option card that lists the recommended option first, tagged `（推荐）`, and states the reason in one plain-language sentence (in the card or immediately before the panel); if none is recommendable, write `本次不做推荐，因为 <一句话>` and do not invent a tag. 开干 hands to the milestone (spec → 施工中); this skill stops there.

@@ -4,7 +4,13 @@
 
 ## 6. Findings for developers — mandatory end of every test report
 
-Every test report **opens** with the status flow (`neuron-looper-harness/references/status-report.md`: state line · what the run left untouched · the test plan's cells as a ✓/□ checklist, each ✓ with its §1c verdict and its measured number or coordinate chain) and ends with this table, even when it is empty ("no findings" is a valid row), **followed by status-flow block ⑤** — the spec's done share (counted from `▶ 开发计划`) and one recommended next focus.
+Every test report **opens** with a three-part summary in the user's preferred language or, if unset, the language of the current discussion.
+
+1. Give the verdict, tested scope and report path in one sentence.
+2. Show tested modules or cases and their §1c verdicts in a compact plain-text tree (`├─`, `└─`), followed by exactly one flow line using `->`.
+3. Number any follow-ups or decisions, one short line each with a recommended default.
+
+After the summary, the report body opens with the status flow (`neuron-looper-harness/references/status-report.md`: state line · what the run left untouched · the test plan's cells as a ✓/□ checklist, each ✓ with its §1c verdict and its measured number or coordinate chain) and ends with this table, even when it is empty ("no findings" is a valid row), **followed by status-flow block ⑤** — the spec's done share (counted from `▶ 开发计划`) and one recommended next focus.
 
 | # | Category | Symptom | Minimal repro | Suspected location | Evidence | Route |
 |---|---|---|---|---|---|---|

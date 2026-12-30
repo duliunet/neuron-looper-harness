@@ -34,7 +34,7 @@ Escalate on doubt, never on comfort; batch T2 for neighbouring slices; the tier 
 | Writing the test plan card | `references/test-plan-card.md` (§2) |
 | Capturing local command evidence (optional) | `references/evidence-runner.md` |
 | Deciding whether a second party re-measures | `references/independence.md` (§3) |
-| Writing the report's findings table | `references/findings.md` (§6) |
+| Before writing any test report | `references/findings.md` (§6) — three-part summary first, then status flow |
 | Developer self-verification (engineering) | `references/developer-side.md` (§8) |
 | A screenshot-bearing run · integration acceptance · choosing the evidence tier for the receipt | `references/screenshots.md` (§1d · §1e · §1f) |
 | Writing any cell's verdict, the Gate 2 receipt or the tally | `references/verdicts.md` (§1c) |

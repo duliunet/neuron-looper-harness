@@ -24,7 +24,7 @@ Before acting, batch all triggered independent reads in one call, heading first 
 | Session entry, before the working spec (once per session) | `<prefix>-looper-milestone/references/<prefix>.genome.md` (fallback `terms.md`; rules: `neuron-looper-core/references/term-pointers.md`). Refresh per `neuron-looper-harness/references/read-budget.md` §3. |
 | Fuzzy intent / high-stakes design needing relentless decision-tree alignment | `references/grill-protocol.md` |
 | Goal checklist, progress table, start-gate excuses, development-plan template | `references/goals-and-plan.md` |
-| Writing a veto, the case table, cost model, output contract, anti-patterns | `references/veto-cost-output.md` |
+| Before asking questions or summarizing the spec (§6 briefing) · veto, case table, cost model, output contract, anti-patterns | `references/veto-cost-output.md` |
 | Writing the spec's Terms & Definitions section · a term is new or changes · term-pointer gate before 开干 | `neuron-looper-core/references/term-pointers.md` §1–§3, §7 |
 | Domain examples, project veto rows, domain cost line | `<prefix>-brainstorm/references/project-lens.md` |
 | Talking to the user | `neuron-looper-harness/references/discussion-protocol.md` |
@@ -39,7 +39,7 @@ It is the discussion-lane Gate 0 of `<prefix>-looper-milestone`: six questions +
 
 1. Classify the path aloud: probe (one answer) / bounded (change one existing flow) / architecture (new subsystem, changed shared interface). Unsure → heavier; hidden complexity only upgrades.
 2. Read repository state first (files, recent commits, the working spec, existing domain skills — clues, re-verify in code).
-3. Speak per the discussion protocol: ① found (plain words + figure) → ② recommend (+ 1–2 alternatives) → ③ one question with consequences → ④ echo. Six questions / veto / 💸 ledger are internal checks. Option cards (答题卡) before any picker: the recommended option is first, tagged `（推荐）`, with a one-sentence plain-language reason in the card or immediately before the panel; if none is recommendable, write `本次不做推荐，因为 <一句话>` and do not invent a tag (`neuron-looper-harness/references/discussion-protocol.md` §2c). UI topics get a prototype image first. Never offer undefined codes (A/B/C, P1–P3) as options — plain-words names, definitions and an inline diagram first.
+3. Speak per the discussion protocol: ① found (plain words + figure) → ② recommend (+ 1–2 alternatives) → ③ one question with consequences → ④ echo. Six questions / veto / 💸 ledger are internal checks. Option cards (答题卡) before any picker: the recommended option is first, tagged `（推荐）`, with a one-sentence plain-language reason in the card or immediately before the panel; if none is recommendable, write `本次不做推荐，因为 <一句话>` and do not invent a tag (`neuron-looper-harness/references/discussion-protocol.md` §2c). For any frontend or user-visible surface requirement, invoke `Skill(neuron-looper-pm)` to produce and show 2–3 prototype stills before asking about the UI, locking the spec or requesting final sign-off. Never offer undefined codes (A/B/C, P1–P3) as options — plain-words names, definitions and an inline diagram first.
 4. Hard gate: no code before the user's "yes".
 5. Bounded path → a short design in chat; architecture path → the working spec (§6).
 
