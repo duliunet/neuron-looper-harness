@@ -15,6 +15,8 @@ Purpose: how much to test and what a test report hands back — the first call o
 Fatal rules: ① self-verification (units, developer runs) never closes Gate 2 — only a T0 card or a justified `smoke_skipped`. ② The routed recipe runs by invoking the smoke skill, never a hand-written script. ③ Every cell is a determinate verdict with proof; hedged = `NOT RUN`. ④ No second measurement without added independence; T3 at most once per close. ⑤ Receipt `testify✓ smoke✓` carries this call's coordinate, the plan card path and the evidence tier — or the honest `✗`; no receipt blocks slice exit and close. ⑥ Frontend changes, including tweaks, require screenshot and URL verification. Follow `references/screenshots.md` for gaps. Other full receipts may use a diagram and test results.
 Before acting, batch all triggered independent reads in one call, heading first (`neuron-looper-harness/references/read-budget.md` §3).
 
+Comparison premise: for comparative/before-after tests during feature development, use the most time-saving test workflow that gives sufficient evidence to verify the change; stop once that evidence is sufficient instead of pursuing exhaustive coverage. Keep full or strict verification when required by release acceptance, core-algorithm gates, or an explicit user request.
+
 ## Depth ladder (full text and rules: `references/depth-ladder.md`)
 
 | Tier | Trigger (any one) | Who | What runs |
